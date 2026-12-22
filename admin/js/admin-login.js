@@ -3,8 +3,7 @@
    ADMIN LOGIN
 ========================================================= */
 
-const API_URL = "http://localhost:5000/api/auth/login";
-
+const API_URL = "https://hipster-iota.vercel.app/api/auth/login";
 
 /* =========================================================
    DOM ELEMENTS

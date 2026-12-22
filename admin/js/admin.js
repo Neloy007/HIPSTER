@@ -4,7 +4,7 @@
 ========================================================= */
 
 const AUTH_API_URL =
-    "http://localhost:5000/api/auth/me";
+    "https://hipster-iota.vercel.app/api/auth/me";
 
 
 /* =========================================================
