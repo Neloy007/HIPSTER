@@ -251,6 +251,91 @@ const productBrand =
         "productBrand"
     );
 
+/* =========================================================
+   BRAND SYSTEM - LOCAL STORAGE
+========================================================= */
+
+const BRAND_STORAGE_KEY = "hipsterBrands";
+
+function getStoredBrands() {
+    try {
+        const brands = JSON.parse(
+            localStorage.getItem(BRAND_STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(brands) ? brands : [];
+
+    } catch (error) {
+        console.error("Brand storage error:", error);
+        return [];
+    }
+}
+
+function saveBrand(brandName) {
+    const name = String(brandName || "").trim();
+
+    if (!name) return;
+
+    const brands = getStoredBrands();
+
+    const exists = brands.some(
+        brand => brand.toLowerCase() === name.toLowerCase()
+    );
+
+    if (!exists) {
+        brands.push(name);
+
+        localStorage.setItem(
+            BRAND_STORAGE_KEY,
+            JSON.stringify(brands)
+        );
+    }
+
+    updateBrandSuggestions();
+}
+
+function syncBrandsFromProducts() {
+    products.forEach(product => {
+        if (product.brand) {
+            saveBrand(product.brand);
+        }
+    });
+
+    updateBrandSuggestions();
+}
+
+function updateBrandSuggestions() {
+    if (!productBrand) return;
+
+    let datalist = document.getElementById(
+        "hipsterBrandSuggestions"
+    );
+
+    if (!datalist) {
+        datalist = document.createElement("datalist");
+        datalist.id = "hipsterBrandSuggestions";
+        document.body.appendChild(datalist);
+    }
+
+    if (productBrand.tagName === "INPUT") {
+        productBrand.setAttribute(
+            "list",
+            "hipsterBrandSuggestions"
+        );
+    } else {
+        return;
+    }
+
+    datalist.innerHTML = "";
+
+    getStoredBrands().forEach(brand => {
+        const option = document.createElement("option");
+        option.value = brand;
+        datalist.appendChild(option);
+    });
+}
+
+
 const productCategory =
     document.getElementById(
         "productCategory"
@@ -464,6 +549,7 @@ document.addEventListener(
 async function initializeProductsPage() {
 
     setupEventListeners();
+    updateBrandSuggestions();
 
 
     /*
@@ -1027,6 +1113,7 @@ async function loadProducts() {
             result.data?.products ||
             [];
 
+syncBrandsFromProducts();
 
         updateSummary();
 
@@ -2667,7 +2754,7 @@ async function createProduct(
             "Failed to create product."
         );
     }
-
+saveBrand(data.brand);
 
     showToast(
         "Product created successfully."
@@ -2740,7 +2827,9 @@ async function updateProduct(
         If active status changed,
         update it separately because
         the current backend UpdateProductData
-        does not contain isActive.
+        does not support updating isActive directly.
+        This is a workaround until the backend supports
+        updating the isActive field in the main update endpoint.
     */
 
     const originalProduct =
@@ -2764,7 +2853,7 @@ async function updateProduct(
             false
         );
     }
-
+saveBrand(data.brand);
 
     showToast(
         "Product updated successfully."

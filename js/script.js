@@ -1,6 +1,7 @@
+
 /* =========================================================
    HIPSTER
-   Main JavaScript
+   MAIN WEBSITE JAVASCRIPT
 ========================================================= */
 
 
@@ -11,14 +12,12 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     initializeSliders();
-
     initializeSearch();
-
     initializeHeaderButtons();
-
     initializeNewsletter();
-
     initializeNavigation();
+
+    console.log("HIPSTER WEBSITE READY");
 
 });
 
@@ -29,100 +28,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function initializeSliders() {
 
-    const sliderButtons =
-        document.querySelectorAll(".slider-arrow");
+    document.addEventListener("click", function (event) {
 
+        const button = event.target.closest(".slider-arrow");
 
-    sliderButtons.forEach(function (button) {
+        if (!button) return;
 
-        button.addEventListener(
-            "click",
-            function () {
+        const sliderId = button.dataset.slider;
+        const direction = button.dataset.direction;
 
-                const sliderId =
-                    button.dataset.slider;
+        const slider = document.getElementById(sliderId);
 
-                const direction =
-                    button.dataset.direction;
+        if (!slider) return;
 
+        const card = slider.querySelector(".product-card");
 
-                const slider =
-                    document.getElementById(
-                        sliderId
-                    );
+        if (!card) return;
 
+        const gap = parseFloat(
+            getComputedStyle(slider).columnGap
+        ) || 0;
 
-                if (!slider) {
+        const cardWidth =
+            card.getBoundingClientRect().width + gap;
 
-                    return;
-
-                }
-
-
-                /*
-                 * Move approximately one product
-                 * card at a time.
-                 */
-
-                const card =
-                    slider.querySelector(
-                        ".product-card"
-                    );
-
-
-                if (!card) {
-
-                    return;
-
-                }
-
-
-                const cardWidth =
-                    card.offsetWidth;
-
-
-                if (direction === "next") {
-
-                    slider.scrollBy({
-
-                        left: cardWidth,
-
-                        behavior: "smooth"
-
-                    });
-
-                } else {
-
-                    slider.scrollBy({
-
-                        left: -cardWidth,
-
-                        behavior: "smooth"
-
-                    });
-
-                }
-
-            }
-        );
+        slider.scrollBy({
+            left: direction === "next" ? cardWidth : -cardWidth,
+            behavior: "smooth"
+        });
 
     });
 
-
-    /*
-     * Update dots while scrolling.
-     */
-
-    initializeSliderDots(
-        "latestProducts",
-        "latestDots"
-    );
-
-
-    initializeSliderDots(
-        "shirtProducts",
-        "shirtDots"
-    );
+    initializeSliderDots("latestProducts", "latestDots");
 
 }
 
@@ -131,281 +68,261 @@ function initializeSliders() {
    SLIDER DOTS
 ========================================================= */
 
-function initializeSliderDots(
-    sliderId,
-    dotsId
-) {
+function initializeSliderDots(sliderId, dotsId) {
 
-    const slider =
-        document.getElementById(
-            sliderId
+    const slider = document.getElementById(sliderId);
+    const dotsContainer = document.getElementById(dotsId);
+
+    if (!slider || !dotsContainer) return;
+
+    const dots = dotsContainer.querySelectorAll(".slider-dot");
+
+    if (!dots.length) return;
+
+    slider.addEventListener("scroll", function () {
+
+        const maxScroll =
+            slider.scrollWidth - slider.clientWidth;
+
+        if (maxScroll <= 0) return;
+
+        const percentage = slider.scrollLeft / maxScroll;
+
+        const activeIndex = Math.min(
+            dots.length - 1,
+            Math.floor(percentage * dots.length)
         );
 
+        dots.forEach(function (dot, index) {
 
-    const dotsContainer =
-        document.getElementById(
-            dotsId
-        );
+            dot.classList.toggle("active", index === activeIndex);
 
+        });
 
-    if (!slider || !dotsContainer) {
+    });
 
-        return;
+    dots.forEach(function (dot, index) {
 
-    }
-
-
-    const dots =
-        dotsContainer.querySelectorAll(
-            ".slider-dot"
-        );
-
-
-    slider.addEventListener(
-        "scroll",
-        function () {
+        dot.addEventListener("click", function () {
 
             const maxScroll =
-                slider.scrollWidth -
-                slider.clientWidth;
+                slider.scrollWidth - slider.clientWidth;
 
+            const targetPosition =
+                dots.length === 1
+                    ? 0
+                    : maxScroll * (index / (dots.length - 1));
 
-            if (maxScroll <= 0) {
+            slider.scrollTo({
+                left: targetPosition,
+                behavior: "smooth"
+            });
 
-                return;
+        });
 
-            }
-
-
-            const scrollPercentage =
-                slider.scrollLeft /
-                maxScroll;
-
-
-            const activeIndex =
-                Math.min(
-                    dots.length - 1,
-                    Math.floor(
-                        scrollPercentage *
-                        dots.length
-                    )
-                );
-
-
-            dots.forEach(
-                function (
-                    dot,
-                    index
-                ) {
-
-                    dot.classList.toggle(
-                        "active",
-                        index === activeIndex
-                    );
-
-                }
-            );
-
-        }
-    );
-
-
-    /*
-     * Clicking dots.
-     */
-
-    dots.forEach(
-        function (
-            dot,
-            index
-        ) {
-
-            dot.addEventListener(
-                "click",
-                function () {
-
-                    const maxScroll =
-                        slider.scrollWidth -
-                        slider.clientWidth;
-
-
-                    const targetPosition =
-                        maxScroll *
-                        (
-                            index /
-                            (dots.length - 1)
-                        );
-
-
-                    slider.scrollTo({
-
-                        left:
-                            targetPosition,
-
-                        behavior:
-                            "smooth"
-
-                    });
-
-                }
-            );
-
-        }
-    );
+    });
 
 }
 
 
 /* =========================================================
-   SEARCH
+   HIPSTER LIVE SEARCH
 ========================================================= */
 
 function initializeSearch() {
 
     const searchInput =
-        document.getElementById(
-            "searchInput"
-        );
-
+        document.getElementById("searchInput");
 
     const searchButton =
-        document.getElementById(
-            "searchButton"
-        );
+        document.getElementById("searchButton");
 
+    const searchContainer =
+        document.querySelector(".search-container");
 
-    if (!searchInput || !searchButton) {
-
+    if (!searchInput || !searchButton || !searchContainer) {
+        console.error("Search elements not found!");
         return;
+    }
+
+    let searchResults =
+        document.getElementById("searchResults");
+
+    if (!searchResults) {
+
+        searchResults = document.createElement("div");
+
+        searchResults.id = "searchResults";
+        searchResults.className = "search-results";
+
+        searchContainer.appendChild(searchResults);
 
     }
 
+    // Live search while typing
+    searchInput.addEventListener("input", function () {
 
-    /*
-     * Search button.
-     */
+        performLiveSearch(searchInput.value);
 
-    searchButton.addEventListener(
-        "click",
-        function () {
+    });
 
-            performSearch(
-                searchInput.value
-            );
+    // Search button
+    searchButton.addEventListener("click", function () {
 
-        }
-    );
+        performLiveSearch(searchInput.value);
 
+    });
 
-    /*
-     * Press Enter to search.
-     */
+    // Enter key
+    searchInput.addEventListener("keydown", function (event) {
 
-    searchInput.addEventListener(
-        "keydown",
-        function (event) {
+        if (event.key === "Enter") {
 
-            if (event.key === "Enter") {
+            event.preventDefault();
 
-                event.preventDefault();
-
-
-                performSearch(
-                    searchInput.value
-                );
-
-            }
+            performLiveSearch(searchInput.value);
 
         }
-    );
+
+        if (event.key === "Escape") {
+
+            searchResults.style.display = "none";
+
+        }
+
+    });
+
+    // Close dropdown outside search area
+    document.addEventListener("click", function (event) {
+
+        if (!event.target.closest(".search-container")) {
+
+            searchResults.style.display = "none";
+
+        }
+
+    });
+
+    console.log("HIPSTER SEARCH READY");
 
 }
 
 
 /* =========================================================
-   PERFORM SEARCH
+   PERFORM LIVE SEARCH
 ========================================================= */
 
-function performSearch(query) {
+function performLiveSearch(query) {
 
-    const searchTerm =
-        query.trim().toLowerCase();
+    const searchResults =
+        document.getElementById("searchResults");
 
+    if (!searchResults) return;
 
-    if (searchTerm === "") {
+    const searchTerm = query.trim().toLowerCase();
 
-        alert(
-            "Please enter a product or brand to search."
-        );
+    searchResults.innerHTML = "";
+
+    if (!searchTerm) {
+
+        searchResults.style.display = "none";
 
         return;
 
     }
 
-
-    const products =
-        document.querySelectorAll(
-            ".product-card"
-        );
-
-
-    let foundProducts = 0;
-
-
-    products.forEach(
-        function (product) {
-
-            const productName =
-                product
-                    .querySelector("h3")
-                    ?.textContent
-                    .toLowerCase() || "";
-
-
-            if (
-                productName.includes(
-                    searchTerm
-                )
-            ) {
-
-                product.style.display =
-                    "";
-
-                foundProducts++;
-
-            } else {
-
-                product.style.display =
-                    "none";
-
-            }
-
-        }
+    const products = Array.from(
+        document.querySelectorAll(".product-card")
     );
 
+    const matches = products.filter(function (product) {
 
-    /*
-     * If no product is found,
-     * restore the products and show a message.
-     */
+        const productName =
+            product.querySelector("h3")?.textContent.trim().toLowerCase() || "";
 
-    if (foundProducts === 0) {
+        const productBrand =
+            product.dataset.brand?.trim().toLowerCase() || "";
 
-        products.forEach(
-            function (product) {
-
-                product.style.display =
-                    "";
-
-            }
+        return (
+            productName.includes(searchTerm) ||
+            productBrand.includes(searchTerm)
         );
 
+    });
 
-        alert(
-            `No products found for "${query}".`
-        );
+    searchResults.style.display = "block";
+
+    // No results
+    if (matches.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.className = "no-search-results";
+        message.textContent = "No products found.";
+
+        searchResults.appendChild(message);
+
+        return;
 
     }
+
+    // Show maximum 8 results
+    matches.slice(0, 8).forEach(function (product) {
+
+        const resultItem = document.createElement("div");
+
+        resultItem.className = "search-result-item";
+
+        // Product image
+        const originalImage = product.querySelector("img");
+
+        const image = document.createElement("img");
+
+        if (originalImage) {
+
+            image.src = originalImage.src;
+            image.alt = originalImage.alt || "Product";
+
+        }
+
+        // Product information
+        const info = document.createElement("div");
+
+        info.className = "search-result-info";
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            product.querySelector("h3")?.textContent.trim() || "Product";
+
+        const brand = document.createElement("p");
+
+        brand.textContent =
+            product.dataset.brand || "";
+
+        info.appendChild(name);
+        info.appendChild(brand);
+
+        resultItem.appendChild(image);
+        resultItem.appendChild(info);
+
+        // Click result
+        resultItem.addEventListener("click", function () {
+
+            searchResults.style.display = "none";
+
+            searchInput.blur();
+
+            product.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+        });
+
+        searchResults.appendChild(resultItem);
+
+    });
 
 }
 
@@ -413,111 +330,73 @@ function performSearch(query) {
 /* =========================================================
    HEADER BUTTONS
 ========================================================= */
+
 function initializeHeaderButtons() {
 
     const accountButton =
-        document.getElementById(
-            "accountButton"
-        );
+        document.getElementById("accountButton");
 
     const wishlistButton =
-        document.getElementById(
-            "wishlistButton"
-        );
+        document.getElementById("wishlistButton");
 
     const cartButton =
-        document.getElementById(
-            "bagButton"
-        );
+        document.getElementById("bagButton");
 
 
-    /* =====================================================
-       ACCOUNT
-    ===================================================== */
-
+    // ACCOUNT
     if (accountButton) {
 
-        updateAccountButton(
-            accountButton
-        );
+        updateAccountButton(accountButton);
 
+        accountButton.addEventListener("click", async function () {
 
-        accountButton.addEventListener(
-            "click",
-            async function () {
+            try {
 
-                try {
+                const customer = await getCurrentCustomer();
 
-                    const customer =
-                        await getCurrentCustomer();
+                if (customer) {
 
+                    window.location.href = "account.html";
 
-                    if (customer) {
+                } else {
 
-                        window.location.href =
-                            "account.html";
-
-                    } else {
-
-                        window.location.href =
-                            "login.html";
-
-                    }
-
-                } catch (error) {
-
-                    console.error(
-                        "Account check failed:",
-                        error
-                    );
-
-                    window.location.href =
-                        "login.html";
+                    window.location.href = "login.html";
 
                 }
 
+            } catch (error) {
+
+                console.error("Account check failed:", error);
+
+                window.location.href = "login.html";
+
             }
-        );
+
+        });
 
     }
 
 
-    /* =====================================================
-       WISHLIST
-    ===================================================== */
-
+    // WISHLIST
     if (wishlistButton) {
 
-        wishlistButton.addEventListener(
-            "click",
-            function () {
+        wishlistButton.addEventListener("click", function () {
 
-                alert(
-                    "Wishlist feature coming soon."
-                );
+            alert("Wishlist feature coming soon.");
 
-            }
-        );
+        });
 
     }
 
 
-    /* =====================================================
-       CART
-    ===================================================== */
-
+    // CART
     if (cartButton) {
 
-        cartButton.addEventListener(
-            "click",
-            function () {
+        cartButton.addEventListener("click", function () {
 
-                alert(
-                    "Shopping cart feature coming soon."
-                );
+            alert("Shopping cart feature coming soon.");
 
-            }
-        );
+        });
 
     }
 
@@ -528,29 +407,21 @@ function initializeHeaderButtons() {
    UPDATE ACCOUNT BUTTON
 ========================================================= */
 
-async function updateAccountButton(
-    accountButton
-) {
+async function updateAccountButton(accountButton) {
 
     try {
 
-        const customer =
-            await getCurrentCustomer();
-
+        const customer = await getCurrentCustomer();
 
         if (customer) {
 
             const customerName =
-                customer.name ||
-                customer.email ||
-                "Account";
-
+                customer.name || customer.email || "Account";
 
             accountButton.setAttribute(
                 "title",
                 `Signed in as ${customerName}`
             );
-
 
             accountButton.setAttribute(
                 "aria-label",
@@ -559,25 +430,14 @@ async function updateAccountButton(
 
         } else {
 
-            accountButton.setAttribute(
-                "title",
-                "Sign in"
-            );
-
-
-            accountButton.setAttribute(
-                "aria-label",
-                "Sign in"
-            );
+            accountButton.setAttribute("title", "Sign in");
+            accountButton.setAttribute("aria-label", "Sign in");
 
         }
 
     } catch (error) {
 
-        console.error(
-            "Unable to update account button:",
-            error
-        );
+        console.error("Unable to update account button:", error);
 
     }
 
@@ -591,82 +451,41 @@ async function updateAccountButton(
 function initializeNewsletter() {
 
     const newsletterForm =
-        document.getElementById(
-            "newsletterForm"
-        );
-
+        document.getElementById("newsletterForm");
 
     const emailInput =
-        document.getElementById(
-            "emailInput"
-        );
+        document.getElementById("emailInput");
 
+    if (!newsletterForm || !emailInput) return;
 
-    if (!newsletterForm || !emailInput) {
+    newsletterForm.addEventListener("submit", function (event) {
 
-        return;
+        event.preventDefault();
 
-    }
+        const email = emailInput.value.trim();
 
+        if (email === "") {
 
-    newsletterForm.addEventListener(
-        "submit",
-        function (event) {
-
-            event.preventDefault();
-
-
-            const email =
-                emailInput.value.trim();
-
-
-            if (email === "") {
-
-                alert(
-                    "Please enter your email address."
-                );
-
-                return;
-
-            }
-
-
-            /*
-             * Basic email validation.
-             */
-
-            const emailPattern =
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
-            if (
-                !emailPattern.test(
-                    email
-                )
-            ) {
-
-                alert(
-                    "Please enter a valid email address."
-                );
-
-                return;
-
-            }
-
-
-            /*
-             * Demo subscription.
-             */
-
-            alert(
-                "Thanks for subscribing to HIPSTER!"
-            );
-
-
-            emailInput.value = "";
+            alert("Please enter your email address.");
+            return;
 
         }
-    );
+
+        const emailPattern =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+
+            alert("Please enter a valid email address.");
+            return;
+
+        }
+
+        alert("Thanks for subscribing to HIPSTER!");
+
+        emailInput.value = "";
+
+    });
 
 }
 
@@ -677,133 +496,76 @@ function initializeNewsletter() {
 
 function initializeNavigation() {
 
-    const navigationLinks =
-        document.querySelectorAll(
+    // Gender navigation
+    document.addEventListener("click", function (event) {
+
+        const link = event.target.closest(
             ".category-menu a, .gender-link"
         );
 
+        if (!link) return;
 
-    navigationLinks.forEach(
-        function (link) {
+        if (link.classList.contains("gender-link")) {
 
-            link.addEventListener(
-                "click",
-                function () {
+            document.querySelectorAll(".gender-link")
+                .forEach(function (item) {
 
-                    /*
-                     * Gender navigation.
-                     */
+                    item.classList.remove("active");
 
-                    if (
-                        link.classList.contains(
-                            "gender-link"
-                        )
-                    ) {
+                });
 
-                        document
-                            .querySelectorAll(
-                                ".gender-link"
-                            )
-                            .forEach(
-                                function (item) {
-
-                                    item.classList.remove(
-                                        "active"
-                                    );
-
-                                }
-                            );
-
-
-                        link.classList.add(
-                            "active"
-                        );
-
-                    }
-
-                }
-            );
+            link.classList.add("active");
 
         }
-    );
+
+    });
 
 
-    /*
-     * Smooth scrolling for internal links.
-     */
+    // Smooth scrolling for internal links
+    document.addEventListener("click", function (event) {
 
-    const internalLinks =
-        document.querySelectorAll(
-            'a[href^="#"]'
-        );
+        const link = event.target.closest('a[href^="#"]');
 
+        if (!link) return;
 
-    internalLinks.forEach(
-        function (link) {
+        const targetId = link.getAttribute("href");
 
-            link.addEventListener(
-                "click",
-                function (event) {
+        if (!targetId || targetId === "#") return;
 
-                    const targetId =
-                        link.getAttribute(
-                            "href"
-                        );
+        let target;
 
+        try {
 
-                    if (
-                        !targetId ||
-                        targetId === "#"
-                    ) {
+            target = document.querySelector(targetId);
 
-                        return;
+        } catch (error) {
 
-                    }
-
-
-                    const target =
-                        document.querySelector(
-                            targetId
-                        );
-
-
-                    if (target) {
-
-                        event.preventDefault();
-
-
-                        target.scrollIntoView({
-
-                            behavior:
-                                "smooth",
-
-                            block:
-                                "start"
-
-                        });
-
-                    }
-
-                }
-            );
+            return;
 
         }
-    );
+
+        if (target) {
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+    });
 
 }
 
 
 /* =========================================================
    ADD TO CART SYSTEM
-   Basic foundation for future product pages
 ========================================================= */
 
 let cartCount = 0;
 
-
-/* =========================================================
-   ADD PRODUCT TO CART
-========================================================= */
 
 function addToCart() {
 
@@ -814,22 +576,14 @@ function addToCart() {
 }
 
 
-/* =========================================================
-   UPDATE CART COUNT
-========================================================= */
-
 function updateCartCount() {
 
     const cartCounter =
-        document.getElementById(
-            "cartCount"
-        );
-
+        document.getElementById("cartCount");
 
     if (cartCounter) {
 
-        cartCounter.textContent =
-            cartCount;
+        cartCounter.textContent = cartCount;
 
     }
 
@@ -842,20 +596,12 @@ function updateCartCount() {
 
 function resetProductFilter() {
 
-    const products =
-        document.querySelectorAll(
-            ".product-card"
-        );
+    document.querySelectorAll(".product-card")
+        .forEach(function (product) {
 
+            product.style.display = "";
 
-    products.forEach(
-        function (product) {
-
-            product.style.display =
-                "";
-
-        }
-    );
+        });
 
 }
 
@@ -864,25 +610,16 @@ function resetProductFilter() {
    WINDOW RESIZE
 ========================================================= */
 
-window.addEventListener(
-    "resize",
-    function () {
+window.addEventListener("resize", function () {
 
-        /*
-         * Currently no special resize logic is needed.
-         *
-         * CSS handles responsive layout.
-         */
+    // Responsive layout is handled by CSS.
 
-    }
-);
+});
 
 
 /* =========================================================
-   CATEGORY MEGA MENUS
-   NOTE:
-   The actual mega-menu initialization is handled
-   by js/mega-menu.js.
-   
-   Do NOT duplicate initializeMegaMenus() here.
+   MEGA MENU
+   Handled separately by mega-menu.js
 ========================================================= */
+
+console.log("HIPSTER SCRIPT LOADED");

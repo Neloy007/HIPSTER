@@ -1,244 +1,155 @@
-/* =========================================================
-   HIPSTER — MEGA MENU
-   Handles:
-   - New In mega menu
-   - Hover behavior
-   - Keyboard accessibility
-   - Escape key
-========================================================= */
-
 
 /* =========================================================
-   WAIT FOR PAGE TO LOAD
+   HIPSTER - MEGA MENU
+   NEW IN + CLOTHING
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
-
+document.addEventListener("DOMContentLoaded", () => {
     initializeMegaMenus();
-
 });
 
 
 /* =========================================================
-   CATEGORY MEGA MENUS
+   INITIALIZE MEGA MENUS
 ========================================================= */
 
 function initializeMegaMenus() {
 
-    const navItems =
-        document.querySelectorAll(
-            ".nav-item.has-mega"
-        );
+    const nav = document.querySelector(".category-menu");
 
-    let closeTimer = null;
+    if (!nav) return;
 
-
-    /* =====================================================
-       INITIALIZE EACH MEGA MENU
-    ===================================================== */
-
-    navItems.forEach(function (item) {
-
-        const panel =
-            item.querySelector(".mega-panel");
+    let closeTimer;
 
 
-        if (!panel) {
+    function openMenu(item) {
 
-            return;
+        clearTimeout(closeTimer);
 
-        }
+        closeAllMegaMenus();
+
+        const panel = item.querySelector(".mega-panel");
+
+        if (!panel) return;
+
+        item.classList.add("mega-open");
+        panel.classList.add("mega-visible");
+
+    }
 
 
-        /* =====================================================
-           OPEN MEGA MENU ON HOVER
-        ===================================================== */
+    function closeMenu(item) {
 
-        item.addEventListener(
-            "mouseenter",
-            function () {
+        closeTimer = setTimeout(() => {
 
-                clearTimeout(closeTimer);
+            item.classList.remove("mega-open");
 
-                closeAllMegaMenus();
+            const panel = item.querySelector(".mega-panel");
 
-                item.classList.add(
-                    "mega-open"
-                );
-
-                panel.classList.add(
-                    "mega-visible"
-                );
-
+            if (panel) {
+                panel.classList.remove("mega-visible");
             }
-        );
+
+        }, 180);
+
+    }
 
 
-        /* =====================================================
-           CLOSE MEGA MENU WHEN MOUSE LEAVES
-        ===================================================== */
+    function attachMenu(item) {
 
-        item.addEventListener(
-            "mouseleave",
-            function () {
+        if (item.dataset.megaInitialized === "true") return;
 
-                closeTimer =
-                    setTimeout(
-                        function () {
+        const panel = item.querySelector(".mega-panel");
 
-                            item.classList.remove(
-                                "mega-open"
-                            );
+        if (!panel) return;
 
-                            panel.classList.remove(
-                                "mega-visible"
-                            );
+        item.dataset.megaInitialized = "true";
 
-                        },
-                        150
-                    );
+        item.addEventListener("mouseenter", () => {
+            openMenu(item);
+        });
 
-            }
-        );
+        item.addEventListener("mouseleave", () => {
+            closeMenu(item);
+        });
 
+        panel.addEventListener("mouseenter", () => {
+            clearTimeout(closeTimer);
+        });
 
-        /* =====================================================
-           KEEP MENU OPEN WHEN HOVERING PANEL
-        ===================================================== */
+        panel.addEventListener("mouseleave", () => {
+            closeMenu(item);
+        });
 
-        panel.addEventListener(
-            "mouseenter",
-            function () {
-
-                clearTimeout(
-                    closeTimer
-                );
-
-            }
-        );
-
-
-        /* =====================================================
-           CLOSE WHEN LEAVING PANEL
-        ===================================================== */
-
-        panel.addEventListener(
-            "mouseleave",
-            function () {
-
-                closeTimer =
-                    setTimeout(
-                        function () {
-
-                            item.classList.remove(
-                                "mega-open"
-                            );
-
-                            panel.classList.remove(
-                                "mega-visible"
-                            );
-
-                        },
-                        150
-                    );
-
-            }
-        );
-
-
-        /* =====================================================
-           KEYBOARD / FOCUS ACCESSIBILITY
-        ===================================================== */
-
-        const trigger =
-            item.querySelector(
-                ".nav-link"
-            );
-
+        const trigger = item.querySelector(".nav-link");
 
         if (trigger) {
 
-            trigger.addEventListener(
-                "focus",
-                function () {
+            trigger.addEventListener("focus", () => {
+                openMenu(item);
+            });
 
-                    clearTimeout(
-                        closeTimer
-                    );
-
-                    closeAllMegaMenus();
-
-                    item.classList.add(
-                        "mega-open"
-                    );
-
-                    panel.classList.add(
-                        "mega-visible"
-                    );
-
-                }
-            );
+            trigger.addEventListener("click", event => {
+                event.preventDefault();
+                openMenu(item);
+            });
 
         }
 
+    }
+
+
+    function scanMenus() {
+
+        nav.querySelectorAll(".nav-item.has-mega").forEach(item => {
+            attachMenu(item);
+        });
+
+    }
+
+
+    scanMenus();
+
+
+    /* Observe dynamically created Clothing menu */
+
+    const observer = new MutationObserver(() => {
+        scanMenus();
+    });
+
+    observer.observe(nav, {
+        childList: true,
+        subtree: true
     });
 
 
-    /* =====================================================
-       CLOSE MENU WITH ESCAPE KEY
-    ===================================================== */
+    document.addEventListener("keydown", event => {
 
-    document.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (event.key === "Escape") {
-
-                closeAllMegaMenus();
-
-            }
-
+        if (event.key === "Escape") {
+            closeAllMegaMenus();
         }
-    );
+
+    });
 
 }
 
 
 /* =========================================================
-   CLOSE ALL MEGA MENUS
+   CLOSE ALL MENUS
 ========================================================= */
 
 function closeAllMegaMenus() {
 
-    const openItems =
-        document.querySelectorAll(
-            ".nav-item.has-mega.mega-open"
-        );
+    document.querySelectorAll(".nav-item.has-mega").forEach(item => {
 
+        item.classList.remove("mega-open");
 
-    openItems.forEach(
-        function (item) {
+        const panel = item.querySelector(".mega-panel");
 
-            item.classList.remove(
-                "mega-open"
-            );
-
-
-            const panel =
-                item.querySelector(
-                    ".mega-panel"
-                );
-
-
-            if (panel) {
-
-                panel.classList.remove(
-                    "mega-visible"
-                );
-
-            }
-
+        if (panel) {
+            panel.classList.remove("mega-visible");
         }
-    );
+
+    });
 
 }

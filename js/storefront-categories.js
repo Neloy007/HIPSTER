@@ -1,154 +1,79 @@
+
 /* =========================================================
    HIPSTER
-   Storefront Categories
+   DYNAMIC CLOTHING CATEGORY MENU
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-    loadStorefrontCategories();
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Wait for storefront data
+    document.addEventListener(
+        "hipsterStorefrontReady",
+        loadClothingCategories
+    );
+
+    // Support if data is already loaded
+    if (window.HIPSTER_STOREFRONT_DATA) {
+        loadClothingCategories();
+    }
+
 });
 
 
 /* =========================================================
-   LOAD CATEGORIES
+   LOAD CATEGORY MENU
 ========================================================= */
 
-async function loadStorefrontCategories() {
+function loadClothingCategories() {
 
-    try {
+    const links =
+        document.getElementById("clothingCategoryLinks");
 
-        console.log(
-            "Loading categories from HIPSTER API..."
-        );
-
-        const categories =
-            await getCategories();
-
-        console.log(
-            "Categories received:",
-            categories
-        );
-
-        if (!categories.length) {
-
-            console.log(
-                "No active categories found."
-            );
-
-            return;
-        }
-
-        renderStorefrontCategories(
-            categories
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Failed to load storefront categories:",
-            error
-        );
-    }
-}
-
-
-/* =========================================================
-   RENDER CATEGORIES
-========================================================= */
-
-function renderStorefrontCategories(
-    categories
-) {
-
-    /*
-     * Find the main storefront navigation.
-     */
-
-    const navigation =
-        document.querySelector(
-            ".main-navigation"
-        );
-
-    if (!navigation) {
-
-        console.warn(
-            "Main navigation container was not found."
-        );
-
+    if (!links) {
+        console.error("Clothing category menu not found!");
         return;
     }
 
+    const data = window.HIPSTER_STOREFRONT_DATA;
 
-    /*
-     * Find existing category links.
-     *
-     * We keep the surrounding navigation
-     * structure and only replace category
-     * links that point to category sections.
-     */
+    if (!data || !Array.isArray(data.categories)) {
+        return;
+    }
 
-    const categoryLinks =
-        navigation.querySelectorAll(
-            'a[href^="#"]'
-        );
+    links.innerHTML = "";
 
+    // View All Clothing
+    const viewAll = document.createElement("a");
 
-    /*
-     * Create a lookup of real MongoDB
-     * categories.
-     */
+    viewAll.href = "#clothing";
+    viewAll.textContent = "View All Clothing";
+    viewAll.className = "strong";
 
-    const categoryMap =
-        new Map();
-
-    categories.forEach((category) => {
-
-        if (
-            category &&
-            category.name
-        ) {
-
-            categoryMap.set(
-                category.name
-                    .trim()
-                    .toLowerCase(),
-                category
-            );
-        }
-
-    });
+    links.appendChild(viewAll);
 
 
-    /*
-     * Log the available categories.
-     *
-     * We will use these IDs/slugs in
-     * the next step.
-     */
+    // Category links
+    data.categories.forEach(function (category) {
 
-    categories.forEach((category) => {
+        if (!category || !category.name) return;
 
-        console.log(
-            "MongoDB category:",
-            {
-                id: category._id,
-                name: category.name,
-                slug: category.slug
-            }
-        );
+        const slug = String(
+            category.slug || category.name
+        )
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+        const link = document.createElement("a");
+
+        link.href = "#category-" + slug;
+        link.textContent = category.name;
+
+        links.appendChild(link);
 
     });
 
-
-    /*
-     * Do not modify the existing navigation
-     * yet.
-     *
-     * This gives us a safe verification step
-     * before connecting category filtering.
-     */
-
-    console.log(
-        "Storefront category system is ready."
-    );
+    console.log("Clothing menu updated!");
 
 }
