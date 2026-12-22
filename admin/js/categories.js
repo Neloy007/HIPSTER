@@ -4,7 +4,7 @@
 ========================================================= */
 
 const API_BASE_URL =
-    "http://localhost:5000/api/categories";
+    "https://hipster-iota.vercel.app/api/categories";
 
 
 /* =========================================================

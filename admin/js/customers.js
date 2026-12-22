@@ -7,7 +7,7 @@ API CONFIGURATION
 ========================================================= */
 
 const CUSTOMERS_API_URL =
-"http://localhost:5000/api/users";
+"https://hipster-iota.vercel.app/api/users";
 
 /* =========================================================
 STATE

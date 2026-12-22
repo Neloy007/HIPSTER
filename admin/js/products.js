@@ -8,13 +8,13 @@
 ========================================================= */
 
 const PRODUCTS_API_URL =
-    "http://localhost:5000/api/products";
+    "https://hipster-iota.vercel.app/api/products";
 
 const CATEGORIES_API_URL =
-    "http://localhost:5000/api/categories";
+    "https://hipster-iota.vercel.app/api/categories";
 
 const UPLOAD_API_URL =
-    "http://localhost:5000/api/upload/product-images";
+    "https://hipster-iota.vercel.app/api/upload/product-images";
 
 const PRODUCTS_PER_PAGE = 10;
 
