@@ -1,1896 +1,834 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Products | HIPSTER Admin</title>
 
-    <!-- =====================================================
-         ADMIN CSS
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="css/admin.css"
-    >
-
-    <!-- =====================================================
-         PRODUCTS CSS
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="css/products.css"
-    >
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/products.css">
 
 </head>
 
-
 <body>
 
+<div class="admin-layout">
 
-    <!-- =====================================================
-         ADMIN LAYOUT
-    ====================================================== -->
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    <div class="admin-layout">
+        <div class="sidebar-logo">
+            <a href="index.html">HIPSTER</a>
+            <span>ADMIN</span>
+        </div>
 
+        <nav class="sidebar-nav">
 
-        <!-- =================================================
-             SIDEBAR
-        ================================================== -->
+            <div class="nav-section">
+                <p class="nav-title">MAIN</p>
 
-        <aside class="sidebar">
-
-
-            <!-- =================================================
-                 SIDEBAR LOGO
-            ================================================== -->
-
-            <div class="sidebar-logo">
-
-                <a href="index.html">
-                    HIPSTER
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
                 </a>
 
-                <span>
-                    ADMIN
-                </span>
-
-            </div>
-
-
-            <!-- =================================================
-                 SIDEBAR NAVIGATION
-            ================================================== -->
-
-            <nav class="sidebar-nav">
-
-
-                <!-- =================================================
-                     MAIN
-                ================================================== -->
-
-                <div class="nav-section">
-
-                    <p class="nav-title">
-                        MAIN
-                    </p>
-
-
-                    <a
-                        href="index.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ⌂
-                        </span>
-
-                        <span>
-                            Dashboard
-                        </span>
-
-                    </a>
-
-
-                    <a
-                        href="products.html"
-                        class="nav-link active"
-                    >
-
-                        <span class="nav-icon">
-                            ▦
-                        </span>
-
-                        <span>
-                            Products
-                        </span>
-
-                    </a>
-
-
-                    <a
-                        href="categories.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ☷
-                        </span>
-
-                        <span>
-                            Categories
-                        </span>
-
-                    </a>
-
-
-                    <a
-                        href="orders.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            □
-                        </span>
-
-                        <span>
-                            Orders
-                        </span>
-
-                    </a>
-
-                </div>
-
-
-
-                <!-- =================================================
-                     CUSTOMERS
-                ================================================== -->
-
-                <div class="nav-section">
-
-                    <p class="nav-title">
-                        CUSTOMERS
-                    </p>
-
-
-                    <a
-                        href="customers.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ♙
-                        </span>
-
-                        <span>
-                            Customers
-                        </span>
-
-                    </a>
-
-
-                    <a
-                        href="reviews.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ☆
-                        </span>
-
-                        <span>
-                            Reviews
-                        </span>
-
-                    </a>
-
-                </div>
-
-
-
-                <!-- =================================================
-                     MANAGEMENT
-                ================================================== -->
-
-                <div class="nav-section">
-
-                    <p class="nav-title">
-                        MANAGEMENT
-                    </p>
-
-
-                    <a
-                        href="inventory.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ▤
-                        </span>
-
-                        <span>
-                            Inventory
-                        </span>
-
-                    </a>
-
-
-                    <a
-                        href="discounts.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            %
-                        </span>
-
-                        <span>
-                            Discounts
-                        </span>
-
-                    </a>
-
-                </div>
-
-
-
-                <!-- =================================================
-                     SYSTEM
-                ================================================== -->
-
-                <div class="nav-section">
-
-                    <p class="nav-title">
-                        SYSTEM
-                    </p>
-
-
-                    <a
-                        href="settings.html"
-                        class="nav-link"
-                    >
-
-                        <span class="nav-icon">
-                            ⚙
-                        </span>
-
-                        <span>
-                            Settings
-                        </span>
-
-                    </a>
-
-                </div>
-
-
-            </nav>
-
-
-
-            <!-- =================================================
-                 SIDEBAR BOTTOM
-            ================================================== -->
-
-            <div class="sidebar-bottom">
-
-
-                <a
-                    href="../frontend/index.html"
-                    class="store-link"
-                >
-
-                    <span>
-                        ↗
-                    </span>
-
-                    View Store
-
+                <a href="products.html" class="nav-link active">
+                    <span class="nav-icon">▦</span>
+                    <span>Products</span>
                 </a>
 
+                <a href="categories.html" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    <span>Categories</span>
+                </a>
 
-                <button
-                    type="button"
-                    class="logout-button"
-                    id="logoutButton"
-                >
-
-                    <span>
-                        ⇥
-                    </span>
-
-                    Logout
-
-                </button>
-
-
+                <a href="orders.html" class="nav-link">
+                    <span class="nav-icon">□</span>
+                    <span>Orders</span>
+                </a>
             </div>
 
-
-        </aside>
-
-
-
-        <!-- =================================================
-             SIDEBAR OVERLAY
-             
-             Used by admin.js on smaller screens.
-        ================================================== -->
-
-        <div
-            class="sidebar-overlay"
-            id="sidebarOverlay"
-            aria-hidden="true"
-        ></div>
-
-
-
-        <!-- =================================================
-             MAIN CONTENT
-        ================================================== -->
-
-        <main class="main-content">
-
-
-            <!-- =================================================
-                 ADMIN HEADER
-            ================================================== -->
-
-            <header class="admin-header">
-
-
-                <!-- =================================================
-                     HEADER LEFT
-                ================================================== -->
-
-                <div class="header-left">
-
-
-                    <!-- Hamburger -->
-
-                    <button
-                        type="button"
-                        class="menu-button"
-                        id="menuButton"
-                        aria-label="Toggle sidebar"
-                        aria-expanded="true"
-                    >
-
-                        ☰
-
-                    </button>
-
-
-                    <!-- Page Title -->
-
-                    <div>
-
-                        <h1>
-                            Products
-                        </h1>
-
-                        <p>
-                            Manage your HIPSTER product catalog.
-                        </p>
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     HEADER RIGHT
-                ================================================== -->
-
-                <div class="header-right">
-
-
-                    <!-- =================================================
-                         ADMIN SEARCH
-                    ================================================== -->
-
-                    <div class="admin-search">
-
-                        <span>
-                            ⌕
-                        </span>
-
-                        <input
-                            type="search"
-                            placeholder="Search..."
-                            id="adminSearch"
-                        >
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         NOTIFICATIONS
-                    ================================================== -->
-
-                    <button
-                        type="button"
-                        class="header-button"
-                        aria-label="Notifications"
-                    >
-
-                        ♢
-
-                        <span class="notification-dot"></span>
-
-                    </button>
-
-
-
-                    <!-- =================================================
-                         ADMIN PROFILE
-                    ================================================== -->
-
-                    <button
-                        type="button"
-                        class="admin-profile"
-                        id="profileButton"
-                    >
-
-                        <span class="profile-avatar">
-                            N
-                        </span>
-
-
-                        <span class="profile-info">
-
-                            <strong>
-                                Admin
-                            </strong>
-
-                            <small>
-                                Administrator
-                            </small>
-
-                        </span>
-
-
-                        <span class="profile-arrow">
-                            ▾
-                        </span>
-
-                    </button>
-
-
-                </div>
-
-
-            </header>
-
-
-
-            <!-- =================================================
-                 PRODUCTS CONTENT
-            ================================================== -->
-
-            <section class="dashboard-content product-content">
-
-
-                <!-- =================================================
-                     PRODUCTS PAGE HEADER
-                ================================================== -->
-
-                <div class="products-page-header">
-
-
-                    <div>
-
-                        <div class="products-breadcrumb">
-                            Dashboard / Products
-                        </div>
-
-
-                        <h2>
-                            Store Products
-                        </h2>
-
-
-                        <p>
-                            Create, update and manage products
-                            in your HIPSTER store.
-                        </p>
-
-                    </div>
-
-
-                    <!-- Add Product Button -->
-
-                    <button
-                        type="button"
-                        class="primary-button"
-                        id="addProductButton"
-                    >
-
-                        <span>
-                            +
-                        </span>
-
-                        Add Product
-
-                    </button>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     PRODUCT SUMMARY
-                ================================================== -->
-
-                <div class="product-summary-grid">
-
-
-                    <!-- =================================================
-                         TOTAL PRODUCTS
-                    ================================================== -->
-
-                    <div class="product-summary-card">
-
-                        <div class="summary-card-icon">
-                            #
-                        </div>
-
-
-                        <div class="summary-card-content">
-
-                            <span>
-                                Total Products
-                            </span>
-
-                            <strong id="totalProducts">
-                                0
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         ACTIVE PRODUCTS
-                    ================================================== -->
-
-                    <div class="product-summary-card">
-
-                        <div class="summary-card-icon">
-                            ✓
-                        </div>
-
-
-                        <div class="summary-card-content">
-
-                            <span>
-                                Active Products
-                            </span>
-
-                            <strong id="activeProducts">
-                                0
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         OUT OF STOCK
-                    ================================================== -->
-
-                    <div class="product-summary-card">
-
-                        <div class="summary-card-icon">
-                            !
-                        </div>
-
-
-                        <div class="summary-card-content">
-
-                            <span>
-                                Out of Stock
-                            </span>
-
-                            <strong id="outOfStockProducts">
-                                0
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         FEATURED
-                    ================================================== -->
-
-                    <div class="product-summary-card">
-
-                        <div class="summary-card-icon">
-                            ☆
-                        </div>
-
-
-                        <div class="summary-card-content">
-
-                            <span>
-                                Featured
-                            </span>
-
-                            <strong id="featuredProducts">
-                                0
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     PRODUCTS TOOLBAR
-                ================================================== -->
-
-                <div class="products-toolbar">
-
-
-                    <!-- Product Search -->
-
-                    <div class="products-search">
-
-                        <span>
-                            ⌕
-                        </span>
-
-                        <input
-                            type="search"
-                            id="productSearch"
-                            placeholder="Search products..."
-                        >
-
-                    </div>
-
-
-
-                    <!-- Category Filter -->
-
-                    <select
-                        id="categoryFilter"
-                        class="product-filter"
-                    >
-
-                        <option value="">
-                            All Categories
-                        </option>
-
-                    </select>
-
-
-
-                    <!-- Status Filter -->
-
-                    <select
-                        id="statusFilter"
-                        class="product-filter"
-                    >
-
-                        <option value="">
-                            All Status
-                        </option>
-
-                        <option value="active">
-                            Active
-                        </option>
-
-                        <option value="inactive">
-                            Inactive
-                        </option>
-
-                    </select>
-
-
-
-                    <!-- Stock Filter -->
-
-                    <select
-                        id="stockFilter"
-                        class="product-filter"
-                    >
-
-                        <option value="">
-                            All Stock
-                        </option>
-
-                        <option value="in-stock">
-                            In Stock
-                        </option>
-
-                        <option value="low-stock">
-                            Low Stock
-                        </option>
-
-                        <option value="out-of-stock">
-                            Out of Stock
-                        </option>
-
-                    </select>
-
-
-
-                    <!-- Refresh -->
-
-                    <button
-                        type="button"
-                        class="secondary-button"
-                        id="refreshProductsButton"
-                    >
-
-                        ↻
-
-                        Refresh
-
-                    </button>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     PRODUCTS TABLE CARD
-                ================================================== -->
-
-                <div class="dashboard-card products-card">
-
-
-                    <!-- =================================================
-                         TABLE CARD HEADER
-                    ================================================== -->
-
-                    <div class="products-card-header">
-
-                        <div>
-
-                            <h2>
-                                All Products
-                            </h2>
-
-                            <p>
-                                Manage your HIPSTER product catalog.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         LOADING
-                    ================================================== -->
-
-                    <div
-                        class="products-loading"
-                        id="productsLoading"
-                    >
-
-                        <div class="loading-spinner"></div>
-
-                        <p>
-                            Loading products...
-                        </p>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         ERROR
-                    ================================================== -->
-
-                    <div
-                        class="products-error"
-                        id="productsError"
-                        hidden
-                    >
-
-                        <div class="error-icon">
-                            !
-                        </div>
-
-
-                        <h3>
-                            Unable to load products
-                        </h3>
-
-
-                        <p id="productsErrorMessage">
-                            Something went wrong while loading products.
-                        </p>
-
-
-                        <button
-                            type="button"
-                            class="secondary-button"
-                            id="retryProductsButton"
-                        >
-
-                            Try Again
-
-                        </button>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         EMPTY STATE
-                    ================================================== -->
-
-                    <div
-                        class="products-empty"
-                        id="productsEmpty"
-                        hidden
-                    >
-
-                        <div class="empty-icon">
-                            □
-                        </div>
-
-
-                        <h3>
-                            No products found
-                        </h3>
-
-
-                        <p>
-                            Add your first product or change your filters.
-                        </p>
-
-
-                        <button
-                            type="button"
-                            class="primary-button"
-                            id="emptyAddProductButton"
-                        >
-
-                            +
-
-                            Add Product
-
-                        </button>
-
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         PRODUCTS TABLE
-                    ================================================== -->
-
-                    <div
-                        class="products-table-wrapper"
-                        id="productsTableWrapper"
-                        hidden
-                    >
-
-                        <table class="products-table">
-
-
-                            <thead>
-
-                                <tr>
-
-                                    <th>
-                                        PRODUCT
-                                    </th>
-
-                                    <th>
-                                        SKU
-                                    </th>
-
-                                    <th>
-                                        CATEGORY
-                                    </th>
-
-                                    <th>
-                                        PRICE
-                                    </th>
-
-                                    <th>
-                                        STOCK
-                                    </th>
-
-                                    <th>
-                                        STATUS
-                                    </th>
-
-                                    <th>
-                                        FEATURED
-                                    </th>
-
-                                    <th>
-                                        ACTIONS
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody id="productsTableBody">
-
-                                <!-- Products generated by products.js -->
-
-                            </tbody>
-
-
-                        </table>
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         TABLE FOOTER
-                    ================================================== -->
-
-                    <div
-                        class="products-table-footer"
-                        id="productsTableFooter"
-                        hidden
-                    >
-
-                        <span
-                            class="products-results-info"
-                            id="productsResultsInfo"
-                        >
-
-                            Showing 0 products
-
-                        </span>
-
-
-                        <div
-                            class="products-pagination"
-                            id="productsPagination"
-                        >
-
-                            <!-- Pagination generated by products.js -->
-
-                        </div>
-
-
-                    </div>
-
-
-                </div>
-
-
-            </section>
-
-
-        </main>
-
-
-    </div>
-
-
-
-    <!-- =====================================================
-         ADD / EDIT PRODUCT MODAL
-         
-         IMPORTANT:
-         This is OUTSIDE .admin-layout.
-         Therefore it is completely separate from the sidebar.
-    ====================================================== -->
-
-    <div
-        class="modal-overlay"
-        id="productModal"
-        hidden
-    >
-
-
-        <div
-            class="product-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="productModalTitle"
-        >
-
-
-            <!-- =================================================
-                 MODAL HEADER
-            ================================================== -->
-
-            <div class="modal-header">
-
-
-                <div>
-
-                    <h2 id="productModalTitle">
-                        Add Product
-                    </h2>
-
-                    <p id="productModalDescription">
-                        Add product information to your catalog.
-                    </p>
-
-                </div>
-
-
-                <!-- Close -->
-
-                <button
-                    type="button"
-                    class="modal-close-button"
-                    id="closeProductModal"
-                    aria-label="Close modal"
-                >
-
-                    ×
-
-                </button>
-
-
+            <div class="nav-section">
+                <p class="nav-title">CUSTOMERS</p>
+
+                <a href="customers.html" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    <span>Customers</span>
+                </a>
+
+                <a href="reviews.html" class="nav-link">
+                    <span class="nav-icon">☆</span>
+                    <span>Reviews</span>
+                </a>
             </div>
 
-
-
-            <!-- =================================================
-                 PRODUCT FORM
-            ================================================== -->
-
-            <form id="productForm">
-
-
-                <!-- =================================================
-                     PRODUCT INFORMATION
-                ================================================== -->
-
-                <div class="product-form-section">
-
-
-                    <div class="product-form-section-header">
-
-                        <h3>
-                            Product Information
-                        </h3>
-
-                        <p>
-                            Enter the basic information for your product.
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="form-grid">
-
-
-                        <!-- =================================================
-                             PRODUCT NAME
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productName">
-                                Product Name
-                            </label>
-
-                            <input
-                                type="text"
-                                id="productName"
-                                name="name"
-                                placeholder="e.g. Oversized Cotton T-Shirt"
-                                required
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             BRAND
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productBrand">
-                                Brand
-                            </label>
-
-                            <input
-                                type="text"
-                                id="productBrand"
-                                name="brand"
-                                placeholder="e.g. HIPSTER"
-                                required
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             CATEGORY
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productCategory">
-                                Category
-                            </label>
-
-                            <select
-                                id="productCategory"
-                                name="category"
-                                required
-                            >
-                                <option value="">Select category</option>
-                            </select>
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             SKU
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productSku">
-                                SKU
-                            </label>
-
-                            <input
-                                type="text"
-                                id="productSku"
-                                name="sku"
-                                placeholder="e.g. HST-TSH-001"
-                                required
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             PRICE
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productPrice">
-                                Price
-                            </label>
-
-
-                            <div class="input-prefix">
-
-                                <span>
-                                    $
-                                </span>
-
-
-                                <input
-                                    type="number"
-                                    id="productPrice"
-                                    name="price"
-                                    placeholder="0.00"
-                                    min="0"
-                                    step="0.01"
-                                    required
-                                >
-
-                            </div>
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             COMPARE AT PRICE
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productCompareAtPrice">
-
-                                Compare-at Price
-
-                                <span class="optional-label">
-                                    Optional
-                                </span>
-
-                            </label>
-
-
-                            <div class="input-prefix">
-
-                                <span>
-                                    $
-                                </span>
-
-
-                                <input
-                                    type="number"
-                                    id="productCompareAtPrice"
-                                    name="compareAtPrice"
-                                    placeholder="0.00"
-                                    min="0"
-                                    step="0.01"
-                                >
-
-                            </div>
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             STOCK
-                        ================================================== -->
-
-                        <div class="form-group">
-
-                            <label for="productStock">
-                                Stock Quantity
-                            </label>
-
-                            <input
-                                type="number"
-                                id="productStock"
-                                name="stock"
-                                placeholder="0"
-                                min="0"
-                                step="1"
-                                required
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             FEATURED
-                        ================================================== -->
-
-                        <div class="form-group featured-field">
-
-                            <label>
-                                Product Status
-                            </label>
-
-
-                            <label class="featured-checkbox">
-
-                                <input
-                                    type="checkbox"
-                                    id="productFeatured"
-                                    name="isFeatured"
-                                >
-
-
-                                <span class="custom-checkbox"></span>
-
-
-                                <span class="featured-text">
-
-                                    <strong>
-                                        Featured Product
-                                    </strong>
-
-                                    <small>
-                                        Show this product in featured sections.
-                                    </small>
-
-                                </span>
-
-                            </label>
-
-                        </div>
-
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     PRODUCT IMAGES
-                     
-                     MOVED HIGHER SO IT IS EASY TO FIND
-                ================================================== -->
-
-                <div class="product-form-section">
-
-
-                    <div class="product-form-section-header">
-
-                        <h3>
-                            Product Images
-                        </h3>
-
-                        <p>
-                            Add up to 5 product images for this product.
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="product-image-upload">
-
-
-                        <!-- =================================================
-                             FILE INPUT
-                        ================================================== -->
-
-                        <input
-                            type="file"
-                            id="productImageFiles"
-                            name="productImageFiles"
-                            accept="image/jpeg,image/png,image/webp"
-                            multiple
-                            hidden
-                        >
-
-
-
-                        <!-- =================================================
-                             IMAGE UPLOAD BOX
-                        ================================================== -->
-
-                        <label
-                            for="productImageFiles"
-                            class="image-upload-box"
-                            id="imageUploadBox"
-                        >
-
-
-                            <span class="image-upload-icon">
-                                ↑
-                            </span>
-
-
-                            <strong>
-                                Choose Product Images
-                            </strong>
-
-
-                            <span>
-                                Click to browse from your computer
-                            </span>
-
-
-                            <small>
-                                JPEG, PNG or WEBP
-                                ·
-                                Maximum 5 images
-                                ·
-                                5 MB each
-                            </small>
-
-
-                        </label>
-
-
-
-                        <!-- =================================================
-                             IMAGE UPLOAD STATUS
-                        ================================================== -->
-
-                        <div
-                            class="image-upload-status"
-                            id="imageUploadStatus"
-                            hidden
-                        >
-
-                            <span
-                                class="image-upload-status-icon"
-                                id="imageUploadStatusIcon"
-                            >
-                                ✓
-                            </span>
-
-
-                            <span id="imageUploadStatusText">
-                                Images uploaded successfully.
-                            </span>
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             IMAGE PREVIEW
-                        ================================================== -->
-
-                        <div
-                            class="product-image-preview"
-                            id="productImagePreview"
-                        ></div>
-
-
-
-                        <!-- =================================================
-                             UPLOADED IMAGE URLS
-                        ================================================== -->
-
-                        <textarea
-                            id="productImages"
-                            name="images"
-                            hidden
-                        ></textarea>
-
-
-                    </div>
-
-
-
-                    <!-- Image Help -->
-
-                    <small class="image-upload-help">
-
-                        You can select multiple images at once.
-                        The images will be uploaded to Cloudinary automatically
-                        when you save the product.
-
-                    </small>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     DESCRIPTION
-                ================================================== -->
-
-                <div class="product-form-section">
-
-
-                    <div class="product-form-section-header">
-
-                        <h3>
-                            Description
-                        </h3>
-
-                        <p>
-                            Tell customers about this product.
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="form-group full-width">
-
-
-                        <label for="productDescription">
-                            Product Description
-                        </label>
-
-
-                        <textarea
-                            id="productDescription"
-                            name="description"
-                            rows="5"
-                            placeholder="Write a detailed description of the product..."
-                            required
-                        ></textarea>
-
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     SIZES
-                ================================================== -->
-
-                <div class="product-form-section">
-
-
-                    <div class="product-form-section-header">
-
-                        <h3>
-                            Sizes
-                        </h3>
-
-                        <p>
-                            Select the available sizes for this product.
-                        </p>
-
-                    </div>
-
-
-
-                    <div class="size-options">
-
-
-                        <!-- XS -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="XS"
-                            >
-
-                            <span>
-                                XS
-                            </span>
-
-                        </label>
-
-
-
-                        <!-- S -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="S"
-                            >
-
-                            <span>
-                                S
-                            </span>
-
-                        </label>
-
-
-
-                        <!-- M -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="M"
-                            >
-
-                            <span>
-                                M
-                            </span>
-
-                        </label>
-
-
-
-                        <!-- L -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="L"
-                            >
-
-                            <span>
-                                L
-                            </span>
-
-                        </label>
-
-
-
-                        <!-- XL -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="XL"
-                            >
-
-                            <span>
-                                XL
-                            </span>
-
-                        </label>
-
-
-
-                        <!-- XXL -->
-
-                        <label class="size-option">
-
-                            <input
-                                type="checkbox"
-                                name="sizes"
-                                value="XXL"
-                            >
-
-                            <span>
-                                XXL
-                            </span>
-
-                        </label>
-
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     COLORS
-                ================================================== -->
-
-                <div class="product-form-section">
-
-
-                    <div class="product-form-section-header color-header">
-
-
-                        <div>
-
-                            <h3>
-                                Colors
-                            </h3>
-
-                            <p>
-                                Add the available colors for this product.
-                            </p>
-
-                        </div>
-
-
-
-                        <button
-                            type="button"
-                            class="secondary-small-button"
-                            id="addColorButton"
-                        >
-
-                            +
-
-                            Add Color
-
-                        </button>
-
-
-                    </div>
-
-
-
-                    <div
-                        id="colorsList"
-                        class="colors-list"
-                    >
-
-                        <!-- Color rows inserted by products.js -->
-
-                    </div>
-
-
-                </div>
-
-
-
-                <!-- =================================================
-                     FORM ERROR
-                ================================================== -->
-
-                <div
-                    class="product-form-error"
-                    id="productFormError"
-                    hidden
-                ></div>
-
-
-
-                <!-- =================================================
-                     MODAL ACTIONS
-                ================================================== -->
-
-                <div class="product-form-actions">
-
-
-                    <button
-                        type="button"
-                        class="cancel-button"
-                        id="cancelProductButton"
-                    >
-
-                        Cancel
-
-                    </button>
-
-
-                    <button
-                        type="submit"
-                        class="primary-button"
-                        id="saveProductButton"
-                    >
-
-                        Add Product
-
-                    </button>
-
-
-                </div>
-
-
-            </form>
-
+            <div class="nav-section">
+                <p class="nav-title">MANAGEMENT</p>
+
+                <a href="inventory.html" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    <span>Inventory</span>
+                </a>
+
+                <a href="discounts.html" class="nav-link">
+                    <span class="nav-icon">%</span>
+                    <span>Discounts</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-title">SYSTEM</p>
+
+                <a href="settings.html" class="nav-link">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </a>
+            </div>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="/index.html" class="store-link">
+                <span>↗</span>
+                View Store
+            </a>
+
+            <button
+                type="button"
+                class="logout-button"
+                id="logoutButton"
+            >
+                <span>⇥</span>
+                Logout
+            </button>
 
         </div>
 
-
-    </div>
-
-
-
-    <!-- =====================================================
-         DELETE CONFIRMATION MODAL
-    ====================================================== -->
+    </aside>
 
     <div
-        class="modal-overlay"
-        id="deleteModal"
-        hidden
-    >
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        aria-hidden="true"
+    ></div>
 
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-        <div
-            class="confirm-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="deleteModalTitle"
-        >
+        <!-- ADMIN HEADER -->
+        <header class="admin-header">
 
+            <div class="header-left">
 
-            <!-- Delete Icon -->
+                <button
+                    type="button"
+                    class="menu-button"
+                    id="menuButton"
+                    aria-label="Toggle sidebar"
+                    aria-expanded="true"
+                >
+                    ☰
+                </button>
 
-            <div class="confirm-icon">
-                !
+                <div>
+                    <h1>Products</h1>
+                    <p>Manage your HIPSTER product catalog.</p>
+                </div>
+
             </div>
 
+            <div class="header-right">
 
-            <!-- Title -->
+                <div class="admin-search">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        placeholder="Search..."
+                        id="adminSearch"
+                    >
+                </div>
 
-            <h2 id="deleteModalTitle">
-                Delete Product?
-            </h2>
+                <button
+                    type="button"
+                    class="header-button"
+                    aria-label="Notifications"
+                >
+                    ♢
+                    <span class="notification-dot"></span>
+                </button>
 
+                <button
+                    type="button"
+                    class="admin-profile"
+                    id="profileButton"
+                >
+                    <span class="profile-avatar">N</span>
 
-            <!-- Message -->
+                    <span class="profile-info">
+                        <strong>Admin</strong>
+                        <small>Administrator</small>
+                    </span>
 
-            <p id="deleteModalMessage">
-                Are you sure you want to delete this product?
-            </p>
+                    <span class="profile-arrow">▾</span>
+                </button>
 
+            </div>
 
+        </header>
 
-            <!-- Actions -->
+        <!-- PRODUCTS CONTENT -->
+        <section class="dashboard-content product-content">
 
-            <div class="confirm-actions">
+            <!-- PAGE TITLE -->
+            <div class="products-page-header">
 
+                <div>
+                    <div class="products-breadcrumb">
+                        Dashboard / Products
+                    </div>
+
+                    <h2>Store Products</h2>
+
+                    <p>
+                        Create, update and manage products
+                        in your HIPSTER store.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="primary-button"
+                    id="addProductButton"
+                >
+                    <span>+</span>
+                    Add Product
+                </button>
+
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="product-summary-grid">
+
+                <div class="product-summary-card">
+                    <div class="summary-card-icon">#</div>
+                    <div class="summary-card-content">
+                        <span>Total Products</span>
+                        <strong id="totalProducts">0</strong>
+                    </div>
+                </div>
+
+                <div class="product-summary-card">
+                    <div class="summary-card-icon">✓</div>
+                    <div class="summary-card-content">
+                        <span>Active Products</span>
+                        <strong id="activeProducts">0</strong>
+                    </div>
+                </div>
+
+                <div class="product-summary-card">
+                    <div class="summary-card-icon">!</div>
+                    <div class="summary-card-content">
+                        <span>Out of Stock</span>
+                        <strong id="outOfStockProducts">0</strong>
+                    </div>
+                </div>
+
+                <div class="product-summary-card">
+                    <div class="summary-card-icon">☆</div>
+                    <div class="summary-card-content">
+                        <span>Featured</span>
+                        <strong id="featuredProducts">0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PRODUCTS TOOLBAR -->
+            <div class="products-toolbar">
+
+                <div class="products-search">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="productSearch"
+                        placeholder="Search products..."
+                    >
+                </div>
+
+                <select
+                    id="categoryFilter"
+                    class="product-filter"
+                >
+                    <option value="">All Categories</option>
+                </select>
+
+                <select
+                    id="statusFilter"
+                    class="product-filter"
+                >
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <select
+                    id="stockFilter"
+                    class="product-filter"
+                >
+                    <option value="">All Stock</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
 
                 <button
                     type="button"
                     class="secondary-button"
-                    id="cancelDeleteButton"
+                    id="refreshProductsButton"
                 >
-
-                    Cancel
-
+                    ↻ Refresh
                 </button>
-
-
-                <button
-                    type="button"
-                    class="danger-button"
-                    id="confirmDeleteButton"
-                >
-
-                    Delete Product
-
-                </button>
-
 
             </div>
 
+            <!-- ALL PRODUCTS CARD -->
+            <div class="dashboard-card products-card">
+
+                <div class="products-card-header">
+                    <div>
+                        <h2>All Products</h2>
+                        <p>Manage your HIPSTER product catalog.</p>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS TABLE -->
+                <div
+                    class="products-table-wrapper"
+                    id="productsTableWrapper"
+                    hidden
+                >
+
+                    <table class="products-table">
+
+                        <thead>
+                            <tr>
+                                <th>PRODUCT</th>
+                                <th>SKU</th>
+                                <th>CATEGORY</th>
+                                <th>PRICE</th>
+                                <th>STOCK</th>
+                                <th>STATUS</th>
+                                <th>FEATURED</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productsTableBody">
+                            <!-- Products loaded dynamically by products.js -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- CENTERED ADD PRODUCT BUTTON -->
+                <div
+                    class="products-bottom-action"
+                    id="productsBottomAction"
+                    hidden
+                >
+                    <button
+                        type="button"
+                        class="primary-button"
+                        onclick="document.getElementById('addProductButton').click()"
+                    >
+                        <span>+</span>
+                        Add Product
+                    </button>
+                </div>
+
+                <!-- TABLE FOOTER -->
+                <div
+                    class="products-table-footer"
+                    id="productsTableFooter"
+                    hidden
+                >
+
+                    <span
+                        class="products-results-info"
+                        id="productsResultsInfo"
+                    >
+                        Showing 0 products
+                    </span>
+
+                    <div
+                        class="products-pagination"
+                        id="productsPagination"
+                    >
+                        <!-- Pagination generated by products.js -->
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ADD / EDIT PRODUCT MODAL -->
+<div
+    class="modal-overlay"
+    id="productModal"
+    hidden
+>
+
+    <div
+        class="product-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="productModalTitle"
+    >
+
+        <div class="modal-header">
+
+            <div>
+                <h2 id="productModalTitle">Add Product</h2>
+                <p id="productModalDescription">
+                    Add product information to your catalog.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="modal-close-button"
+                id="closeProductModal"
+                aria-label="Close modal"
+            >
+                ×
+            </button>
 
         </div>
 
+        <form id="productForm">
+
+            <!-- PRODUCT INFORMATION -->
+            <div class="product-form-section">
+
+                <div class="product-form-section-header">
+                    <h3>Product Information</h3>
+                    <p>Enter the basic information for your product.</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input
+                            type="text"
+                            id="productName"
+                            name="name"
+                            placeholder="e.g. Oversized Cotton T-Shirt"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productBrand">Brand</label>
+                        <input
+                            type="text"
+                            id="productBrand"
+                            name="brand"
+                            placeholder="e.g. HIPSTER"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select
+                            id="productCategory"
+                            name="category"
+                            required
+                        >
+                            <option value="">Select category</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productSku">SKU</label>
+                        <input
+                            type="text"
+                            id="productSku"
+                            name="sku"
+                            placeholder="e.g. HST-TSH-001"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productPrice">Price</label>
+                        <div class="input-prefix">
+                            <span>৳</span>
+                            <input
+                                type="number"
+                                id="productPrice"
+                                name="price"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productCompareAtPrice">
+                            Compare-at Price
+                            <span class="optional-label">Optional</span>
+                        </label>
+
+                        <div class="input-prefix">
+                            <span>$</span>
+                            <input
+                                type="number"
+                                id="productCompareAtPrice"
+                                name="compareAtPrice"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productStock">Stock Quantity</label>
+                        <input
+                            type="number"
+                            id="productStock"
+                            name="stock"
+                            placeholder="0"
+                            min="0"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group featured-field">
+    <label>Product Options</label>
+
+    <label class="featured-checkbox">
+        <input
+            type="checkbox"
+            id="productFeatured"
+            name="isFeatured"
+        >
+
+        <span class="custom-checkbox"></span>
+
+        <span class="featured-text">
+            <strong>Featured Product</strong>
+            <small>
+                Show this product in featured sections.
+            </small>
+        </span>
+    </label>
+
+    <label class="featured-checkbox">
+        <input
+            type="checkbox"
+            id="productActive"
+            name="isActive"
+            checked
+        >
+
+        <span class="custom-checkbox"></span>
+
+        <span class="featured-text">
+            <strong>Active Product</strong>
+            <small>
+                Make this product visible in your store.
+            </small>
+        </span>
+    </label>
+</div>
+
+                </div>
+
+            </div>
+
+            <!-- PRODUCT IMAGES -->
+            <div class="product-form-section">
+
+                <div class="product-form-section-header">
+                    <h3>Product Images</h3>
+                    <p>Add up to 5 product images for this product.</p>
+                </div>
+
+                <div class="product-image-upload">
+
+                    <input
+                        type="file"
+                        id="productImageFiles"
+                        name="productImageFiles"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        hidden
+                    >
+
+                    <label
+                        for="productImageFiles"
+                        class="image-upload-box"
+                        id="imageUploadBox"
+                    >
+                        <span class="image-upload-icon">↑</span>
+
+                        <strong>Choose Product Images</strong>
+
+                        <span>
+                            Click to browse from your computer
+                        </span>
+
+                        <small>
+                            JPEG, PNG or WEBP · Maximum 5 images · 5 MB each
+                        </small>
+                    </label>
+
+                    <div
+                        class="image-upload-status"
+                        id="imageUploadStatus"
+                        hidden
+                    >
+                        <span
+                            class="image-upload-status-icon"
+                            id="imageUploadStatusIcon"
+                        >
+                            ✓
+                        </span>
+
+                        <span id="imageUploadStatusText">
+                            Images uploaded successfully.
+                        </span>
+                    </div>
+
+                    <div
+                        class="product-image-preview"
+                        id="productImagePreview"
+                    ></div>
+
+                    <textarea
+                        id="productImages"
+                        name="images"
+                        hidden
+                    ></textarea>
+
+                </div>
+
+                <small class="image-upload-help">
+                    You can select multiple images at once.
+                    The images will be uploaded to Cloudinary automatically
+                    when you save the product.
+                </small>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="product-form-section">
+
+                <div class="product-form-section-header">
+                    <h3>Description</h3>
+                    <p>Tell customers about this product.</p>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="productDescription">
+                        Product Description
+                    </label>
+
+                    <textarea
+                        id="productDescription"
+                        name="description"
+                        rows="5"
+                        placeholder="Write a detailed description of the product..."
+                        required
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <!-- SIZES -->
+            <div class="product-form-section">
+
+                <div class="product-form-section-header">
+                    <h3>Sizes</h3>
+                    <p>Select the available sizes for this product.</p>
+                </div>
+
+                <div class="size-options">
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="XS">
+                        <span>XS</span>
+                    </label>
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="S">
+                        <span>S</span>
+                    </label>
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="M">
+                        <span>M</span>
+                    </label>
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="L">
+                        <span>L</span>
+                    </label>
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="XL">
+                        <span>XL</span>
+                    </label>
+
+                    <label class="size-option">
+                        <input type="checkbox" name="sizes" value="XXL">
+                        <span>XXL</span>
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- COLORS -->
+            <div class="product-form-section">
+
+                <div class="product-form-section-header color-header">
+
+                    <div>
+                        <h3>Colors</h3>
+                        <p>Add the available colors for this product.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="secondary-small-button"
+                        id="addColorButton"
+                    >
+                        + Add Color
+                    </button>
+
+                </div>
+
+                <div
+                    id="colorsList"
+                    class="colors-list"
+                ></div>
+
+            </div>
+
+            <!-- FORM ERROR -->
+            <div
+                class="product-form-error"
+                id="productFormError"
+                hidden
+            ></div>
+
+            <!-- FORM ACTIONS -->
+            <div class="product-form-actions">
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    id="cancelProductButton"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                    id="saveProductButton"
+                >
+                    Add Product
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
+</div>
 
-
-    <!-- =====================================================
-         TOAST
-    ====================================================== -->
+<!-- DELETE CONFIRMATION MODAL -->
+<div
+    class="modal-overlay"
+    id="deleteModal"
+    hidden
+>
 
     <div
-        class="toast"
-        id="toast"
-        role="status"
-        aria-live="polite"
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteModalTitle"
     >
 
+        <div class="confirm-icon">!</div>
 
-        <span
-            class="toast-icon"
-            id="toastIcon"
-        >
+        <h2 id="deleteModalTitle">Delete Product?</h2>
 
-            ✓
+        <p id="deleteModalMessage">
+            Are you sure you want to delete this product?
+        </p>
 
-        </span>
+        <div class="confirm-actions">
 
+            <button
+                type="button"
+                class="secondary-button"
+                id="cancelDeleteButton"
+            >
+                Cancel
+            </button>
 
-        <span
-            class="toast-message"
-            id="toastMessage"
-        >
+            <button
+                type="button"
+                class="danger-button"
+                id="confirmDeleteButton"
+            >
+                Delete Product
+            </button>
 
-            Product saved successfully.
-
-        </span>
-
+        </div>
 
     </div>
 
+</div>
 
+<!-- TOAST -->
+<div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+>
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span class="toast-message" id="toastMessage">
+        Product saved successfully.
+    </span>
+</div>
 
-    <!-- =====================================================
-         JAVASCRIPT
-    ====================================================== -->
-
-    <!-- Shared Admin JavaScript -->
-
-    <script src="js/admin.js"></script>
-
-
-    <!-- Products JavaScript -->
-
-    <script src="js/products.js"></script>
-
+<!-- JAVASCRIPT -->
+<script src="js/admin.js"></script>
+<script src="js/products.js"></script>
 
 </body>
-
 </html>

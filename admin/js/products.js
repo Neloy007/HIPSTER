@@ -465,7 +465,6 @@ async function initializeProductsPage() {
 
     setupEventListeners();
 
-
     /*
         Make sure the color editor
         has at least one row.
@@ -477,7 +476,6 @@ async function initializeProductsPage() {
     ) {
         addColorRow();
     }
-
 
     await loadCategories();
 
@@ -598,6 +596,21 @@ function setupEventListeners() {
             () => loadProducts()
         );
     }
+
+    /* Retry loading products */
+
+const retryProductsButton =
+    document.getElementById(
+        "retryProductsButton"
+    );
+
+if (retryProductsButton) {
+
+    retryProductsButton.addEventListener(
+        "click",
+        () => loadProducts()
+    );
+}
 
 
     /* Add color */
@@ -728,6 +741,7 @@ function handleEscapeKey(event) {
 }
 
 
+
 /* =========================================================
    LOAD CATEGORIES
 ========================================================= */
@@ -736,35 +750,24 @@ async function loadCategories() {
 
     try {
 
-        const response =
-            await fetch(
-                CATEGORIES_API_URL
-            );
-
+        const response = await fetch(
+            CATEGORIES_API_URL
+        );
 
         const result =
-            await response.json();
+            await parseJsonResponse(response);
 
-
-        if (
-            !response.ok ||
-            !result.success
-        ) {
+        if (!response.ok || !result.success) {
 
             throw new Error(
-                result.message ||
-                "Failed to load categories."
+                result.message || "Failed to load categories."
             );
         }
 
-
         categories =
-            result.data?.categories ||
-            [];
-
+            result.data?.categories || [];
 
         populateCategorySelects();
-
 
     } catch (error) {
 
@@ -773,14 +776,11 @@ async function loadCategories() {
             error
         );
 
-
         showToast(
-            error.message ||
-            "Failed to load categories."
+            error.message || "Failed to load categories."
         );
     }
 }
-
 
 
 /* =========================================================
@@ -789,177 +789,53 @@ async function loadCategories() {
 
 function populateCategorySelects() {
 
-    // Category filter
+    /* FILTER CATEGORY SELECT */
+
     if (categoryFilter) {
 
-        categoryFilter.innerHTML = `
-            <option value="">All Categories</option>
-        `;
+        categoryFilter.innerHTML =
+            '<option value="">All Categories</option>';
 
         categories.forEach((category) => {
 
-            const option = document.createElement("option");
+            const option =
+                document.createElement("option");
 
             option.value = category._id;
+
             option.textContent = category.name;
 
             categoryFilter.appendChild(option);
+
         });
     }
 
 
-    // Add/Edit Product category dropdown
+    /* PRODUCT FORM CATEGORY SELECT */
+
     if (productCategory) {
 
-        productCategory.innerHTML = `
-            <option value="">Select category</option>
-        `;
+        productCategory.innerHTML =
+            '<option value="">Select category</option>';
 
         categories.forEach((category) => {
 
-            const option = document.createElement("option");
+            const option =
+                document.createElement("option");
 
-            // Use the MongoDB category ID
             option.value = category._id;
+
             option.textContent = category.name;
 
             productCategory.appendChild(option);
+
         });
     }
 }
 
-    /* =====================================================
-       FILTER CATEGORY SELECT
-    ===================================================== */
-
-    if (categoryFilter) {
-
-        categoryFilter.innerHTML = `
-            <option value="">
-                All Categories
-            </option>
-        `;
-
-        categories.forEach(
-            (category) => {
-
-                const option =
-                    document.createElement(
-                        "option"
-                    );
-
-                option.value =
-                    category._id;
-
-                option.textContent =
-                    category.name;
-
-                categoryFilter.appendChild(
-                    option
-                );
-            }
-        );
-    }
 
 
-    /* =====================================================
-       PRODUCT FORM CATEGORY SELECT
-    ===================================================== */
 
-    if (productCategory) {
-
-        productCategory.innerHTML = `
-            <option value="">
-                Select category
-            </option>
-        `;
-
-
-        /*
-            Add temporary Men / Women
-            options first.
-        */
-
-        const menOption =
-            document.createElement(
-                "option"
-            );
-
-        menOption.value =
-            "men";
-
-        menOption.textContent =
-            "Men";
-
-        productCategory.appendChild(
-            menOption
-        );
-
-
-        const womenOption =
-            document.createElement(
-                "option"
-            );
-
-        womenOption.value =
-            "women";
-
-        womenOption.textContent =
-            "Women";
-
-        productCategory.appendChild(
-            womenOption
-        );
-
-
-        /*
-            Add real MongoDB categories
-            underneath the temporary
-            options.
-        */
-
-        categories.forEach(
-            (category) => {
-
-                /*
-                    Don't create duplicates
-                    if the backend already
-                    contains Men/Women.
-                */
-
-                const categoryName =
-                    String(
-                        category.name || ""
-                    )
-                        .trim()
-                        .toLowerCase();
-
-
-                if (
-                    categoryName === "men" ||
-                    categoryName === "women"
-                ) {
-                    return;
-                }
-
-
-                const option =
-                    document.createElement(
-                        "option"
-                    );
-
-                option.value =
-                    category._id;
-
-                option.textContent =
-                    category.name;
-
-                productCategory.appendChild(
-                    option
-                );
-            }
-        );
-    }
 
 
 
@@ -969,84 +845,90 @@ function populateCategorySelects() {
 
 async function loadProducts() {
 
-    showProductsLoading();
-
-
     try {
 
         if (!getAdminToken()) {
-
             handleUnauthorized();
-
             return;
         }
 
+        const response = await fetch(
+            `${PRODUCTS_API_URL}/admin/all`,
+            {
+                method: "GET",
+                headers: getAuthHeaders()
+            }
+        );
 
-        const response =
-            await fetch(
-                `${PRODUCTS_API_URL}/admin/all`,
-                {
-                    method: "GET",
-
-                    headers:
-                        getAuthHeaders(),
-                }
-            );
-
-
-        const result =
-            await parseJsonResponse(
-                response
-            );
-
+        const result = await parseJsonResponse(response);
 
         if (
             response.status === 401 ||
             response.status === 403
         ) {
-
             handleUnauthorized();
-
             return;
         }
 
-
-        if (
-            !response.ok ||
-            !result.success
-        ) {
-
+        if (!response.ok || !result.success) {
             throw new Error(
-                result.message ||
-                "Failed to load products."
+                result.message || "Failed to load products."
             );
         }
 
+        const receivedProducts =
+            result.data?.products;
 
-        products =
-            result.data?.products ||
-            [];
+        if (!Array.isArray(receivedProducts)) {
+            throw new Error(
+                "The server did not return a valid products list."
+            );
+        }
 
+        products = receivedProducts;
+
+        currentPage = 1;
 
         updateSummary();
 
         applyFilters();
 
+        // Always keep the product list visible.
+        if (productsTableWrapper) {
+            productsTableWrapper.hidden = false;
+        }
+
+        if (productsTableFooter) {
+            productsTableFooter.hidden = false;
+        }
 
     } catch (error) {
 
-        console.error(
-            "Load products error:",
-            error
-        );
+        console.error("Load products error:", error);
 
+        // Do not replace the product list with an error message.
+        if (productsTableWrapper) {
+            productsTableWrapper.hidden = false;
+        }
 
-        showProductsError(
-            error.message ||
-            "Failed to load products."
-        );
+        if (productsTableFooter) {
+            productsTableFooter.hidden = false;
+        }
+
+        if (productsLoading) {
+            productsLoading.hidden = true;
+        }
+
+        if (productsError) {
+            productsError.hidden = true;
+        }
+
+        if (productsEmpty) {
+            productsEmpty.hidden = true;
+        }
     }
 }
+
 
 
 /* =========================================================
@@ -1063,157 +945,121 @@ function handleFilters() {
 
 function applyFilters() {
 
-    const search =
-        productSearch
-            ? productSearch.value
-                .trim()
-                .toLowerCase()
-            : "";
+    const search = productSearch
+        ? productSearch.value.trim().toLowerCase()
+        : "";
 
+    const selectedCategory = categoryFilter
+        ? categoryFilter.value
+        : "";
 
-    const category =
-        categoryFilter
-            ? categoryFilter.value
-            : "";
+    const selectedStatus = statusFilter
+        ? statusFilter.value
+        : "";
 
+    const selectedStock = stockFilter
+        ? stockFilter.value
+        : "";
 
-    const status =
-        statusFilter
-            ? statusFilter.value
-            : "";
+    filteredProducts = products.filter((product) => {
 
+        /* SEARCH */
 
-    const stock =
-        stockFilter
-            ? stockFilter.value
-            : "";
+        if (search) {
 
+            const searchableText = [
+                product.name,
+                product.brand,
+                product.sku,
+                product.description,
+                getCategoryName(product.category)
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
-    filteredProducts =
-        products.filter(
-            (product) => {
-
-
-                /* Search */
-
-                if (search) {
-
-                    const searchableText = [
-
-                        product.name,
-
-                        product.brand,
-
-                        product.sku,
-
-                        getCategoryName(
-                            product.category
-                        ),
-
-                    ]
-                        .join(" ")
-                        .toLowerCase();
-
-
-                    if (
-                        !searchableText.includes(
-                            search
-                        )
-                    ) {
-
-                        return false;
-                    }
-                }
-
-
-                /* Category */
-
-                if (
-                    category &&
-                    getCategoryId(
-                        product.category
-                    ) !== category
-                ) {
-
-                    return false;
-                }
-
-
-                /* Status */
-
-                if (
-                    status === "active" &&
-                    product.isActive !== true
-                ) {
-
-                    return false;
-                }
-
-
-                if (
-                    status === "inactive" &&
-                    product.isActive !== false
-                ) {
-
-                    return false;
-                }
-
-
-                /* Stock */
-
-                const stockValue =
-                    Number(
-                        product.stock || 0
-                    );
-
-
-                if (
-                    stock === "in-stock" &&
-                    stockValue <= 5
-                ) {
-
-                    return false;
-                }
-
-
-                if (
-                    stock === "low-stock" &&
-                    (
-                        stockValue < 1 ||
-                        stockValue > 5
-                    )
-                ) {
-
-                    return false;
-                }
-
-
-                if (
-                    stock === "out-of-stock" &&
-                    stockValue !== 0
-                ) {
-
-                    return false;
-                }
-
-
-                return true;
+            if (!searchableText.includes(search)) {
+                return false;
             }
-        );
+        }
 
 
-    currentPage =
-        Math.min(
-            currentPage,
-            Math.max(
-                1,
-                Math.ceil(
-                    filteredProducts.length /
-                    PRODUCTS_PER_PAGE
-                )
-            )
-        );
+        /* CATEGORY */
 
+        if (selectedCategory) {
+
+            const productCategoryId =
+                getCategoryId(product.category);
+
+            if (productCategoryId !== selectedCategory) {
+                return false;
+            }
+        }
+
+
+        /* STATUS */
+
+        const isActive =
+            product.isActive !== false;
+
+        if (
+            selectedStatus === "active" &&
+            !isActive
+        ) {
+            return false;
+        }
+
+        if (
+            selectedStatus === "inactive" &&
+            isActive
+        ) {
+            return false;
+        }
+
+
+        /* STOCK */
+
+        const stock = Number(product.stock ?? 0);
+
+        if (
+            selectedStock === "in-stock" &&
+            stock <= 5
+        ) {
+            return false;
+        }
+
+        if (
+            selectedStock === "low-stock" &&
+            (stock < 1 || stock > 5)
+        ) {
+            return false;
+        }
+
+        if (
+            selectedStock === "out-of-stock" &&
+            stock !== 0
+        ) {
+            return false;
+        }
+
+        return true;
+
+    });
+
+
+    /* KEEP CURRENT PAGE VALID */
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(
+            filteredProducts.length / PRODUCTS_PER_PAGE
+        )
+    );
+
+    currentPage = Math.min(
+        currentPage,
+        totalPages
+    );
 
     renderProducts();
 }
@@ -1234,18 +1080,20 @@ function renderProducts() {
         No products after filtering.
     */
 
-    if (
-        filteredProducts.length === 0
-    ) {
+    if (filteredProducts.length === 0) {
 
-        showProductsEmpty();
+    showProductsEmpty();
 
-        updateResultsCount();
+    updateResultsCount();
 
-        renderPagination();
+    renderPagination();
 
-        return;
+    if (productsPagination) {
+        productsPagination.innerHTML = "";
     }
+
+    return;
+}
 
 
     hideProductsEmpty();
@@ -1376,16 +1224,14 @@ function createProductRow(
     }
 
 
-    const statusClass =
-        product.isActive
-            ? "active"
-            : "inactive";
+    const isActive =
+    product.isActive !== false;
 
+const statusClass =
+    isActive ? "active" : "inactive";
 
-    const statusText =
-        product.isActive
-            ? "Active"
-            : "Inactive";
+const statusText =
+    isActive ? "Active" : "Inactive";
 
 
     const featuredHtml =
@@ -1606,22 +1452,22 @@ function createProductRow(
                             product._id
                         )}"
                         aria-label="${
-                            product.isActive
-                                ? "Deactivate product"
-                                : "Activate product"
-                        }"
-                        title="${
-                            product.isActive
-                                ? "Deactivate"
-                                : "Activate"
-                        }"
+                                isActive
+                                    ? "Deactivate product"
+                                    : "Activate product"
+                            }"
+                            title="${
+                                isActive
+                                    ? "Deactivate"
+                                    : "Activate"
+                            }"
                     >
-                        ${
-                            product.isActive
-                                ? "○"
-                                : "●"
-                        }
-                    </button>
+                                            ${
+                        isActive
+                            ? "○"
+                            : "●"
+                    }
+                                        </button>
 
 
                     <!-- Delete -->
@@ -1752,10 +1598,10 @@ function updateSummary() {
 
 
     const active =
-        products.filter(
-            (product) =>
-                product.isActive === true
-        ).length;
+    products.filter(
+        (product) =>
+            product.isActive !== false
+    ).length;
 
 
     const outOfStock =
@@ -1845,33 +1691,24 @@ function openAddProductModal() {
    OPEN EDIT PRODUCT MODAL
 ========================================================= */
 
-function openEditProductModal(
-    productId
-) {
+function openEditProductModal(productId) {
 
     const product =
         products.find(
             (item) =>
-                item._id ===
-                productId
+                item._id === productId
         );
-
 
     if (!product) {
-
-        showToast(
-            "Product not found."
-        );
-
+        showToast("Product not found.");
         return;
     }
 
-
-    editingProductId =
-        productId;
-
-
+    // Reset the form first.
     resetProductForm();
+
+    // Set the editing ID AFTER resetting.
+    editingProductId = productId;
 
 
     if (productModalTitle) {
@@ -2436,11 +2273,9 @@ function collectProductFormData() {
 
 
         compareAtPrice:
-            compareAtPriceValue !== ""
-                ? Number(
-                    compareAtPriceValue
-                )
-                : undefined,
+    compareAtPriceValue !== ""
+        ? Number(compareAtPriceValue)
+        : null,
 
 
         sku:
@@ -2532,29 +2367,25 @@ function validateProductForm(
 
 
     if (
-        data.compareAtPrice !==
-        undefined
+    data.compareAtPrice !== null &&
+    data.compareAtPrice !== undefined
+) {
+
+    if (
+        !Number.isFinite(data.compareAtPrice) ||
+        data.compareAtPrice < 0
     ) {
 
-        if (
-            !Number.isFinite(
-                data.compareAtPrice
-            ) ||
-            data.compareAtPrice < 0
-        ) {
-
-            return "Please enter a valid compare-at price.";
-        }
-
-
-        if (
-            data.compareAtPrice <=
-            data.price
-        ) {
-
-            return "Compare-at price must be greater than the current price.";
-        }
+        return "Please enter a valid compare-at price.";
     }
+
+    if (
+        data.compareAtPrice <= data.price
+    ) {
+
+        return "Compare-at price must be greater than the current price.";
+    }
+}
 
 
     if (!data.sku) {
@@ -2685,94 +2516,39 @@ async function createProduct(
    UPDATE PRODUCT
 ========================================================= */
 
-async function updateProduct(
-    productId,
-    data
-) {
+async function updateProduct(productId, data) {
 
-    const response =
-        await fetch(
-            `${PRODUCTS_API_URL}/${productId}`,
-            {
-                method: "PUT",
+    const response = await fetch(
+        `${PRODUCTS_API_URL}/${productId}`,
+        {
+            method: "PUT",
 
-                headers:
-                    getJsonAuthHeaders(),
+            headers: getJsonAuthHeaders(),
 
-                body:
-                    JSON.stringify(
-                        data
-                    ),
-            }
-        );
+            body: JSON.stringify(data),
+        }
+    );
 
-
-    const result =
-        await parseJsonResponse(
-            response
-        );
-
+    const result = await parseJsonResponse(response);
 
     if (
         response.status === 401 ||
         response.status === 403
     ) {
-
         handleUnauthorized();
 
-        return;
+        throw new Error("Admin session expired.");
     }
 
-
-    if (
-        !response.ok ||
-        !result.success
-    ) {
-
+    if (!response.ok || !result.success) {
         throw new Error(
-            result.message ||
-            "Failed to update product."
+            result.message || "Failed to update product."
         );
     }
 
-
-    /*
-        If active status changed,
-        update it separately because
-        the current backend UpdateProductData
-        does not contain isActive.
-    */
-
-    const originalProduct =
-        products.find(
-            (product) =>
-                product._id ===
-                productId
-        );
-
-
-    if (
-        originalProduct &&
-        productActive &&
-        originalProduct.isActive !==
-        productActive.checked
-    ) {
-
-        await updateProductStatus(
-            productId,
-            productActive.checked,
-            false
-        );
-    }
-
-
-    showToast(
-        "Product updated successfully."
-    );
-
+    showToast("Product updated successfully.");
 
     closeProductModal();
-
 
     await loadProducts();
 }
@@ -3897,10 +3673,13 @@ async function toggleProductStatus(
     }
 
 
-    const newStatus =
-        forcedStatus !== null
-            ? forcedStatus
-            : !product.isActive;
+    const currentStatus =
+    product.isActive !== false;
+
+const newStatus =
+    forcedStatus !== null
+        ? forcedStatus
+        : !currentStatus;
 
 
     try {
@@ -4463,51 +4242,35 @@ function hideProductsLoading() {
 }
 
 
+
 /* =========================================================
    PRODUCTS ERROR STATE
 ========================================================= */
 
-function showProductsError(
-    message
-) {
+function showProductsError(message) {
 
     if (productsLoading) {
-
-        productsLoading.hidden =
-            true;
+        productsLoading.hidden = true;
     }
-
-
-    if (productsTableWrapper) {
-
-        productsTableWrapper.hidden =
-            true;
-    }
-
-
-    if (productsTableFooter) {
-
-        productsTableFooter.hidden =
-            true;
-    }
-
-
-    hideProductsEmpty();
-
 
     if (productsError) {
-
-        productsError.hidden =
-            false;
+        productsError.hidden = true;
     }
 
-
-    if (productsErrorMessage) {
-
-        productsErrorMessage.textContent =
-            message;
+    if (productsEmpty) {
+        productsEmpty.hidden = true;
     }
+
+    if (productsTableWrapper) {
+        productsTableWrapper.hidden = false;
+    }
+
+    if (productsTableFooter) {
+        productsTableFooter.hidden = false;
+    }
+
 }
+
 
 
 function hideProductsError() {
@@ -4520,6 +4283,7 @@ function hideProductsError() {
 }
 
 
+
 /* =========================================================
    EMPTY STATE
 ========================================================= */
@@ -4527,25 +4291,26 @@ function hideProductsError() {
 function showProductsEmpty() {
 
     if (productsEmpty) {
-
-        productsEmpty.hidden =
-            false;
+        productsEmpty.hidden = true;
     }
 
+    if (productsError) {
+        productsError.hidden = true;
+    }
+
+    if (productsLoading) {
+        productsLoading.hidden = true;
+    }
 
     if (productsTableWrapper) {
-
-        productsTableWrapper.hidden =
-            true;
+        productsTableWrapper.hidden = false;
     }
-
 
     if (productsTableFooter) {
-
-        productsTableFooter.hidden =
-            true;
+        productsTableFooter.hidden = false;
     }
 }
+
 
 
 function hideProductsEmpty() {
@@ -4618,14 +4383,11 @@ function handleUnauthorized() {
         "hipsterAdminToken"
     );
 
-
     localStorage.removeItem(
         "hipsterAdminUser"
     );
 
-
-    window.location.href =
-        "login.html";
+    window.location.href = "/login.html";
 }
 
 
@@ -4790,26 +4552,15 @@ function getStockClass(
 /* =========================================================
    PRICE FORMATTER
 ========================================================= */
+function formatPrice(price) {
 
-function formatPrice(
-    price
-) {
+    const number = Number(price);
 
-    const number =
-        Number(price);
-
-
-    if (
-        !Number.isFinite(
-            number
-        )
-    ) {
-
-        return "$0.00";
+    if (!Number.isFinite(number)) {
+        return "৳0.00";
     }
 
-
-    return `$${number.toFixed(2)}`;
+    return `৳${number.toFixed(2)}`;
 }
 
 

@@ -2902,3 +2902,19 @@ body.modal-open {
     }
 
 }
+
+/* =========================================================
+   BOTTOM ADD PRODUCT BUTTON
+========================================================= */
+
+.products-bottom-action {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 20px;
+    border-top: 1px solid #eeeeee;
+}
+
+.products-bottom-action[hidden] {
+    display: none;
+}
