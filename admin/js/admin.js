@@ -311,24 +311,8 @@ function clearAdminSession() {
 
 function redirectToLogin() {
 
-    /*
-       Prevent repeatedly redirecting if
-       already on login.html.
-    */
-
-    const currentPage =
-        window.location.pathname
-            .split("/")
-            .pop();
-
-
-    if (currentPage === "login.html") {
-        return;
-    }
-
-
     window.location.href =
-        "login.html";
+        "/login.html";
 
 }
 
@@ -757,7 +741,7 @@ function initializeLogout() {
 
 
             window.location.href =
-                "login.html";
+                "/login.html";
 
         }
     );
