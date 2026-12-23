@@ -348,6 +348,7 @@ export const getProductDetails = async (
   }
 };
 
+
 /* =========================================================
    UPDATE PRODUCT
 ========================================================= */
@@ -364,7 +365,6 @@ export const updateProduct = async (
         success: false,
         message: "Invalid product ID",
       });
-
       return;
     }
 
@@ -381,12 +381,10 @@ export const updateProduct = async (
       colors,
       images,
       isFeatured,
+      isActive,
     } = req.body;
 
-    /* -------------------------------------------------------
-       AT LEAST ONE FIELD
-    ------------------------------------------------------- */
-
+    // Ensure at least one field was supplied.
     if (
       name === undefined &&
       description === undefined &&
@@ -399,33 +397,29 @@ export const updateProduct = async (
       sizes === undefined &&
       colors === undefined &&
       images === undefined &&
-      isFeatured === undefined
+      isFeatured === undefined &&
+      isActive === undefined
     ) {
       res.status(400).json({
         success: false,
-        message:
-          "At least one field is required for update",
+        message: "At least one field is required for update",
       });
-
       return;
     }
 
-    /* -------------------------------------------------------
-       NUMBER VALIDATION
-    ------------------------------------------------------- */
-
+    // Validate numeric fields.
     if (
       price !== undefined &&
       (
         typeof price !== "number" ||
-        Number.isNaN(price)
+        !Number.isFinite(price) ||
+        price < 0
       )
     ) {
       res.status(400).json({
         success: false,
-        message: "Price must be a valid number",
+        message: "Price must be a valid non-negative number",
       });
-
       return;
     }
 
@@ -433,75 +427,81 @@ export const updateProduct = async (
       stock !== undefined &&
       (
         typeof stock !== "number" ||
-        Number.isNaN(stock)
+        !Number.isInteger(stock) ||
+        stock < 0
       )
     ) {
       res.status(400).json({
         success: false,
-        message: "Stock must be a valid number",
+        message: "Stock must be a valid non-negative integer",
       });
-
       return;
     }
 
+    // null means the admin wants to remove the compare-at price.
     if (
       compareAtPrice !== undefined &&
+      compareAtPrice !== null &&
       (
         typeof compareAtPrice !== "number" ||
-        Number.isNaN(compareAtPrice)
+        !Number.isFinite(compareAtPrice) ||
+        compareAtPrice < 0
       )
     ) {
       res.status(400).json({
         success: false,
-        message: "Compare-at price must be a valid number",
+        message: "Compare-at price must be a valid non-negative number",
       });
-
       return;
     }
 
-    /* -------------------------------------------------------
-       ARRAY VALIDATION
-    ------------------------------------------------------- */
+    // Validate boolean fields.
+    if (
+      isFeatured !== undefined &&
+      typeof isFeatured !== "boolean"
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Featured status must be a boolean",
+      });
+      return;
+    }
 
     if (
-      sizes !== undefined &&
-      !Array.isArray(sizes)
+      isActive !== undefined &&
+      typeof isActive !== "boolean"
     ) {
+      res.status(400).json({
+        success: false,
+        message: "Active status must be a boolean",
+      });
+      return;
+    }
+
+    // Validate arrays.
+    if (sizes !== undefined && !Array.isArray(sizes)) {
       res.status(400).json({
         success: false,
         message: "Sizes must be an array",
       });
-
       return;
     }
 
-    if (
-      colors !== undefined &&
-      !Array.isArray(colors)
-    ) {
+    if (colors !== undefined && !Array.isArray(colors)) {
       res.status(400).json({
         success: false,
         message: "Colors must be an array",
       });
-
       return;
     }
 
-    if (
-      images !== undefined &&
-      !Array.isArray(images)
-    ) {
+    if (images !== undefined && !Array.isArray(images)) {
       res.status(400).json({
         success: false,
         message: "Images must be an array",
       });
-
       return;
     }
-
-    /* -------------------------------------------------------
-       UPDATE DATA
-    ------------------------------------------------------- */
 
     const updateData: UpdateProductData = {
       name,
@@ -516,14 +516,10 @@ export const updateProduct = async (
       colors,
       images,
       isFeatured,
+      isActive,
     };
 
-    const product =
-      await updateProductService(id, updateData);
-
-    /* -------------------------------------------------------
-       RESPONSE
-    ------------------------------------------------------- */
+    const product = await updateProductService(id, updateData);
 
     res.status(200).json({
       success: true,
@@ -532,6 +528,7 @@ export const updateProduct = async (
         product,
       },
     });
+
   } catch (error) {
     console.error("Update product error:", error);
 
@@ -544,6 +541,7 @@ export const updateProduct = async (
     });
   }
 };
+
 
 /* =========================================================
    CHANGE PRODUCT STATUS

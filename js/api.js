@@ -219,8 +219,9 @@ async function getProducts() {
 }
 
 
+
 /* =========================================================
-   CUSTOMER LOGIN
+   USER LOGIN
 ========================================================= */
 
 async function loginCustomer(
@@ -255,24 +256,23 @@ async function loginCustomer(
     const token =
         result.data?.token;
 
+    const user =
+        result.data?.user;
 
-    if (!token) {
+
+    if (!token || !user) {
 
         throw new Error(
-            "Login succeeded but no authentication token was returned."
+            "Login succeeded but authentication details were not returned."
         );
 
     }
 
 
-    saveCustomerToken(
-        token
-    );
-
-
     return result;
 
 }
+
 
 
 /* =========================================================

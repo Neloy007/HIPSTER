@@ -10,16 +10,18 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>HIPSTER | Customers</title>
+    <title>Customers | HIPSTER Admin</title>
 
-    <link
-        rel="stylesheet"
-        href="../css/customers.css"
-    >
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="css/admin.css">
+
+    <!-- Customers CSS -->
+    <link rel="stylesheet" href="css/customers.css">
 
 </head>
 
 <body>
+
 
     <!-- =====================================================
          ADMIN LAYOUT
@@ -34,78 +36,257 @@
 
         <aside class="sidebar">
 
+
+            <!-- Logo -->
+
             <div class="sidebar-logo">
-                HIPSTER
+
+                <a href="index.html">
+                    HIPSTER
+                </a>
+
+                <span>
+                    ADMIN
+                </span>
+
             </div>
 
 
+            <!-- Navigation -->
+
             <nav class="sidebar-nav">
 
-                <a
-                    href="dashboard.html"
-                    class="nav-item"
-                >
-                    Dashboard
-                </a>
+
+                <!-- MAIN -->
+
+                <div class="nav-section">
+
+                    <p class="nav-title">
+                        MAIN
+                    </p>
 
 
-                <a
-                    href="customers.html"
-                    class="nav-item active"
-                >
-                    Customers
-                </a>
+                    <a
+                        href="index.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ⌂
+                        </span>
+
+                        <span>
+                            Dashboard
+                        </span>
+
+                    </a>
 
 
-                <a
-                    href="products.html"
-                    class="nav-item"
-                >
-                    Products
-                </a>
+                    <a
+                        href="products.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ▦
+                        </span>
+
+                        <span>
+                            Products
+                        </span>
+
+                    </a>
 
 
-                <a
-                    href="categories.html"
-                    class="nav-item"
-                >
-                    Categories
-                </a>
+                    <a
+                        href="categories.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ☷
+                        </span>
+
+                        <span>
+                            Categories
+                        </span>
+
+                    </a>
 
 
-                <a
-                    href="orders.html"
-                    class="nav-item"
-                >
-                    Orders
-                </a>
+                    <a
+                        href="orders.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            □
+                        </span>
+
+                        <span>
+                            Orders
+                        </span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- CUSTOMERS -->
+
+                <div class="nav-section">
+
+                    <p class="nav-title">
+                        CUSTOMERS
+                    </p>
+
+
+                    <a
+                        href="customers.html"
+                        class="nav-link active"
+                    >
+
+                        <span class="nav-icon">
+                            ♙
+                        </span>
+
+                        <span>
+                            Customers
+                        </span>
+
+                    </a>
+
+
+                    <a
+                        href="reviews.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ☆
+                        </span>
+
+                        <span>
+                            Reviews
+                        </span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- MANAGEMENT -->
+
+                <div class="nav-section">
+
+                    <p class="nav-title">
+                        MANAGEMENT
+                    </p>
+
+
+                    <a
+                        href="inventory.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ▤
+                        </span>
+
+                        <span>
+                            Inventory
+                        </span>
+
+                    </a>
+
+
+                    <a
+                        href="discounts.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            %
+                        </span>
+
+                        <span>
+                            Discounts
+                        </span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- SYSTEM -->
+
+                <div class="nav-section">
+
+                    <p class="nav-title">
+                        SYSTEM
+                    </p>
+
+
+                    <a
+                        href="settings.html"
+                        class="nav-link"
+                    >
+
+                        <span class="nav-icon">
+                            ⚙
+                        </span>
+
+                        <span>
+                            Settings
+                        </span>
+
+                    </a>
+
+                </div>
+
 
             </nav>
 
 
-            <!-- SIDEBAR BOTTOM -->
+            <!-- Sidebar Bottom -->
 
             <div class="sidebar-bottom">
 
+
                 <a
-                    href="../index.html"
-                    class="nav-item"
+                    href="../frontend/index.html"
+                    class="store-link"
                 >
+
+                    <span>
+                        ↗
+                    </span>
+
                     View Store
+
                 </a>
 
 
                 <button
                     type="button"
-                    id="logoutButton"
                     class="logout-button"
+                    id="logoutButton"
                 >
+
+                    <span>
+                        ⇥
+                    </span>
+
                     Logout
+
                 </button>
+
 
             </div>
 
+
         </aside>
+
 
 
         <!-- =================================================
@@ -116,170 +297,295 @@
 
 
             <!-- =================================================
-                 TOP BAR
+                 HEADER
             ================================================== -->
 
-            <header class="topbar">
+            <header class="admin-header">
 
-                <div>
 
-                    <p class="topbar-label">
-                        ADMIN PANEL
-                    </p>
+                <div class="header-left">
 
-                    <h1>
-                        Customers
-                    </h1>
+
+                    <button
+                        type="button"
+                        class="menu-button"
+                        id="menuButton"
+                        aria-label="Open menu"
+                    >
+
+                        ☰
+
+                    </button>
+
+
+                    <div>
+
+                        <h1>
+                            Customers
+                        </h1>
+
+                        <p>
+                            Manage your HIPSTER customers.
+                        </p>
+
+                    </div>
+
 
                 </div>
 
 
-                <div class="admin-profile">
 
-                    <div class="profile-avatar">
-                        A
-                    </div>
+                <div class="header-right">
 
 
-                    <div class="profile-info">
+                    <!-- Search -->
 
-                        <strong>
-                            Administrator
-                        </strong>
+                    <div class="admin-search">
 
                         <span>
-                            Admin
+                            ⌕
                         </span>
+
+                        <input
+                            type="search"
+                            id="adminSearch"
+                            placeholder="Search..."
+                        >
 
                     </div>
 
+
+                    <!-- Notifications -->
+
+                    <button
+                        type="button"
+                        class="header-button"
+                        aria-label="Notifications"
+                    >
+
+                        ♢
+
+                        <span class="notification-dot"></span>
+
+                    </button>
+
+
+                    <!-- Admin Profile -->
+
+                    <button
+                        type="button"
+                        class="admin-profile"
+                        id="profileButton"
+                    >
+
+                        <span class="profile-avatar">
+                            N
+                        </span>
+
+
+                        <span class="profile-info">
+
+                            <strong>
+                                Admin
+                            </strong>
+
+                            <small>
+                                Administrator
+                            </small>
+
+                        </span>
+
+
+                        <span class="profile-arrow">
+                            ▾
+                        </span>
+
+                    </button>
+
+
                 </div>
+
 
             </header>
 
 
+
             <!-- =================================================
-                 PAGE CONTENT
+                 CUSTOMER CONTENT
             ================================================== -->
 
-            <section class="content">
+            <section class="dashboard-content customer-content">
 
 
-                <!-- PAGE HEADER -->
+                <!-- =================================================
+                     PAGE HEADER
+                ================================================== -->
 
                 <div class="page-header">
 
-                    <div>
+
+                    <div class="page-header-text">
 
                         <h2>
                             Customer Management
                         </h2>
 
                         <p>
-                            View and manage HIPSTER customers.
+                            View and manage registered HIPSTER customers.
                         </p>
 
                     </div>
 
-                </div>
-
-
-                <!-- =================================================
-                     STAT CARDS
-                ================================================== -->
-
-                <div class="stats-grid">
-
-
-                    <!-- TOTAL -->
-
-                    <div class="stat-card">
-
-                        <span class="stat-label">
-                            Total Customers
-                        </span>
-
-                        <strong
-                            id="totalCustomers"
-                            class="stat-value"
-                        >
-                            0
-                        </strong>
-
-                    </div>
-
-
-                    <!-- ACTIVE -->
-
-                    <div class="stat-card">
-
-                        <span class="stat-label">
-                            Active Customers
-                        </span>
-
-                        <strong
-                            id="activeCustomers"
-                            class="stat-value"
-                        >
-                            0
-                        </strong>
-
-                    </div>
-
-
-                    <!-- INACTIVE -->
-
-                    <div class="stat-card">
-
-                        <span class="stat-label">
-                            Inactive Customers
-                        </span>
-
-                        <strong
-                            id="inactiveCustomers"
-                            class="stat-value"
-                        >
-                            0
-                        </strong>
-
-                    </div>
 
                 </div>
 
 
+
                 <!-- =================================================
-                     CUSTOMER TABLE
+                     CUSTOMER SUMMARY
                 ================================================== -->
 
-                <div class="table-card">
+                <div class="customer-summary">
 
 
-                    <!-- TABLE HEADER -->
+                    <!-- TOTAL CUSTOMERS -->
 
-                    <div class="table-header">
+                    <div class="customer-summary-card">
+
+                        <div class="summary-icon">
+                            #
+                        </div>
 
                         <div>
 
-                            <h3>
-                                Customers
-                            </h3>
+                            <span>
+                                Total Customers
+                            </span>
+
+                            <strong id="totalCustomers">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ACTIVE CUSTOMERS -->
+
+                    <div class="customer-summary-card">
+
+                        <div class="summary-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Active Customers
+                            </span>
+
+                            <strong id="activeCustomers">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- INACTIVE CUSTOMERS -->
+
+                    <div class="customer-summary-card">
+
+                        <div class="summary-icon">
+                            —
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Inactive Customers
+                            </span>
+
+                            <strong id="inactiveCustomers">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     CUSTOMER TABLE CARD
+                ================================================== -->
+
+                <div class="dashboard-card customers-card">
+
+
+                    <!-- TABLE TOOLBAR -->
+
+                    <div class="customers-toolbar">
+
+
+                        <div class="toolbar-title">
+
+                            <h2>
+                                All Customers
+                            </h2>
 
                             <p>
-                                Registered customer accounts
+                                Manage registered customer accounts.
                             </p>
 
                         </div>
 
 
+
+                        <!-- CUSTOMER SEARCH -->
+
+                        <div class="customer-search">
+
+                            <span>
+                                ⌕
+                            </span>
+
+                            <input
+                                type="search"
+                                id="customerSearch"
+                                placeholder="Search customers..."
+                            >
+
+                        </div>
+
+
+
+                        <!-- REFRESH -->
+
                         <button
                             type="button"
-                            id="refreshButton"
                             class="refresh-button"
+                            id="refreshButton"
                         >
+
+                            <span>
+                                ↻
+                            </span>
+
                             Refresh
+
                         </button>
 
+
                     </div>
+
 
 
                     <!-- =================================================
@@ -290,8 +596,11 @@
                         id="loadingState"
                         class="table-message"
                     >
+
                         Loading customers...
+
                     </div>
+
 
 
                     <!-- =================================================
@@ -303,8 +612,11 @@
                         class="table-message error-message"
                         style="display: none;"
                     >
+
                         Unable to load customers.
+
                     </div>
+
 
 
                     <!-- =================================================
@@ -313,11 +625,26 @@
 
                     <div
                         id="emptyState"
-                        class="table-message"
+                        class="empty-customer-state"
                         style="display: none;"
                     >
-                        No customers found.
+
+                        <div class="empty-icon">
+                            ♙
+                        </div>
+
+
+                        <h3>
+                            No customers found
+                        </h3>
+
+
+                        <p>
+                            Registered customers will appear here.
+                        </p>
+
                     </div>
+
 
 
                     <!-- =================================================
@@ -326,38 +653,39 @@
 
                     <div
                         id="tableWrapper"
-                        class="table-wrapper"
+                        class="table-wrapper customer-table-wrapper"
                         style="display: none;"
                     >
 
-                        <table>
+                        <table class="customer-table">
+
 
                             <thead>
 
                                 <tr>
 
                                     <th>
-                                        Customer
+                                        CUSTOMER
                                     </th>
 
                                     <th>
-                                        Email
+                                        EMAIL
                                     </th>
 
                                     <th>
-                                        Role
+                                        ROLE
                                     </th>
 
                                     <th>
-                                        Status
+                                        STATUS
                                     </th>
 
                                     <th>
-                                        Joined
+                                        JOINED
                                     </th>
 
                                     <th>
-                                        Action
+                                        ACTIONS
                                     </th>
 
                                 </tr>
@@ -367,35 +695,112 @@
 
                             <tbody id="customersTableBody">
 
-                                <!--
-                                    Customers will be
-                                    inserted by customers.js
-                                -->
+                                <!-- Customers inserted by customers.js -->
 
                             </tbody>
+
 
                         </table>
 
                     </div>
 
+
+
+                    <!-- =================================================
+                         TABLE FOOTER
+                    ================================================== -->
+
+                    <div class="table-footer">
+
+
+                        <span id="customerCountText">
+                            Showing 0 customers
+                        </span>
+
+
+                        <div class="pagination">
+
+
+                            <button
+                                type="button"
+                                class="pagination-button disabled"
+                                disabled
+                                aria-label="Previous page"
+                            >
+
+                                ‹
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="pagination-button current"
+                                aria-current="page"
+                            >
+
+                                1
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="pagination-button disabled"
+                                disabled
+                                aria-label="Next page"
+                            >
+
+                                ›
+
+                            </button>
+
+
+                        </div>
+
+
+                    </div>
+
+
                 </div>
+
 
             </section>
 
+
         </main>
 
+
     </div>
+
+
+
+    <!-- =====================================================
+         TOAST NOTIFICATION
+    ====================================================== -->
+
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+    >
+
+        <span class="toast-message"></span>
+
+    </div>
+
 
 
     <!-- =====================================================
          JAVASCRIPT
     ====================================================== -->
 
-    <script
-        src="../js/customers.js"
-    ></script>
+    <script src="js/admin.js"></script>
+
+    <script src="js/customers.js"></script>
+
 
 </body>
 
 </html>
-

@@ -1556,3 +1556,52 @@ textarea:focus-visible {
         animation-iteration-count: 1 !important;
     }
 }
+
+/* =====================================================
+   VIEW CUSTOMER STORE BUTTON
+===================================================== */
+
+.view-store-button {
+    height: 38px;
+    padding: 0 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: #111111;
+    color: #ffffff;
+
+    border: 1px solid #111111;
+    border-radius: 4px;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    white-space: nowrap;
+
+    transition: all 0.2s ease;
+}
+
+.view-store-button:hover {
+    background: #333333;
+    border-color: #333333;
+}
+
+.view-store-button span {
+    display: inline-block;
+}
+
+@media (max-width: 600px) {
+    .view-store-button {
+        padding: 0 10px;
+    }
+
+    .view-store-button span {
+        display: none;
+    }
+}
