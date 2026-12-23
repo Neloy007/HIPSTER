@@ -34,7 +34,7 @@ export interface UpdateProductData {
   brand?: string;
   category?: string;
   price?: number;
-  compareAtPrice?: number;
+  compareAtPrice?: number | null;
   sku?: string;
   stock?: number;
   sizes?: string[];
@@ -44,6 +44,7 @@ export interface UpdateProductData {
   }[];
   images?: string[];
   isFeatured?: boolean;
+  isActive?: boolean;
 }
 
 /* =========================================================
@@ -376,14 +377,21 @@ export const updateProduct = async (
      COMPARE-AT PRICE
   ------------------------------------------------------- */
 
-  if (data.compareAtPrice !== undefined) {
-    if (data.compareAtPrice < 0) {
-      throw new Error(
-        "Compare-at price cannot be negative"
-      );
-    }
+  if (data.compareAtPrice !== null && data.compareAtPrice !== undefined) {
+    if (data.compareAtPrice === null) {
+      product.compareAtPrice = undefined;
+    } else {
+      if (
+        !Number.isFinite(data.compareAtPrice) ||
+        data.compareAtPrice < 0
+      ) {
+        throw new Error(
+          "Compare-at price cannot be negative or invalid"
+        );
+      }
 
-    product.compareAtPrice = data.compareAtPrice;
+      product.compareAtPrice = data.compareAtPrice;
+    }
   }
 
   /* -------------------------------------------------------
@@ -479,6 +487,14 @@ export const updateProduct = async (
   }
 
   /* -------------------------------------------------------
+     ACTIVE STATUS
+  ------------------------------------------------------- */
+
+  if (data.isActive !== undefined) {
+    product.isActive = data.isActive;
+  }
+
+  /* -------------------------------------------------------
      SAVE
   ------------------------------------------------------- */
 
@@ -512,8 +528,9 @@ export const updateProductStatus = async (
   return product;
 };
 
+
 /* =========================================================
-   DELETE PRODUCT
+   DELETE PRODUCT PERMANENTLY
 ========================================================= */
 
 export const deleteProduct = async (
@@ -523,17 +540,13 @@ export const deleteProduct = async (
     throw new Error("Invalid product ID");
   }
 
-  const product = await Product.findById(productId);
+  const deletedProduct = await Product.findByIdAndDelete(
+    productId
+  );
 
-  if (!product) {
+  if (!deletedProduct) {
     throw new Error("Product not found");
   }
 
-  // Soft delete.
-  // Keep the product in MongoDB but deactivate it.
-  product.isActive = false;
-
-  await product.save();
-
-  return product;
+  return deletedProduct;
 };
