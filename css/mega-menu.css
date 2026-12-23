@@ -431,3 +431,259 @@
     opacity: 1 !important;
     transform: none !important;
 }
+
+/* =========================================================
+   HIPSTER - SMOOTH MEGA MENU HOVER FIX
+========================================================= */
+
+/* Keep navigation and dropdown connected */
+
+.category-navigation {
+    position: relative !important;
+    overflow: visible !important;
+}
+
+.category-menu {
+    position: static !important;
+    overflow: visible !important;
+}
+
+.nav-item.has-mega {
+    position: static !important;
+}
+
+/* Full width dropdown */
+
+.mega-panel {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    z-index: 99999 !important;
+
+    pointer-events: none;
+}
+
+/* Invisible mouse bridge between menu and dropdown */
+
+.mega-panel::before {
+    content: "";
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    top: -40px;
+    height: 40px;
+
+    background: transparent;
+    pointer-events: auto;
+}
+
+/* Smooth open */
+
+.mega-panel.mega-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+}
+
+/* Keep dropdown links clickable */
+
+.mega-panel .mega-links,
+.mega-panel .mega-links a {
+    pointer-events: auto;
+}
+
+/* Mobile: desktop mega menu disabled */
+
+@media (max-width: 600px) {
+
+    .mega-panel,
+    .mega-panel::before {
+        display: none !important;
+    }
+
+}
+
+/* =========================================================
+   HIPSTER - DESKTOP NAVIGATION HOVER INDICATOR
+========================================================= */
+
+@media (min-width: 601px) {
+
+    /* Navigation links */
+
+    .category-menu > .nav-link,
+    .category-menu .nav-item > .nav-link {
+        position: relative !important;
+        text-decoration: none !important;
+    }
+
+    /* Black underline */
+
+    .category-menu > .nav-link::after,
+    .category-menu .nav-item > .nav-link::after {
+
+        content: "";
+        position: absolute;
+
+        left: 0;
+        bottom: 10px;
+
+        width: 100%;
+        height: 2px;
+
+        background: #111111;
+
+        transform: scaleX(0);
+        transform-origin: center;
+
+        transition: transform 0.22s ease;
+    }
+
+    /* Hover underline */
+
+    .category-menu > .nav-link:hover::after,
+    .category-menu .nav-item > .nav-link:hover::after {
+
+        transform: scaleX(1);
+    }
+
+    /* Keep underline while its dropdown is open */
+
+    .category-menu .nav-item.mega-open > .nav-link::after {
+
+        transform: scaleX(1);
+    }
+
+    /* Remove old mouse bridge */
+
+    .mega-panel::before {
+        display: none !important;
+        pointer-events: none !important;
+    }
+
+    /* Dropdown stays connected to navigation */
+
+    .mega-panel {
+        top: 100% !important;
+        pointer-events: auto;
+    }
+
+}
+
+/* =========================================================
+   HIPSTER - CLOTHING DROPDOWN HEIGHT FIX
+========================================================= */
+
+@media (min-width: 601px) {
+
+    /* Dropdown automatically adjusts to content */
+
+    #navClothing > .mega-panel {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    /* Keep all categories inside the panel */
+
+    #navClothing .mega-columns {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 35px 45px !important;
+        margin: 0 auto !important;
+
+        align-content: start !important;
+        gap: 0 !important;
+    }
+
+    #navClothing .mega-col {
+        height: auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+    }
+
+    #navClothing .mega-links {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        height: auto !important;
+    }
+
+    #navClothing .mega-links a {
+        display: block !important;
+        width: fit-content !important;
+        margin: 0 !important;
+    }
+
+}
+
+/* =========================================================
+   HIPSTER - ONLY ONE MEGA MENU VISIBLE
+========================================================= */
+
+@media (min-width: 601px) {
+
+    /* Hide every panel unless JavaScript opens it */
+
+    .category-menu .mega-panel:not(.mega-visible) {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transform: translateY(-10px) !important;
+    }
+
+    /* Show only the selected panel */
+
+    .category-menu .mega-panel.mega-visible {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: translateY(0) !important;
+    }
+
+    /* Selected menu underline */
+
+    .category-menu .nav-item.mega-open > .nav-link::after {
+        transform: scaleX(1) !important;
+    }
+
+    /* Full width white dropdown above webpage */
+
+    .category-navigation {
+        position: relative !important;
+        z-index: 10000 !important;
+        overflow: visible !important;
+    }
+
+    .category-menu {
+        position: static !important;
+    }
+
+    .mega-panel {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        z-index: 10001 !important;
+    }
+
+}
+
+

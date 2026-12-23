@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Bag | HIPSTER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: #171717;
+            font-family: Arial, sans-serif;
+        }
+
+        .cart-page {
+            max-width: 1250px;
+            margin: 65px auto;
+            padding: 0 25px;
+        }
+
+        .cart-heading {
+            margin-bottom: 40px;
+        }
+
+        .cart-heading h1 {
+            font-size: 36px;
+            margin: 0 0 10px;
+            letter-spacing: -1px;
+        }
+
+        .cart-heading p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 55px;
+            align-items: start;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 115px 1fr auto;
+            gap: 22px;
+            padding: 25px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .cart-item img {
+            width: 115px;
+            height: 140px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .item-info h3 {
+            font-size: 15px;
+            margin: 5px 0 12px;
+        }
+
+        .item-info p {
+            color: #777;
+            font-size: 13px;
+            margin: 7px 0;
+        }
+
+        .item-price {
+            font-size: 15px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            width: fit-content;
+            border: 1px solid #ddd;
+            margin-top: 18px;
+        }
+
+        .quantity-control button {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            background: white;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .quantity-control span {
+            min-width: 30px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .remove-item {
+            border: 0;
+            background: none;
+            color: #888;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .order-summary {
+            background: #f8f8f8;
+            padding: 27px;
+            position: sticky;
+            top: 25px;
+        }
+
+        .order-summary h2 {
+            font-size: 19px;
+            margin: 0 0 25px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 17px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .summary-total {
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            margin-top: 22px;
+            color: #111;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .checkout-button {
+            display: block;
+            width: 100%;
+            padding: 17px;
+            background: #111;
+            color: white;
+            border: 0;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        .checkout-button:hover {
+            background: #333;
+        }
+
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+            font-size: 13px;
+            text-decoration: underline;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 75px 20px;
+            display: none;
+        }
+
+        .empty-cart h2 {
+            font-size: 25px;
+        }
+
+        .empty-cart p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .empty-cart a {
+            display: inline-block;
+            background: #111;
+            color: white;
+            padding: 15px 30px;
+            margin-top: 20px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media(max-width: 800px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .cart-page {
+                margin: 35px auto;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .cart-heading h1 {
+                font-size: 29px;
+            }
+
+            .cart-item {
+                grid-template-columns: 85px 1fr;
+                gap: 14px;
+            }
+
+            .cart-item img {
+                width: 85px;
+                height: 115px;
+            }
+
+            .item-price {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="cart-page">
+
+        <div class="cart-heading">
+            <h1>YOUR BAG</h1>
+            <p id="cartSubtitle">Your selected items are waiting for you.</p>
+        </div>
+
+        <div class="cart-layout" id="cartLayout">
+
+            <section id="cartItems"></section>
+
+            <aside class="order-summary">
+                <h2>ORDER SUMMARY</h2>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">৳0</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Calculated at checkout</span>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="cartTotal">৳0</span>
+                </div>
+
+                <button class="checkout-button" id="checkoutButton">
+                    PROCEED TO CHECKOUT
+                </button>
+
+                <a href="index.html" class="continue-shopping">
+                    Continue Shopping
+                </a>
+            </aside>
+
+        </div>
+
+        <div class="empty-cart" id="emptyCart">
+            <h2>Your Bag Is Empty</h2>
+            <p>Looks like you haven't added anything to your bag yet.</p>
+            <a href="index.html">CONTINUE SHOPPING</a>
+        </div>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/cart-page.js"></script>
+
+</body>
+</html>

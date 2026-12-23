@@ -1,12 +1,63 @@
 
 /* =========================================================
-   HIPSTER
-   MAIN WEBSITE JAVASCRIPT
+   HIPSTER - MAIN WEBSITE JAVASCRIPT
+   REAL ADMIN PRODUCTS ONLY
+   LIVE PRODUCT SEARCH + FULL RESULTS + QUICK VIEW
+   NATIVE BROWSER BACK NAVIGATION
 ========================================================= */
 
 
 /* =========================================================
-   WAIT FOR PAGE TO LOAD
+   GLOBAL SETTINGS
+========================================================= */
+
+const HIPSTER_SEARCH_CONFIG = {
+    maxSuggestions: 6,
+    minCharacters: 1
+};
+
+let hipsterSelectedSuggestion = -1;
+let hipsterSearchInitialized = false;
+
+
+/* =========================================================
+   SEARCH RESULTS BACK NAVIGATION
+========================================================= */
+
+function closeFullSearchResults() {
+
+    const section = document.getElementById("hipsterSearchPage");
+
+    if (!section) {
+        return;
+    }
+
+    section.remove();
+
+    const elements = getSearchElements();
+
+    if (elements.input) {
+        elements.input.focus();
+    }
+}
+
+function requestSearchResultsClose() {
+
+    const historyManager = window.HIPSTER_OVERLAY_HISTORY;
+
+    if (historyManager && historyManager.isTop("search-results")) {
+
+        historyManager.close("search-results");
+
+    } else {
+
+        closeFullSearchResults();
+    }
+}
+
+
+/* =========================================================
+   DOM READY
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -16,10 +67,1157 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeHeaderButtons();
     initializeNewsletter();
     initializeNavigation();
+    updateCartCount();
 
     console.log("HIPSTER WEBSITE READY");
-
 });
+
+
+/* =========================================================
+   GET REAL ADMIN PRODUCTS
+========================================================= */
+
+function getRealStorefrontProducts() {
+
+    const data = window.HIPSTER_STOREFRONT_DATA;
+
+    if (!data || !Array.isArray(data.products)) {
+        return [];
+    }
+
+    if (data.isDemo === true) {
+        return [];
+    }
+
+    return data.products.filter(function (product) {
+
+        if (!product || !product._id) {
+            return false;
+        }
+
+        if (
+            product.isActive === false ||
+            product.active === false ||
+            product.status === "inactive"
+        ) {
+            return false;
+        }
+
+        return true;
+    });
+}
+
+
+/* =========================================================
+   NORMALIZE SEARCH TEXT
+========================================================= */
+
+function normalizeSearchText(value) {
+
+    return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+
+/* =========================================================
+   GET PRODUCT CATEGORY TEXT
+========================================================= */
+
+function getSearchProductCategory(product) {
+
+    const categories = [];
+    const storeData = window.HIPSTER_STOREFRONT_DATA;
+
+    function addCategory(value) {
+
+        if (!value) return;
+
+        if (typeof value === "string") {
+            categories.push(value);
+            return;
+        }
+
+        if (typeof value === "object") {
+
+            if (value.name) categories.push(value.name);
+            if (value.title) categories.push(value.title);
+            if (value.slug) categories.push(value.slug);
+        }
+    }
+
+    addCategory(product.category);
+    addCategory(product.categoryId);
+    addCategory(product.category_id);
+
+    if (Array.isArray(product.categories)) {
+        product.categories.forEach(addCategory);
+    }
+
+    if (!storeData || !Array.isArray(storeData.categories)) {
+        return categories.join(" ");
+    }
+
+    const productCategoryIds = [];
+
+    [
+        product.category,
+        product.categoryId,
+        product.category_id,
+        ...(Array.isArray(product.categories) ? product.categories : [])
+    ].forEach(function (item) {
+
+        if (typeof item === "string") {
+            productCategoryIds.push(item);
+        }
+
+        if (item && typeof item === "object") {
+
+            if (item._id) {
+                productCategoryIds.push(String(item._id));
+            }
+
+            if (item.id) {
+                productCategoryIds.push(String(item.id));
+            }
+        }
+    });
+
+    storeData.categories.forEach(function (category) {
+
+        if (!category) return;
+
+        const categoryId = String(
+            category._id || category.id || ""
+        );
+
+        if (
+            categoryId &&
+            productCategoryIds.includes(categoryId)
+        ) {
+            if (category.name) categories.push(category.name);
+            if (category.slug) categories.push(category.slug);
+        }
+    });
+
+    return categories.join(" ");
+}
+
+
+/* =========================================================
+   PRODUCT NAME SEARCH TEXT
+========================================================= */
+
+function getProductSearchText(product) {
+
+    const brand = typeof product.brand === "object" &&
+        product.brand !== null
+        ? (
+            product.brand.name ||
+            product.brand.title ||
+            ""
+        )
+        : (product.brand || "");
+
+    return normalizeSearchText(
+        (product.name || product.title || "") + " " + brand
+    );
+}
+
+
+/* =========================================================
+   SEARCH MATCHING
+========================================================= */
+
+function getMatchingSearchProducts(query) {
+
+    const normalizedQuery = normalizeSearchText(query);
+
+    if (!normalizedQuery) {
+        return [];
+    }
+
+    const products = getRealStorefrontProducts();
+
+    return products.filter(function (product) {
+
+        const searchableText = getProductSearchText(product);
+
+        if (searchableText.includes(normalizedQuery)) {
+            return true;
+        }
+
+        if (normalizedQuery.endsWith("s")) {
+
+            const singular = normalizedQuery.slice(0, -1);
+
+            if (singular.length >= 2) {
+                return searchableText.includes(singular);
+            }
+        }
+
+        return false;
+    });
+}
+
+
+/* =========================================================
+   SEARCH ELEMENTS
+========================================================= */
+
+function getSearchElements() {
+
+    return {
+        input: document.getElementById("searchInput"),
+        button: document.getElementById("searchButton")
+    };
+}
+
+
+/* =========================================================
+   SEARCH CSS
+========================================================= */
+
+function initializeSearchStyles() {
+
+    if (document.getElementById("hipsterSearchStyles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "hipsterSearchStyles";
+
+    style.textContent = `
+
+        .search-container {
+            position: relative;
+        }
+
+        .hipster-search-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: 100%;
+            min-width: 280px;
+            max-height: 440px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.12);
+            z-index: 99999;
+            padding: 8px;
+        }
+
+        .hipster-search-dropdown.active {
+            display: block;
+        }
+
+        .hipster-search-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .hipster-search-item:hover,
+        .hipster-search-item.selected {
+            background: #f5f5f5;
+        }
+
+        .hipster-search-item img {
+            width: 54px;
+            height: 62px;
+            object-fit: cover;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .hipster-search-info {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hipster-search-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #171717;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hipster-search-brand {
+            font-size: 11px;
+            color: #777;
+        }
+
+        .hipster-search-price {
+            font-size: 12px;
+            color: #222;
+            font-weight: 600;
+        }
+
+        .hipster-search-message {
+            padding: 20px 12px;
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .hipster-search-view-all {
+            width: 100%;
+            padding: 13px 10px;
+            border: 0;
+            border-top: 1px solid #eee;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hipster-search-view-all:hover {
+            background: #f7f7f7;
+        }
+
+        #hipsterSearchPage {
+            width: 100%;
+            padding: 35px 5%;
+            min-height: 350px;
+        }
+
+        .hipster-search-heading {
+            margin-bottom: 25px;
+        }
+
+        .hipster-search-heading h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .hipster-search-heading p {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .hipster-search-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .hipster-search-fallback-card {
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .hipster-search-fallback-card img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+        }
+
+        .hipster-search-fallback-card h3 {
+            font-size: 14px;
+            margin: 10px 0 5px;
+        }
+
+        .hipster-search-fallback-card p {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hipster-search-empty {
+            padding: 50px 15px;
+            text-align: center;
+            color: #777;
+        }
+
+        .hipster-search-close {
+            margin-bottom: 20px;
+            padding: 9px 15px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        @media(max-width: 900px) {
+            .hipster-search-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            .hipster-search-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            #hipsterSearchPage {
+                padding: 25px 4%;
+            }
+
+            .hipster-search-dropdown {
+                min-width: 250px;
+            }
+        }
+
+    `;
+
+    document.head.appendChild(style);
+}
+
+
+/* =========================================================
+   CREATE SEARCH DROPDOWN
+========================================================= */
+
+function createSearchDropdown() {
+
+    let dropdown = document.getElementById(
+        "hipsterSearchDropdown"
+    );
+
+    if (dropdown) {
+        return dropdown;
+    }
+
+    const elements = getSearchElements();
+
+    if (!elements.input) {
+        return null;
+    }
+
+    const container = elements.input.closest(
+        ".search-container"
+    );
+
+    if (!container) {
+        return null;
+    }
+
+    dropdown = document.createElement("div");
+
+    dropdown.id = "hipsterSearchDropdown";
+    dropdown.className = "hipster-search-dropdown";
+    dropdown.setAttribute("role", "listbox");
+
+    container.appendChild(dropdown);
+
+    return dropdown;
+}
+
+
+/* =========================================================
+   GET PRODUCT IMAGE
+========================================================= */
+
+function getSearchProductImage(product) {
+
+    if (typeof window.getProductImage === "function") {
+
+        const image = window.getProductImage(product);
+
+        if (image) return image;
+    }
+
+    if (product.image) {
+        return product.image;
+    }
+
+    if (
+        Array.isArray(product.images) &&
+        product.images.length > 0
+    ) {
+
+        const firstImage = product.images[0];
+
+        if (typeof firstImage === "string") {
+            return firstImage;
+        }
+
+        if (firstImage && firstImage.url) {
+            return firstImage.url;
+        }
+    }
+
+    return "";
+}
+
+
+/* =========================================================
+   GET PRODUCT PRICE
+========================================================= */
+
+function getSearchProductPrice(product) {
+
+    const price = product.price;
+
+    if (
+        price === undefined ||
+        price === null ||
+        price === ""
+    ) {
+        return "";
+    }
+
+    const number = Number(price);
+
+    if (!Number.isFinite(number)) {
+        return "";
+    }
+
+    return "৳" + number.toLocaleString("en-BD");
+}
+
+
+/* =========================================================
+   GET BRAND NAME
+========================================================= */
+
+function getSearchBrandName(product) {
+
+    if (!product.brand) {
+        return "";
+    }
+
+    if (typeof product.brand === "object") {
+
+        return (
+            product.brand.name ||
+            product.brand.title ||
+            ""
+        );
+    }
+
+    return String(product.brand);
+}
+
+
+/* =========================================================
+   OPEN QUICK VIEW
+========================================================= */
+
+function openSearchProduct(product) {
+
+    if (!product) {
+        return;
+    }
+
+    if (typeof window.openProductQuickView === "function") {
+
+        window.openProductQuickView(product);
+        return;
+    }
+
+    console.warn(
+        "Quick View is not available. Check storefront Quick View initialization."
+    );
+
+    const cards = document.querySelectorAll(
+        ".product-card[data-product-id]"
+    );
+
+    cards.forEach(function (card) {
+
+        if (
+            card.dataset.productId === String(product._id)
+        ) {
+            card.click();
+        }
+    });
+}
+
+
+/* =========================================================
+   CREATE LIVE SUGGESTION
+========================================================= */
+
+function createSearchSuggestion(product, index) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "hipster-search-item";
+    button.setAttribute("role", "option");
+    button.dataset.index = String(index);
+
+    const image = document.createElement("img");
+
+    image.src = getSearchProductImage(product);
+    image.alt = product.name || "Product";
+    image.loading = "lazy";
+
+    image.addEventListener("error", function () {
+        image.style.display = "none";
+    });
+
+    const info = document.createElement("div");
+
+    info.className = "hipster-search-info";
+
+    const name = document.createElement("span");
+
+    name.className = "hipster-search-name";
+    name.textContent =
+        product.name || product.title || "Untitled Product";
+
+    const brand = document.createElement("span");
+
+    brand.className = "hipster-search-brand";
+    brand.textContent = getSearchBrandName(product);
+
+    const price = document.createElement("span");
+
+    price.className = "hipster-search-price";
+    price.textContent = getSearchProductPrice(product);
+
+    info.append(name, brand, price);
+    button.append(image, info);
+
+    button.addEventListener("click", function () {
+
+        closeSearchDropdown();
+        openSearchProduct(product);
+    });
+
+    return button;
+}
+
+
+/* =========================================================
+   CLOSE SEARCH DROPDOWN
+========================================================= */
+
+function closeSearchDropdown() {
+
+    const dropdown = document.getElementById(
+        "hipsterSearchDropdown"
+    );
+
+    if (!dropdown) {
+        return;
+    }
+
+    dropdown.classList.remove("active");
+
+    hipsterSelectedSuggestion = -1;
+}
+
+
+/* =========================================================
+   UPDATE SEARCH DROPDOWN
+========================================================= */
+
+function updateSearchDropdown(query) {
+
+    const dropdown = createSearchDropdown();
+
+    if (!dropdown) {
+        return;
+    }
+
+    dropdown.innerHTML = "";
+
+    if (
+        !query ||
+        query.trim().length < HIPSTER_SEARCH_CONFIG.minCharacters
+    ) {
+        closeSearchDropdown();
+        return;
+    }
+
+    const data = window.HIPSTER_STOREFRONT_DATA;
+
+    if (!data || !Array.isArray(data.products)) {
+
+        const message = document.createElement("div");
+
+        message.className = "hipster-search-message";
+        message.textContent = "Loading products...";
+
+        dropdown.appendChild(message);
+        dropdown.classList.add("active");
+
+        return;
+    }
+
+    if (data.isDemo === true) {
+
+        const message = document.createElement("div");
+
+        message.className = "hipster-search-message";
+        message.textContent =
+            "Real product data is currently unavailable.";
+
+        dropdown.appendChild(message);
+        dropdown.classList.add("active");
+
+        return;
+    }
+
+    const products = getMatchingSearchProducts(query);
+
+    if (!products.length) {
+
+        const message = document.createElement("div");
+
+        message.className = "hipster-search-message";
+        message.textContent =
+            'No products found for "' + query + '"';
+
+        dropdown.appendChild(message);
+        dropdown.classList.add("active");
+
+        return;
+    }
+
+    const suggestions = products.slice(
+        0,
+        HIPSTER_SEARCH_CONFIG.maxSuggestions
+    );
+
+    suggestions.forEach(function (product, index) {
+
+        dropdown.appendChild(
+            createSearchSuggestion(product, index)
+        );
+    });
+
+    if (products.length > HIPSTER_SEARCH_CONFIG.maxSuggestions) {
+
+        const viewAll = document.createElement("button");
+
+        viewAll.type = "button";
+        viewAll.className = "hipster-search-view-all";
+
+        viewAll.textContent =
+            "VIEW ALL " + products.length + " PRODUCTS";
+
+        viewAll.addEventListener("click", function () {
+
+            showFullSearchResults(query);
+        });
+
+        dropdown.appendChild(viewAll);
+    }
+
+    dropdown.classList.add("active");
+
+    hipsterSelectedSuggestion = -1;
+}
+
+
+/* =========================================================
+   CREATE FULL SEARCH SECTION
+========================================================= */
+
+function createFullSearchSection() {
+
+    let section = document.getElementById(
+        "hipsterSearchPage"
+    );
+
+    if (section) {
+        return section;
+    }
+
+    section = document.createElement("section");
+
+    section.id = "hipsterSearchPage";
+
+    const main = document.querySelector("main");
+
+    if (main) {
+        main.appendChild(section);
+    } else {
+        document.body.appendChild(section);
+    }
+
+    return section;
+}
+
+
+/* =========================================================
+   CREATE FALLBACK PRODUCT CARD
+========================================================= */
+
+function createSearchFallbackCard(product) {
+
+    const card = document.createElement("article");
+
+    card.className = "hipster-search-fallback-card";
+
+    const image = document.createElement("img");
+
+    image.src = getSearchProductImage(product);
+    image.alt = product.name || "Product";
+    image.loading = "lazy";
+
+    image.addEventListener("error", function () {
+        image.style.display = "none";
+    });
+
+    const name = document.createElement("h3");
+
+    name.textContent =
+        product.name || product.title || "Product";
+
+    const price = document.createElement("p");
+
+    price.textContent = getSearchProductPrice(product);
+
+    card.append(image, name, price);
+
+    card.addEventListener("click", function () {
+
+        openSearchProduct(product);
+    });
+
+    return card;
+}
+
+
+/* =========================================================
+   FULL SEARCH RESULTS
+========================================================= */
+
+function showFullSearchResults(query) {
+
+    query = String(query || "").trim();
+
+    if (!query) {
+        return;
+    }
+
+    const section = createFullSearchSection();
+
+    if (!section) {
+        return;
+    }
+
+    closeSearchDropdown();
+
+    section.innerHTML = "";
+
+    /*
+       Register Search Results in browser history.
+       If Quick View opens afterward, it becomes
+       the top history entry.
+    */
+
+    if (window.HIPSTER_OVERLAY_HISTORY) {
+
+        window.HIPSTER_OVERLAY_HISTORY.open(
+            "search-results",
+            function () {
+
+                closeFullSearchResults();
+
+                return true;
+            }
+        );
+    }
+
+    const closeButton = document.createElement("button");
+
+    closeButton.className = "hipster-search-close";
+    closeButton.textContent = "← Back to shopping";
+
+    closeButton.addEventListener("click", function () {
+
+        requestSearchResultsClose();
+    });
+
+    section.appendChild(closeButton);
+
+    const heading = document.createElement("div");
+
+    heading.className = "hipster-search-heading";
+
+    const title = document.createElement("h2");
+
+    title.textContent = 'Search results for "' + query + '"';
+
+    const description = document.createElement("p");
+
+    const products = getMatchingSearchProducts(query);
+
+    description.textContent =
+        products.length + " products found";
+
+    heading.append(title, description);
+    section.appendChild(heading);
+
+    const data = window.HIPSTER_STOREFRONT_DATA;
+
+    if (!data || !Array.isArray(data.products)) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "hipster-search-empty";
+        empty.textContent =
+            "Products are still loading. Please try again.";
+
+        section.appendChild(empty);
+
+        section.scrollIntoView({ behavior: "smooth" });
+
+        return;
+    }
+
+    if (data.isDemo === true) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "hipster-search-empty";
+        empty.textContent =
+            "Real product data is currently unavailable.";
+
+        section.appendChild(empty);
+
+        section.scrollIntoView({ behavior: "smooth" });
+
+        return;
+    }
+
+    if (!products.length) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "hipster-search-empty";
+        empty.textContent =
+            "No matching products found. Try another search.";
+
+        section.appendChild(empty);
+
+        section.scrollIntoView({ behavior: "smooth" });
+
+        return;
+    }
+
+    const grid = document.createElement("div");
+
+    grid.className = "hipster-search-grid";
+
+    products.forEach(function (product) {
+
+        let card = null;
+
+        if (typeof window.createProductCard === "function") {
+
+            card = window.createProductCard(product);
+
+        } else if (typeof createProductCard === "function") {
+
+            card = createProductCard(product);
+        }
+
+        if (card) {
+
+            grid.appendChild(card);
+
+        } else {
+
+            grid.appendChild(
+                createSearchFallbackCard(product)
+            );
+        }
+    });
+
+    section.appendChild(grid);
+
+    section.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+/* =========================================================
+   KEYBOARD SUGGESTION SELECTION
+========================================================= */
+
+function updateSelectedSuggestion(items) {
+
+    items.forEach(function (item, index) {
+
+        item.classList.toggle(
+            "selected",
+            index === hipsterSelectedSuggestion
+        );
+    });
+
+    if (items[hipsterSelectedSuggestion]) {
+
+        items[hipsterSelectedSuggestion].scrollIntoView({
+            block: "nearest"
+        });
+    }
+}
+
+
+/* =========================================================
+   INITIALIZE SEARCH
+========================================================= */
+
+function initializeSearch() {
+
+    if (hipsterSearchInitialized) {
+        return;
+    }
+
+    const elements = getSearchElements();
+
+    if (!elements.input) {
+
+        console.warn("Search input not found.");
+        return;
+    }
+
+    initializeSearchStyles();
+    createSearchDropdown();
+
+    const input = elements.input;
+
+    input.addEventListener("input", function () {
+
+        updateSearchDropdown(input.value);
+    });
+
+    input.addEventListener("keydown", function (event) {
+
+        const dropdown = document.getElementById(
+            "hipsterSearchDropdown"
+        );
+
+        const isOpen =
+            dropdown && dropdown.classList.contains("active");
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            if (
+                isOpen &&
+                hipsterSelectedSuggestion >= 0
+            ) {
+
+                const items = dropdown.querySelectorAll(
+                    ".hipster-search-item"
+                );
+
+                if (items[hipsterSelectedSuggestion]) {
+                    items[hipsterSelectedSuggestion].click();
+                    return;
+                }
+            }
+
+            if (input.value.trim()) {
+                showFullSearchResults(input.value.trim());
+            }
+
+            return;
+        }
+
+        if (!isOpen) {
+            return;
+        }
+
+        const items = dropdown.querySelectorAll(
+            ".hipster-search-item"
+        );
+
+        if (!items.length) {
+            return;
+        }
+
+        if (event.key === "ArrowDown") {
+
+            event.preventDefault();
+
+            hipsterSelectedSuggestion++;
+
+            if (hipsterSelectedSuggestion >= items.length) {
+                hipsterSelectedSuggestion = 0;
+            }
+
+            updateSelectedSuggestion(items);
+        }
+
+        if (event.key === "ArrowUp") {
+
+            event.preventDefault();
+
+            hipsterSelectedSuggestion--;
+
+            if (hipsterSelectedSuggestion < 0) {
+                hipsterSelectedSuggestion = items.length - 1;
+            }
+
+            updateSelectedSuggestion(items);
+        }
+
+        if (event.key === "Escape") {
+
+            closeSearchDropdown();
+            input.blur();
+        }
+    });
+
+    if (elements.button) {
+
+        elements.button.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            const query = input.value.trim();
+
+            if (!query) {
+                input.focus();
+                return;
+            }
+
+            showFullSearchResults(query);
+        });
+    }
+
+    document.addEventListener("click", function (event) {
+
+        const container = input.closest(".search-container");
+
+        if (
+            container &&
+            !container.contains(event.target)
+        ) {
+            closeSearchDropdown();
+        }
+    });
+
+    document.addEventListener(
+        "hipsterStorefrontReady",
+        function () {
+
+            if (input.value.trim()) {
+                updateSearchDropdown(input.value);
+            }
+        }
+    );
+
+    hipsterSearchInitialized = true;
+}
 
 
 /* =========================================================
@@ -28,302 +1226,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function initializeSliders() {
 
-    document.addEventListener("click", function (event) {
-
-        const button = event.target.closest(".slider-arrow");
-
-        if (!button) return;
-
-        const sliderId = button.dataset.slider;
-        const direction = button.dataset.direction;
-
-        const slider = document.getElementById(sliderId);
-
-        if (!slider) return;
-
-        const card = slider.querySelector(".product-card");
-
-        if (!card) return;
-
-        const gap = parseFloat(
-            getComputedStyle(slider).columnGap
-        ) || 0;
-
-        const cardWidth =
-            card.getBoundingClientRect().width + gap;
-
-        slider.scrollBy({
-            left: direction === "next" ? cardWidth : -cardWidth,
-            behavior: "smooth"
-        });
-
-    });
-
-    initializeSliderDots("latestProducts", "latestDots");
-
-}
-
-
-/* =========================================================
-   SLIDER DOTS
-========================================================= */
-
-function initializeSliderDots(sliderId, dotsId) {
-
-    const slider = document.getElementById(sliderId);
-    const dotsContainer = document.getElementById(dotsId);
-
-    if (!slider || !dotsContainer) return;
-
-    const dots = dotsContainer.querySelectorAll(".slider-dot");
-
-    if (!dots.length) return;
-
-    slider.addEventListener("scroll", function () {
-
-        const maxScroll =
-            slider.scrollWidth - slider.clientWidth;
-
-        if (maxScroll <= 0) return;
-
-        const percentage = slider.scrollLeft / maxScroll;
-
-        const activeIndex = Math.min(
-            dots.length - 1,
-            Math.floor(percentage * dots.length)
-        );
-
-        dots.forEach(function (dot, index) {
-
-            dot.classList.toggle("active", index === activeIndex);
-
-        });
-
-    });
-
-    dots.forEach(function (dot, index) {
-
-        dot.addEventListener("click", function () {
-
-            const maxScroll =
-                slider.scrollWidth - slider.clientWidth;
-
-            const targetPosition =
-                dots.length === 1
-                    ? 0
-                    : maxScroll * (index / (dots.length - 1));
-
-            slider.scrollTo({
-                left: targetPosition,
-                behavior: "smooth"
-            });
-
-        });
-
-    });
-
-}
-
-
-/* =========================================================
-   HIPSTER LIVE SEARCH
-========================================================= */
-
-function initializeSearch() {
-
-    const searchInput =
-        document.getElementById("searchInput");
-
-    const searchButton =
-        document.getElementById("searchButton");
-
-    const searchContainer =
-        document.querySelector(".search-container");
-
-    if (!searchInput || !searchButton || !searchContainer) {
-        console.error("Search elements not found!");
-        return;
-    }
-
-    let searchResults =
-        document.getElementById("searchResults");
-
-    if (!searchResults) {
-
-        searchResults = document.createElement("div");
-
-        searchResults.id = "searchResults";
-        searchResults.className = "search-results";
-
-        searchContainer.appendChild(searchResults);
-
-    }
-
-    // Live search while typing
-    searchInput.addEventListener("input", function () {
-
-        performLiveSearch(searchInput.value);
-
-    });
-
-    // Search button
-    searchButton.addEventListener("click", function () {
-
-        performLiveSearch(searchInput.value);
-
-    });
-
-    // Enter key
-    searchInput.addEventListener("keydown", function (event) {
-
-        if (event.key === "Enter") {
-
-            event.preventDefault();
-
-            performLiveSearch(searchInput.value);
-
-        }
-
-        if (event.key === "Escape") {
-
-            searchResults.style.display = "none";
-
-        }
-
-    });
-
-    // Close dropdown outside search area
-    document.addEventListener("click", function (event) {
-
-        if (!event.target.closest(".search-container")) {
-
-            searchResults.style.display = "none";
-
-        }
-
-    });
-
-    console.log("HIPSTER SEARCH READY");
-
-}
-
-
-/* =========================================================
-   PERFORM LIVE SEARCH
-========================================================= */
-
-function performLiveSearch(query) {
-
-    const searchResults =
-        document.getElementById("searchResults");
-
-    if (!searchResults) return;
-
-    const searchTerm = query.trim().toLowerCase();
-
-    searchResults.innerHTML = "";
-
-    if (!searchTerm) {
-
-        searchResults.style.display = "none";
-
-        return;
-
-    }
-
-    const products = Array.from(
-        document.querySelectorAll(".product-card")
+    const sliders = document.querySelectorAll(
+        ".product-slider, .products-slider, .slider-track"
     );
 
-    const matches = products.filter(function (product) {
+    sliders.forEach(function (slider) {
 
-        const productName =
-            product.querySelector("h3")?.textContent.trim().toLowerCase() || "";
+        const container = slider.parentElement;
 
-        const productBrand =
-            product.dataset.brand?.trim().toLowerCase() || "";
-
-        return (
-            productName.includes(searchTerm) ||
-            productBrand.includes(searchTerm)
-        );
-
-    });
-
-    searchResults.style.display = "block";
-
-    // No results
-    if (matches.length === 0) {
-
-        const message = document.createElement("p");
-
-        message.className = "no-search-results";
-        message.textContent = "No products found.";
-
-        searchResults.appendChild(message);
-
-        return;
-
-    }
-
-    // Show maximum 8 results
-    matches.slice(0, 8).forEach(function (product) {
-
-        const resultItem = document.createElement("div");
-
-        resultItem.className = "search-result-item";
-
-        // Product image
-        const originalImage = product.querySelector("img");
-
-        const image = document.createElement("img");
-
-        if (originalImage) {
-
-            image.src = originalImage.src;
-            image.alt = originalImage.alt || "Product";
-
+        if (!container) {
+            return;
         }
 
-        // Product information
-        const info = document.createElement("div");
+        const nextButton = container.querySelector(
+            ".slider-next, .next-button, .next"
+        );
 
-        info.className = "search-result-info";
+        const prevButton = container.querySelector(
+            ".slider-prev, .prev-button, .prev"
+        );
 
-        const name = document.createElement("h3");
+        if (nextButton) {
 
-        name.textContent =
-            product.querySelector("h3")?.textContent.trim() || "Product";
+            nextButton.addEventListener("click", function () {
 
-        const brand = document.createElement("p");
-
-        brand.textContent =
-            product.dataset.brand || "";
-
-        info.appendChild(name);
-        info.appendChild(brand);
-
-        resultItem.appendChild(image);
-        resultItem.appendChild(info);
-
-        // Click result
-        resultItem.addEventListener("click", function () {
-
-            searchResults.style.display = "none";
-
-            searchInput.blur();
-
-            product.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
+                slider.scrollBy({
+                    left: slider.clientWidth * 0.8,
+                    behavior: "smooth"
+                });
             });
+        }
 
-        });
+        if (prevButton) {
 
-        searchResults.appendChild(resultItem);
+            prevButton.addEventListener("click", function () {
 
+                slider.scrollBy({
+                    left: -slider.clientWidth * 0.8,
+                    behavior: "smooth"
+                });
+            });
+        }
     });
-
 }
 
 
@@ -333,114 +1277,31 @@ function performLiveSearch(query) {
 
 function initializeHeaderButtons() {
 
-    const accountButton =
-        document.getElementById("accountButton");
+    const searchButton = document.getElementById(
+        "searchButton"
+    );
 
-    const wishlistButton =
-        document.getElementById("wishlistButton");
+    if (searchButton) {
 
-    const cartButton =
-        document.getElementById("bagButton");
+        searchButton.setAttribute(
+            "aria-label",
+            "Search products"
+        );
+    }
 
+    const accountButtons = document.querySelectorAll(
+        ".account-button, .user-button, [data-action='account']"
+    );
 
-    // ACCOUNT
-    if (accountButton) {
+    accountButtons.forEach(function (button) {
 
-        updateAccountButton(accountButton);
+        button.addEventListener("click", function () {
 
-        accountButton.addEventListener("click", async function () {
-
-            try {
-
-                const customer = await getCurrentCustomer();
-
-                if (customer) {
-
-                    window.location.href = "account.html";
-
-                } else {
-
-                    window.location.href = "login.html";
-
-                }
-
-            } catch (error) {
-
-                console.error("Account check failed:", error);
-
-                window.location.href = "login.html";
-
+            if (button.dataset.href) {
+                window.location.href = button.dataset.href;
             }
-
         });
-
-    }
-
-
-    // WISHLIST
-    if (wishlistButton) {
-
-        wishlistButton.addEventListener("click", function () {
-
-            alert("Wishlist feature coming soon.");
-
-        });
-
-    }
-
-
-    // CART
-    if (cartButton) {
-
-        cartButton.addEventListener("click", function () {
-
-            alert("Shopping cart feature coming soon.");
-
-        });
-
-    }
-
-}
-
-
-/* =========================================================
-   UPDATE ACCOUNT BUTTON
-========================================================= */
-
-async function updateAccountButton(accountButton) {
-
-    try {
-
-        const customer = await getCurrentCustomer();
-
-        if (customer) {
-
-            const customerName =
-                customer.name || customer.email || "Account";
-
-            accountButton.setAttribute(
-                "title",
-                `Signed in as ${customerName}`
-            );
-
-            accountButton.setAttribute(
-                "aria-label",
-                `Account: ${customerName}`
-            );
-
-        } else {
-
-            accountButton.setAttribute("title", "Sign in");
-            accountButton.setAttribute("aria-label", "Sign in");
-
-        }
-
-    } catch (error) {
-
-        console.error("Unable to update account button:", error);
-
-    }
-
+    });
 }
 
 
@@ -450,43 +1311,43 @@ async function updateAccountButton(accountButton) {
 
 function initializeNewsletter() {
 
-    const newsletterForm =
-        document.getElementById("newsletterForm");
+    const form = document.querySelector(
+        ".newsletter-form, #newsletterForm"
+    );
 
-    const emailInput =
-        document.getElementById("emailInput");
+    if (!form) {
+        return;
+    }
 
-    if (!newsletterForm || !emailInput) return;
-
-    newsletterForm.addEventListener("submit", function (event) {
+    form.addEventListener("submit", function (event) {
 
         event.preventDefault();
 
-        const email = emailInput.value.trim();
+        const input = form.querySelector(
+            "input[type='email']"
+        );
 
-        if (email === "") {
-
-            alert("Please enter your email address.");
+        if (!input) {
             return;
-
         }
 
-        const emailPattern =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const email = input.value.trim();
 
-        if (!emailPattern.test(email)) {
+        if (!email) {
+            alert("Please enter your email address.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 
             alert("Please enter a valid email address.");
             return;
-
         }
 
-        alert("Thanks for subscribing to HIPSTER!");
+        alert("Thank you for subscribing!");
 
-        emailInput.value = "";
-
+        input.value = "";
     });
-
 }
 
 
@@ -496,55 +1357,59 @@ function initializeNewsletter() {
 
 function initializeNavigation() {
 
-    // Gender navigation
-    document.addEventListener("click", function (event) {
+    const menuButtons = document.querySelectorAll(
+        "[data-menu], .menu-toggle"
+    );
 
-        const link = event.target.closest(
-            ".category-menu a, .gender-link"
-        );
+    menuButtons.forEach(function (button) {
 
-        if (!link) return;
+        button.addEventListener("click", function () {
 
-        if (link.classList.contains("gender-link")) {
+            const target = button.dataset.menu;
 
-            document.querySelectorAll(".gender-link")
-                .forEach(function (item) {
+            if (!target) {
+                return;
+            }
 
-                    item.classList.remove("active");
+            let menu = null;
 
-                });
+            try {
+                menu = document.querySelector(target);
+            } catch (error) {
+                console.warn("Invalid menu selector:", target);
+            }
 
-            link.classList.add("active");
-
-        }
-
+            if (menu) {
+                menu.classList.toggle("active");
+            }
+        });
     });
 
+    const anchorLinks = document.querySelectorAll(
+        'a[href^="#"]'
+    );
 
-    // Smooth scrolling for internal links
-    document.addEventListener("click", function (event) {
+    anchorLinks.forEach(function (link) {
 
-        const link = event.target.closest('a[href^="#"]');
+        link.addEventListener("click", function (event) {
 
-        if (!link) return;
+            const targetId = link.getAttribute("href");
 
-        const targetId = link.getAttribute("href");
+            if (!targetId || targetId === "#") {
+                return;
+            }
 
-        if (!targetId || targetId === "#") return;
+            let target = null;
 
-        let target;
+            try {
+                target = document.querySelector(targetId);
+            } catch (error) {
+                return;
+            }
 
-        try {
-
-            target = document.querySelector(targetId);
-
-        } catch (error) {
-
-            return;
-
-        }
-
-        if (target) {
+            if (!target) {
+                return;
+            }
 
             event.preventDefault();
 
@@ -552,74 +1417,99 @@ function initializeNavigation() {
                 behavior: "smooth",
                 block: "start"
             });
-
-        }
-
+        });
     });
-
 }
 
 
 /* =========================================================
-   ADD TO CART SYSTEM
+   CART COUNT
 ========================================================= */
-
-let cartCount = 0;
-
-
-function addToCart() {
-
-    cartCount++;
-
-    updateCartCount();
-
-}
-
 
 function updateCartCount() {
 
-    const cartCounter =
-        document.getElementById("cartCount");
+    const cartCountElements = document.querySelectorAll(
+        ".cart-count, #cartCount"
+    );
 
-    if (cartCounter) {
+    let count = 0;
 
-        cartCounter.textContent = cartCount;
+    try {
 
+        const cart = JSON.parse(
+            localStorage.getItem("cart") || "[]"
+        );
+
+        if (Array.isArray(cart)) {
+
+            count = cart.reduce(function (total, item) {
+
+                return total + Number(item.quantity || 1);
+
+            }, 0);
+        }
+
+    } catch (error) {
+
+        console.warn("Could not read cart data.");
     }
 
+    cartCountElements.forEach(function (element) {
+
+        element.textContent = count;
+    });
 }
 
 
 /* =========================================================
-   RESET PRODUCT FILTER
+   RESET PRODUCT FILTERS
 ========================================================= */
 
-function resetProductFilter() {
+function resetProductFilters() {
 
-    document.querySelectorAll(".product-card")
-        .forEach(function (product) {
+    document.querySelectorAll(
+        ".filter-checkbox, .brand-filter, .category-filter"
+    ).forEach(function (input) {
 
-            product.style.display = "";
+        if (
+            input.type === "checkbox" ||
+            input.type === "radio"
+        ) {
+            input.checked = false;
+        }
+    });
 
-        });
+    document.querySelectorAll(
+        ".filter-select"
+    ).forEach(function (select) {
 
+        select.selectedIndex = 0;
+    });
+
+    document.querySelectorAll(
+        ".product-card"
+    ).forEach(function (card) {
+
+        card.style.display = "";
+    });
 }
 
 
 /* =========================================================
-   WINDOW RESIZE
+   WINDOW EVENTS
 ========================================================= */
 
 window.addEventListener("resize", function () {
 
-    // Responsive layout is handled by CSS.
-
+    closeSearchDropdown();
 });
 
 
 /* =========================================================
-   MEGA MENU
-   Handled separately by mega-menu.js
+   GLOBAL FUNCTIONS
 ========================================================= */
 
-console.log("HIPSTER SCRIPT LOADED");
+window.showFullSearchResults = showFullSearchResults;
+window.getMatchingSearchProducts = getMatchingSearchProducts;
+window.resetProductFilters = resetProductFilters;
+window.updateCartCount = updateCartCount;
