@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders | HIPSTER Admin</title>
+
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/orders.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+    <div class="sidebar-logo">
+        <a href="index.html">HIPSTER</a>
+        <span>ADMIN</span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <div class="nav-section">
+            <p class="nav-title">MAIN</p>
+
+            <a href="index.html" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="products.html" class="nav-link">
+                <span class="nav-icon">▦</span>
+                <span>Products</span>
+            </a>
+
+            <a href="categories.html" class="nav-link">
+                <span class="nav-icon">☷</span>
+                <span>Categories</span>
+            </a>
+
+            <a href="orders.html" class="nav-link active">
+                <span class="nav-icon">□</span>
+                <span>Orders</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <p class="nav-title">CUSTOMERS</p>
+
+            <a href="customers.html" class="nav-link">
+                <span class="nav-icon">♙</span>
+                <span>Customers</span>
+            </a>
+
+            <a href="reviews.html" class="nav-link">
+                <span class="nav-icon">☆</span>
+                <span>Reviews</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <p class="nav-title">MANAGEMENT</p>
+
+            <a href="inventory.html" class="nav-link">
+                <span class="nav-icon">▤</span>
+                <span>Inventory</span>
+            </a>
+
+            <a href="discounts.html" class="nav-link">
+                <span class="nav-icon">%</span>
+                <span>Discounts</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <p class="nav-title">SYSTEM</p>
+
+            <a href="settings.html" class="nav-link">
+                <span class="nav-icon">⚙</span>
+                <span>Settings</span>
+            </a>
+        </div>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <a href="../frontend/index.html" class="store-link">
+            <span>↗</span>
+            View Store
+        </a>
+
+        <button
+            type="button"
+            class="logout-button"
+            id="logoutButton"
+        >
+            <span>⇥</span>
+            Logout
+        </button>
+
+    </div>
+
+</aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="menu-button" id="menuButton" type="button"
+                    aria-label="Toggle menu">☰</button>
+
+                <div>
+                    <h2>Orders</h2>
+                    <p>Manage and track customer orders</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="admin-search">
+                    <span>⌕</span>
+                    <input type="search" id="adminSearch"
+                        placeholder="Search...">
+                </div>
+
+                <button class="header-button" type="button"
+                    aria-label="Notifications">♧</button>
+
+                <button class="admin-profile" id="profileButton"
+                    type="button" aria-label="Admin profile">
+                    <span>A</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="dashboard-content orders-page">
+
+            <!-- PAGE TITLE -->
+            <div class="page-header orders-page-header">
+                <div>
+                    <h1>Order Management</h1>
+                    <p>View, search and manage all customer orders.</p>
+                </div>
+
+                <button class="orders-refresh-button" id="refreshOrders"
+                    type="button">
+                    <span>↻</span> Refresh Orders
+                </button>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="orders-summary">
+
+                <div class="orders-summary-card">
+                    <div class="orders-summary-icon total-icon">▣</div>
+                    <div>
+                        <p>Total Orders</p>
+                        <h2 id="totalOrders">0</h2>
+                    </div>
+                </div>
+
+                <div class="orders-summary-card">
+                    <div class="orders-summary-icon pending-icon">◷</div>
+                    <div>
+                        <p>Pending Orders</p>
+                        <h2 id="pendingOrders">0</h2>
+                    </div>
+                </div>
+
+                <div class="orders-summary-card">
+                    <div class="orders-summary-icon processing-icon">↻</div>
+                    <div>
+                        <p>Ongoing Orders</p>
+                        <h2 id="processingOrders">0</h2>
+                    </div>
+                </div>
+
+                <div class="orders-summary-card">
+                    <div class="orders-summary-icon delivered-icon">✓</div>
+                    <div>
+                        <p>Delivered Orders</p>
+                        <h2 id="deliveredOrders">0</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ORDER TABLE PANEL -->
+            <div class="orders-panel">
+
+                <div class="orders-panel-heading">
+                    <div>
+                        <h2>All Orders</h2>
+                        <p id="orderCountText">Loading orders...</p>
+                    </div>
+                </div>
+
+                <!-- TOOLBAR -->
+                <div class="orders-toolbar">
+
+                    <div class="orders-search-box">
+                        <span>⌕</span>
+                        <input type="search" id="orderSearch"
+                            placeholder="Search order, customer or phone...">
+                    </div>
+
+                    <div class="orders-filter-box">
+                        <select id="orderStatusFilter">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- LOADING -->
+                <div class="orders-message" id="ordersLoading">
+                    <div class="orders-spinner"></div>
+                    <p>Loading orders...</p>
+                </div>
+
+                <!-- ERROR -->
+                <div class="orders-message orders-error" id="ordersError"
+                    hidden>
+                    <div class="orders-message-icon">!</div>
+                    <h3>Unable to load orders</h3>
+                    <p id="ordersErrorText">Please try again.</p>
+                    <button type="button" id="retryOrders">Try Again</button>
+                </div>
+
+                <!-- EMPTY -->
+                <div class="orders-message" id="ordersEmpty" hidden>
+                    <div class="orders-message-icon">▣</div>
+                    <h3>No orders found</h3>
+                    <p>Orders will appear here when customers place them.</p>
+                </div>
+
+                <!-- TABLE -->
+                <div class="orders-table-wrapper" id="ordersTableWrapper"
+                    hidden>
+
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>ORDER</th>
+                                <th>CUSTOMER</th>
+                                <th>DATE</th>
+                                <th>ITEMS</th>
+                                <th>TOTAL</th>
+                                <th>PAYMENT</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="orders-table-footer" id="ordersTableFooter"
+                    hidden>
+                    <p id="ordersPaginationText">Showing 0 orders</p>
+
+                    <div class="orders-pagination">
+                        <button type="button" id="ordersPrevPage"
+                            disabled>Previous</button>
+                        <span id="ordersPageNumber">1 / 1</span>
+                        <button type="button" id="ordersNextPage"
+                            disabled>Next</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ORDER DETAILS MODAL -->
+<div class="order-modal-overlay" id="orderModal" hidden>
+    <div class="order-modal">
+
+        <div class="order-modal-header">
+            <div>
+                <h2>Order Details</h2>
+                <p id="modalOrderNumber">Order information</p>
+            </div>
+
+            <button type="button" class="order-modal-close"
+                id="closeOrderModal" aria-label="Close">×</button>
+        </div>
+
+        <div class="order-modal-body" id="orderModalBody"></div>
+
+        <div class="order-modal-footer">
+            <button type="button" id="closeOrderModalBottom">
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script src="js/orders.js"></script>
+
+</body>
+</html>
+
