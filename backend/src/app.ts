@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import cors from "cors";
@@ -15,6 +16,8 @@ import productRoutes from "./routes/productRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
 
 import userRoutes from "./routes/userRoutes";
+
+import orderRoutes from "./routes/orderRoutes";
 
 const app = express();
 
@@ -88,5 +91,11 @@ app.use("/api/upload", uploadRoutes);
 ========================================================= */
 
 app.use("/api/users", userRoutes);
+
+/* =========================================================
+   ORDER ROUTES
+========================================================= */
+
+app.use("/api/orders", orderRoutes);
 
 export default app;

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | HIPSTER</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .checkout-page {
+            max-width: 1150px;
+            margin: 50px auto;
+            padding: 20px;
+            color: #111;
+        }
+
+        .checkout-page h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 35px;
+            align-items: start;
+        }
+
+        .checkout-box {
+            border: 1px solid #ddd;
+            padding: 25px;
+            background: #fff;
+        }
+
+        .checkout-box h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+        }
+
+        .checkout-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .checkout-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkout-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .checkout-field label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .checkout-field input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .checkout-field input:focus {
+            border-color: #111;
+        }
+
+        .payment-option {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .payment-option label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .checkout-summary-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .checkout-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .confirm-order-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 25px;
+            border: none;
+            background: #111;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .confirm-order-btn:hover {
+            background: #333;
+        }
+
+        .confirm-order-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #checkoutMessage {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        #emptyCheckout {
+            display: none;
+            padding: 40px 15px;
+            text-align: center;
+        }
+
+        @media(max-width: 750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-form {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-page {
+                margin: 25px auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="checkout-page">
+
+        <h1>CHECKOUT</h1>
+
+        <div id="emptyCheckout">
+            <h2>Your bag is empty</h2>
+            <p>Add products to your bag before checkout.</p>
+            <a href="index.html">Continue Shopping</a>
+        </div>
+
+        <div class="checkout-layout" id="checkoutLayout">
+
+            <section class="checkout-box">
+
+                <h2>Shipping Information</h2>
+
+                <form id="checkoutForm">
+
+                    <div class="checkout-form">
+
+                        <div class="checkout-field full">
+                            <label for="customerName">Full Name *</label>
+                            <input type="text" id="customerName" name="name" placeholder="Enter your full name" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customerPhone">Phone Number *</label>
+                            <input type="tel" id="customerPhone" name="phone" placeholder="01XXXXXXXXX" pattern="01[3-9][0-9]{8}" maxlength="11" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customerEmail">Email (Optional)</label>
+                            <input type="email" id="customerEmail" name="email" placeholder="your@email.com">
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label for="customerAddress">Full Address *</label>
+                            <input type="text" id="customerAddress" name="address" placeholder="House, Road, Area" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customerCity">City / District *</label>
+                            <input type="text" id="customerCity" name="city" placeholder="Enter city or district" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customerArea">Area (Optional)</label>
+                            <input type="text" id="customerArea" name="area" placeholder="Enter area">
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label for="customerPostal">Postal Code (Optional)</label>
+                            <input type="text" id="customerPostal" name="postalCode" placeholder="Postal code">
+                        </div>
+
+                    </div>
+
+                    <h2 style="margin-top:30px;">Payment Method</h2>
+
+                    <div class="payment-option">
+                        <label>
+                            <input type="radio" name="paymentMethod" value="cod" checked>
+                            Cash on Delivery
+                        </label>
+                    </div>
+
+                    <p id="checkoutMessage"></p>
+
+                    <button type="submit" class="confirm-order-btn" id="confirmOrderButton">
+                        CONFIRM ORDER
+                    </button>
+
+                </form>
+
+            </section>
+
+            <aside class="checkout-box">
+
+                <h2>Order Summary</h2>
+
+                <div id="checkoutItems"></div>
+
+                <div class="checkout-total">
+                    <span>Subtotal</span>
+                    <span id="checkoutSubtotal">৳0</span>
+                </div>
+
+                <div class="checkout-total">
+                    <span>Delivery</span>
+                    <span>৳0</span>
+                </div>
+
+                <div class="checkout-total">
+                    <span>Total</span>
+                    <span id="checkoutTotal">৳0</span>
+                </div>
+
+                <p style="font-size:12px;color:#777;margin-top:18px;">
+                    Delivery charge will be confirmed if applicable.
+                </p>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/checkout.js"></script>
+
+</body>
+</html>
