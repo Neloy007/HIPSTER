@@ -1,4 +1,4 @@
-
+﻿
 /* =========================================================
    HIPSTER - MAIN WEBSITE JAVASCRIPT
    REAL ADMIN PRODUCTS ONLY
@@ -579,7 +579,7 @@ function getSearchProductPrice(product) {
         return "";
     }
 
-    return "৳" + number.toLocaleString("en-BD");
+    return "à§³" + number.toLocaleString("en-BD");
 }
 
 
@@ -934,7 +934,7 @@ function showFullSearchResults(query) {
     const closeButton = document.createElement("button");
 
     closeButton.className = "hipster-search-close";
-    closeButton.textContent = "← Back to shopping";
+    closeButton.textContent = "â† Back to shopping";
 
     closeButton.addEventListener("click", function () {
 
@@ -1290,16 +1290,20 @@ function initializeHeaderButtons() {
     }
 
     const accountButtons = document.querySelectorAll(
-        ".account-button, .user-button, [data-action='account']"
+        "#accountButton, .account-button, .user-button, [data-action='account']"
     );
 
     accountButtons.forEach(function (button) {
 
-        button.addEventListener("click", function () {
+        if (button.dataset.accountHandlerReady === "true") {
+            return;
+        }
 
-            if (button.dataset.href) {
-                window.location.href = button.dataset.href;
-            }
+        button.dataset.accountHandlerReady = "true";
+
+        button.addEventListener("click", function (event) {
+            event.preventDefault();
+            window.location.href = "login.html";
         });
     });
 }
@@ -1513,3 +1517,5 @@ window.showFullSearchResults = showFullSearchResults;
 window.getMatchingSearchProducts = getMatchingSearchProducts;
 window.resetProductFilters = resetProductFilters;
 window.updateCartCount = updateCartCount;
+
+

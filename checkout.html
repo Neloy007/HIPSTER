@@ -1,0 +1,857 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout | HIPSTER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f5f5;
+            color: #171717;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        /* HEADER */
+
+        .checkout-header {
+            height: 82px;
+            background: #111;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 7%;
+        }
+
+        .brand {
+            font-family: "Montserrat", sans-serif;
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .header-right {
+            font-size: 13px;
+            color: #ccc;
+            letter-spacing: 1px;
+        }
+
+        .header-right span {
+            color: white;
+            font-weight: 700;
+        }
+
+        /* PAGE */
+
+        .page-wrapper {
+            max-width: 1180px;
+            margin: 45px auto 80px;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-family: "Montserrat", sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .page-heading p {
+            color: #777;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(330px, .85fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* CARDS */
+
+        .checkout-card {
+            background: #fff;
+            border: 1px solid #e9e9e9;
+            border-radius: 13px;
+            padding: 27px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 22px rgba(0,0,0,.035);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 25px;
+        }
+
+        .section-number {
+            width: 36px;
+            height: 36px;
+            background: #111;
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: #888;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        /* INPUTS */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+            color: #333;
+        }
+
+        .required {
+            color: #e53935;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 51px;
+            padding: 0 15px;
+            border: 1px solid #dedede;
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            color: #222;
+            font-family: inherit;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        textarea.form-control {
+            height: 105px;
+            padding: 14px 15px;
+            resize: vertical;
+        }
+
+        .form-control:focus {
+            border-color: #111;
+            box-shadow: 0 0 0 3px rgba(0,0,0,.06);
+        }
+
+        .form-control::placeholder {
+            color: #aaa;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .field-hint {
+            color: #999;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* ADDRESS */
+
+        .address-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        /* PAYMENT */
+
+        .payment-option {
+            display: block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .payment-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 19px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            transition: .2s;
+        }
+
+        .payment-option input:checked + .payment-card {
+            border-color: #111;
+            background: #fafafa;
+            box-shadow: 0 0 0 2px rgba(0,0,0,.04);
+        }
+
+        .payment-icon {
+            width: 48px;
+            height: 48px;
+            background: #111;
+            color: white;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .payment-details {
+            flex: 1;
+        }
+
+        .payment-details strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .payment-details span {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .payment-check {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #bbb;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .payment-option input:checked + .payment-card .payment-check {
+            border-color: #111;
+        }
+
+        .payment-option input:checked + .payment-card .payment-check::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #111;
+            border-radius: 50%;
+        }
+
+        /* ORDER SUMMARY */
+
+        .summary-card {
+            position: sticky;
+            top: 25px;
+        }
+
+        .summary-title {
+            font-family: "Montserrat", sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 22px;
+        }
+
+        #checkoutItems {
+            max-height: 440px;
+            overflow-y: auto;
+        }
+
+        .checkout-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .checkout-item img {
+            width: 68px;
+            height: 78px;
+            object-fit: cover;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .checkout-item > div {
+            min-width: 0;
+        }
+
+        .checkout-item strong {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .checkout-item p {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .checkout-item > strong:last-child {
+            margin-left: auto;
+            white-space: nowrap;
+            color: #111;
+        }
+
+        .summary-calculation {
+            margin-top: 22px;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .summary-line strong {
+            color: #222;
+        }
+
+        .summary-total {
+            border-top: 1px solid #e5e5e5;
+            padding-top: 18px;
+            margin-top: 18px;
+            color: #111;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .summary-total strong {
+            font-size: 21px;
+        }
+
+        /* BUTTON */
+
+        .checkout-button {
+            width: 100%;
+            min-height: 56px;
+            margin-top: 24px;
+            background: #111;
+            color: white;
+            border: 1px solid #111;
+            border-radius: 7px;
+            font-family: "Montserrat", sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .checkout-button:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        .checkout-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secure-note {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            margin-top: 15px;
+        }
+
+        #checkoutMessage {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* FOOTER */
+
+        .checkout-footer {
+            background: #111;
+            color: #aaa;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 12px;
+        }
+
+        .checkout-footer strong {
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card {
+                position: static;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .checkout-header {
+                height: 68px;
+                padding: 0 18px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .header-right {
+                font-size: 10px;
+            }
+
+            .page-wrapper {
+                margin: 27px auto 45px;
+                padding: 0 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .checkout-card {
+                padding: 19px 16px;
+                border-radius: 10px;
+            }
+
+            .address-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .section-heading h2 {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="checkout-header">
+
+        <a href="index.html" class="brand">HIPSTER</a>
+
+        <div class="header-right">
+            <span>01</span> &nbsp; CHECKOUT
+        </div>
+
+    </header>
+
+
+    <!-- MAIN -->
+
+    <main class="page-wrapper">
+
+        <div class="page-heading">
+            <h1>CHECKOUT</h1>
+            <p>Complete your information to place your order.</p>
+        </div>
+
+
+        <div class="checkout-layout">
+
+            <!-- LEFT SIDE -->
+
+            <section>
+
+                <form id="checkoutForm">
+
+                    <!-- CUSTOMER -->
+
+                    <div class="checkout-card">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">01</div>
+
+                            <div>
+                                <h2>Customer Information</h2>
+                                <p>Enter your contact details</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customerName">
+                                Full Name <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="customerName"
+                                name="name"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customerPhone">
+                                Phone Number <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="customerPhone"
+                                name="phone"
+                                placeholder="01XXXXXXXXX"
+                                pattern="01[3-9][0-9]{8}"
+                                maxlength="11"
+                                minlength="11"
+                                autocomplete="tel"
+                                required
+                            >
+
+                            <p class="field-hint">
+                                Enter your 11-digit Bangladeshi mobile number.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SHIPPING -->
+
+                    <div class="checkout-card">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">02</div>
+
+                            <div>
+                                <h2>Shipping Address</h2>
+                                <p>Where should we deliver your order?</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customerAddress">
+                                Full Address <span class="required">*</span>
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="customerAddress"
+                                name="address"
+                                placeholder="House, Road, Village, Street..."
+                                autocomplete="street-address"
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customerCity">
+                                Division & District <span class="required">*</span>
+                            </label>
+
+                            <select
+                                class="form-control"
+                                id="customerCity"
+                                name="city"
+                                required
+                            >
+
+                                <option value="">Select your district</option>
+
+                                <optgroup label="Dhaka Division">
+                                    <option value="Dhaka">Dhaka</option>
+                                    <option value="Faridpur">Faridpur</option>
+                                    <option value="Gazipur">Gazipur</option>
+                                    <option value="Gopalganj">Gopalganj</option>
+                                    <option value="Kishoreganj">Kishoreganj</option>
+                                    <option value="Madaripur">Madaripur</option>
+                                    <option value="Manikganj">Manikganj</option>
+                                    <option value="Munshiganj">Munshiganj</option>
+                                    <option value="Narayanganj">Narayanganj</option>
+                                    <option value="Narsingdi">Narsingdi</option>
+                                    <option value="Rajbari">Rajbari</option>
+                                    <option value="Shariatpur">Shariatpur</option>
+                                    <option value="Tangail">Tangail</option>
+                                </optgroup>
+
+                                <optgroup label="Chattogram Division">
+                                    <option value="Bandarban">Bandarban</option>
+                                    <option value="Brahmanbaria">Brahmanbaria</option>
+                                    <option value="Chandpur">Chandpur</option>
+                                    <option value="Chattogram">Chattogram</option>
+                                    <option value="Cumilla">Cumilla</option>
+                                    <option value="Cox's Bazar">Cox's Bazar</option>
+                                    <option value="Feni">Feni</option>
+                                    <option value="Khagrachhari">Khagrachhari</option>
+                                    <option value="Lakshmipur">Lakshmipur</option>
+                                    <option value="Noakhali">Noakhali</option>
+                                    <option value="Rangamati">Rangamati</option>
+                                </optgroup>
+
+                                <optgroup label="Rajshahi Division">
+                                    <option value="Bogura">Bogura</option>
+                                    <option value="Joypurhat">Joypurhat</option>
+                                    <option value="Naogaon">Naogaon</option>
+                                    <option value="Natore">Natore</option>
+                                    <option value="Chapainawabganj">Chapainawabganj</option>
+                                    <option value="Pabna">Pabna</option>
+                                    <option value="Rajshahi">Rajshahi</option>
+                                    <option value="Sirajganj">Sirajganj</option>
+                                </optgroup>
+
+                                <optgroup label="Khulna Division">
+                                    <option value="Bagerhat">Bagerhat</option>
+                                    <option value="Chuadanga">Chuadanga</option>
+                                    <option value="Jashore">Jashore</option>
+                                    <option value="Jhenaidah">Jhenaidah</option>
+                                    <option value="Khulna">Khulna</option>
+                                    <option value="Kushtia">Kushtia</option>
+                                    <option value="Magura">Magura</option>
+                                    <option value="Meherpur">Meherpur</option>
+                                    <option value="Narail">Narail</option>
+                                    <option value="Satkhira">Satkhira</option>
+                                </optgroup>
+
+                                <optgroup label="Barishal Division">
+                                    <option value="Barguna">Barguna</option>
+                                    <option value="Barishal">Barishal</option>
+                                    <option value="Bhola">Bhola</option>
+                                    <option value="Jhalokati">Jhalokati</option>
+                                    <option value="Patuakhali">Patuakhali</option>
+                                    <option value="Pirojpur">Pirojpur</option>
+                                </optgroup>
+
+                                <optgroup label="Sylhet Division">
+                                    <option value="Habiganj">Habiganj</option>
+                                    <option value="Moulvibazar">Moulvibazar</option>
+                                    <option value="Sunamganj">Sunamganj</option>
+                                    <option value="Sylhet">Sylhet</option>
+                                </optgroup>
+
+                                <optgroup label="Rangpur Division">
+                                    <option value="Dinajpur">Dinajpur</option>
+                                    <option value="Gaibandha">Gaibandha</option>
+                                    <option value="Kurigram">Kurigram</option>
+                                    <option value="Lalmonirhat">Lalmonirhat</option>
+                                    <option value="Nilphamari">Nilphamari</option>
+                                    <option value="Panchagarh">Panchagarh</option>
+                                    <option value="Rangpur">Rangpur</option>
+                                    <option value="Thakurgaon">Thakurgaon</option>
+                                </optgroup>
+
+                                <optgroup label="Mymensingh Division">
+                                    <option value="Jamalpur">Jamalpur</option>
+                                    <option value="Mymensingh">Mymensingh</option>
+                                    <option value="Netrokona">Netrokona</option>
+                                    <option value="Sherpur">Sherpur</option>
+                                </optgroup>
+
+                            </select>
+
+                            <p class="field-hint">
+                                Select your district under the correct division.
+                            </p>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customerArea">
+                                Area / Thana / Upazila
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="customerArea"
+                                name="area"
+                                placeholder="Enter your area, thana or upazila"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PAYMENT -->
+
+                    <div class="checkout-card">
+
+                        <div class="section-heading">
+
+                            <div class="section-number">03</div>
+
+                            <div>
+                                <h2>Payment Method</h2>
+                                <p>Choose how you want to pay</p>
+                            </div>
+
+                        </div>
+
+
+                        <label class="payment-option">
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="cod"
+                                checked
+                            >
+
+                            <div class="payment-card">
+
+                                <div class="payment-icon">৳</div>
+
+                                <div class="payment-details">
+                                    <strong>Cash on Delivery</strong>
+                                    <span>Pay when your order arrives at your door.</span>
+                                </div>
+
+                                <div class="payment-check"></div>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- RIGHT SIDE -->
+
+            <aside>
+
+                <div class="checkout-card summary-card">
+
+                    <h2 class="summary-title">ORDER SUMMARY</h2>
+
+                    <div id="checkoutItems"></div>
+
+
+                    <div class="summary-calculation">
+
+                        <div class="summary-line">
+                            <span>Subtotal</span>
+                            <strong id="checkoutSubtotal">৳0</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Delivery Charge</span>
+                            <strong>৳0</strong>
+                        </div>
+
+                        <div class="summary-line summary-total">
+                            <span>Total</span>
+                            <strong id="checkoutTotal">৳0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        form="checkoutForm"
+                        class="checkout-button"
+                        id="confirmOrderButton"
+                    >
+                        CONFIRM ORDER &nbsp; →
+                    </button>
+
+                    <p id="checkoutMessage"></p>
+
+                    <p class="secure-note">
+                        Secure checkout · Cash on Delivery
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="checkout-footer">
+        <strong>HIPSTER</strong>
+        <p style="margin-top:8px;">
+            © 2026 HIPSTER. All rights reserved.
+        </p>
+    </footer>
+
+
+    <!-- SCRIPTS -->
+
+    <script src="js/api.js"></script>
+    <script src="js/checkout.js"></script>
+
+</body>
+</html>

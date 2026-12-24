@@ -1,7 +1,3 @@
-/* =========================================================
-   HIPSTER
-   Storefront API Configuration
-========================================================= */
 
 
 /* =========================================================
@@ -183,8 +179,8 @@ async function getCategories() {
         await apiRequest(
             HIPSTER_API.categories,
             {
-                method: "GET"
-            }
+        method: "GET"
+    }
         );
 
 
@@ -206,8 +202,8 @@ async function getProducts() {
         await apiRequest(
             HIPSTER_API.products,
             {
-                method: "GET"
-            }
+        method: "GET"
+    }
         );
 
 
@@ -234,12 +230,12 @@ async function loginCustomer(
             HIPSTER_API.login,
             {
 
-                method: "POST",
+        method: "POST",
 
-                headers: {
-                    "Content-Type":
+        headers: {
+            "Content-Type":
                         "application/json"
-                },
+        },
 
                 body:
                     JSON.stringify({
@@ -290,9 +286,9 @@ async function registerCustomer(
             HIPSTER_API.register,
             {
 
-                method: "POST",
+        method: "POST",
 
-                headers: {
+        headers: {
                     "Content-Type":
                         "application/json"
                 },
@@ -339,7 +335,7 @@ async function getCurrentCustomer() {
                 HIPSTER_API.me,
                 {
 
-                    method: "GET",
+            method: "GET",
 
                     headers:
                         getCustomerAuthHeaders()

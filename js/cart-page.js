@@ -10,18 +10,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const cartItems = document.getElementById("cartItems");
 
     cartItems.addEventListener("click", handleCartActions);
+document.getElementById("checkoutButton")
+    .addEventListener("click", () => {
+        const cart = getCart();
 
-    document.getElementById("checkoutButton")
-        .addEventListener("click", () => {
-            const cart = getCart();
+        if (!cart.length) {
+            alert("Your bag is empty.");
+            return;
+        }
 
-            if (!cart.length) {
-                alert("Your bag is empty.");
-                return;
-            }
-
-            alert("Checkout will be available soon!");
-        });
+        window.location.href = "checkout.html";
+    });
 });
 
 
