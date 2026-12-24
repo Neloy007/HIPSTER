@@ -1,4 +1,4 @@
-
+﻿
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product";
@@ -303,3 +303,81 @@ export const getAdminOrders = async (
     });
   }
 };
+
+/* =========================================================
+   ADMIN - UPDATE ORDER STATUS
+========================================================= */
+
+export const updateOrderStatus = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const orderId = req.params.orderId;
+    const { status } = req.body;
+
+    if (typeof orderId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    const allowedStatuses = [
+      "pending",
+      "confirmed",
+      "processing",
+      "shipped",
+      "delivered",
+      "cancelled",
+    ];
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    if (
+      typeof status !== "string" ||
+      !allowedStatuses.includes(status)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status",
+      });
+    }
+
+    const order = await Order.findByIdAndUpdate(
+      orderId,
+      { $set: { status } },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      order,
+    });
+
+  } catch (error) {
+    console.error("Update order status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update order status",
+    });
+  }
+};
+
