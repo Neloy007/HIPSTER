@@ -14,6 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalElement = document.getElementById("checkoutTotal");
     const messageElement = document.getElementById("checkoutMessage");
     const submitButton = document.getElementById("confirmOrderButton");
+    let currentCustomer = null;
+
+    // Prevent checkout submission until account verification finishes.
+    submitButton.disabled = true;
 
     if (!form) {
         console.error("Checkout form not found.");
@@ -217,9 +221,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const orderData = {
                 customer: {
-                    name: String(formData.get("name") || "").trim(),
+                    name: String(currentCustomer?.name || formData.get("name") || "").trim(),
                     phone: String(formData.get("phone") || "").trim(),
-                    email: String(formData.get("email") || "").trim()
+                    email: String(currentCustomer?.email || "").trim()
                 },
 
                 shippingAddress: {
@@ -262,9 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(API_URL, {
                 method: "POST",
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: getCustomerAuthHeaders(),
 
                 body: JSON.stringify(orderData)
             });
@@ -280,6 +282,18 @@ document.addEventListener("DOMContentLoaded", () => {
             /* =============================================
                ORDER SUCCESS
             ============================================= */
+
+            /* SAVE LAST ORDER FOR TRACKING */
+
+            if (result.order?.orderNumber && orderData.customer.phone) {
+                localStorage.setItem(
+                    "hipsterLastOrderTracking",
+                    JSON.stringify({
+                        orderNumber: result.order.orderNumber,
+                        phone: orderData.customer.phone
+                    })
+                );
+            }
 
             localStorage.removeItem("cart");
 
@@ -320,5 +334,48 @@ document.addEventListener("DOMContentLoaded", () => {
        INITIALIZE
     ===================================================== */
 
-    renderCheckout();
+    async function initializeCheckout() {
+        try {
+            if (!getCustomerToken()) {
+                window.location.href = "login.html?redirect=checkout.html";
+                return;
+            }
+
+            currentCustomer = await getCurrentCustomer();
+
+            if (!currentCustomer || currentCustomer.role !== "CUSTOMER") {
+                removeCustomerToken();
+                window.location.href = "login.html?redirect=checkout.html";
+                return;
+            }
+
+            const nameInput = document.getElementById("customerName");
+
+            if (nameInput && !nameInput.value.trim()) {
+                nameInput.value = currentCustomer.name || "";
+            }
+
+            renderCheckout();
+
+            if (getCart().length) {
+                submitButton.disabled = false;
+            }
+
+        } catch (error) {
+            console.error("Customer verification failed:", error);
+
+            showMessage(
+                "Please sign in again to continue checkout."
+            );
+
+            submitButton.disabled = true;
+
+            setTimeout(() => {
+                window.location.href =
+                    "login.html?redirect=checkout.html";
+            }, 1200);
+        }
+    }
+
+    initializeCheckout();
 });

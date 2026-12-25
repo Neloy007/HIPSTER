@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Orders | HIPSTER</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tracking.css">
+</head>
+
+<body class="tracking-page">
+
+    <header class="tracking-header">
+        <a href="index.html" class="tracking-logo">HIPSTER</a>
+        <span id="trackingAccountName" class="tracking-account-name" hidden></span>
+        <a href="index.html" class="tracking-back">CONTINUE SHOPPING</a>
+    </header>
+
+    <main class="tracking-main">
+
+        <section class="tracking-intro">
+            <span class="tracking-eyebrow">YOUR HIPSTER ACCOUNT</span>
+            <h1>All Orders<span>.</span></h1>
+            <p>Track your latest order and view your complete order history.</p>
+        </section>
+
+        <div id="trackingMessage" class="tracking-message" hidden></div>
+
+        <section id="trackingResult" class="tracking-result" hidden>
+
+            <div class="tracking-selected-heading">
+                <span class="tracking-eyebrow">ORDER TRACKING</span>
+                <h2>Track your order</h2>
+            </div>
+
+            <div class="tracking-order-top">
+                <div>
+                    <span class="tracking-small-label">ORDER NUMBER</span>
+                    <h2 id="resultOrderNumber">—</h2>
+                </div>
+
+                <div class="tracking-status-pill" id="resultStatus">PENDING</div>
+            </div>
+
+            <div class="tracking-order-info">
+                <div>
+                    <span>Customer</span>
+                    <strong id="resultCustomer">—</strong>
+                </div>
+                <div>
+                    <span>Order placed</span>
+                    <strong id="resultCreated">—</strong>
+                </div>
+                <div>
+                    <span>Last updated</span>
+                    <strong id="resultUpdated">—</strong>
+                </div>
+            </div>
+
+            <div class="tracking-timeline-heading">
+                <div>
+                    <span class="tracking-eyebrow">ORDER JOURNEY</span>
+                    <h2>Where is your order?</h2>
+                </div>
+                <p id="trackingProgressText">Your order is being processed.</p>
+            </div>
+
+            <div id="trackingTimeline" class="tracking-timeline"></div>
+
+            <div class="tracking-items-section">
+                <h2>Order items</h2>
+                <div id="trackingItems"></div>
+            </div>
+
+            <div class="tracking-payment-section">
+                <div>
+                    <span>Payment method</span>
+                    <strong id="resultPayment">Cash on Delivery</strong>
+                </div>
+                <div>
+                    <span>Subtotal</span>
+                    <strong id="resultSubtotal">৳0</strong>
+                </div>
+                <div>
+                    <span>Delivery charge</span>
+                    <strong id="resultDelivery">৳0</strong>
+                </div>
+                <div class="tracking-total">
+                    <span>Total amount</span>
+                    <strong id="resultTotal">৳0</strong>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="tracking-orders-section">
+
+            <div class="tracking-orders-heading">
+                <div>
+                    <span class="tracking-eyebrow">YOUR PURCHASES</span>
+                    <h2>Order history</h2>
+                </div>
+                <span id="ordersCount" class="tracking-orders-count">0 ORDERS</span>
+            </div>
+
+            <div id="ordersList" class="tracking-orders-list"></div>
+
+            <div id="ordersEmpty" class="tracking-empty" hidden>
+                <h3>No orders yet</h3>
+                <p>Your orders will appear here after you complete checkout.</p>
+                <a href="index.html">START SHOPPING</a>
+            </div>
+
+        </section>
+
+        <section class="tracking-help">
+            <strong>Need help with your order?</strong>
+            <p>If you have questions, please contact the HIPSTER support team.</p>
+        </section>
+
+    </main>
+
+    <footer class="tracking-footer">
+        <strong>HIPSTER</strong>
+        <p>© 2026 HIPSTER. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/tracking.js"></script>
+
+</body>
+</html>

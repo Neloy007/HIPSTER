@@ -247,21 +247,43 @@ function initializeRegistration() {
 
                 try {
 
-                    await loginCustomer(
+                    const loginResult = await loginCustomer(
                         email,
                         password
                     );
 
+                    const token = loginResult.data?.token;
+                    const user = loginResult.data?.user;
 
-                    setTimeout(
-                        function () {
+                    if (!token || !user || user.role !== "CUSTOMER") {
+                        throw new Error(
+                            "Customer authentication details were not returned."
+                        );
+                    }
 
-                            window.location.href =
-                                "account.html";
+                    saveCustomerToken(token);
 
-                        },
-                        700
-                    );
+                    localStorage.removeItem("hipsterAdminToken");
+                    localStorage.removeItem("hipsterAdminUser");
+
+                    const requestedPage =
+                        new URLSearchParams(window.location.search)
+                            .get("redirect");
+
+                    const allowedPages = [
+                        "checkout.html",
+                        "account.html",
+                        "tracking.html"
+                    ];
+
+                    const destination =
+                        allowedPages.includes(requestedPage)
+                            ? requestedPage
+                            : "account.html";
+
+                    setTimeout(function () {
+                        window.location.href = destination;
+                    }, 700);
 
                 } catch (loginError) {
 

@@ -1069,3 +1069,33 @@
     font-size: 13px !important;
 }
 
+/* STATUS UPDATE LOADING */
+
+.order-status-option.is-saving {
+    cursor: wait !important;
+    opacity: .85;
+    transform: none !important;
+    filter: none !important;
+    box-shadow: inset 0 0 0 2px currentColor !important;
+}
+
+.order-status-option:disabled {
+    cursor: not-allowed !important;
+    opacity: .65;
+}
+
+.status-loading-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: statusSpin .65s linear infinite;
+}
+
+@keyframes statusSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}

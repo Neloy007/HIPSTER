@@ -367,6 +367,38 @@ async function getCurrentCustomer() {
 
 
 /* =========================================================
+   UPDATE CUSTOMER ACCOUNT
+========================================================= */
+
+async function updateCustomerAccount(name, email) {
+
+    const token = getCustomerToken();
+
+    if (!token) {
+        throw new Error("Please log in to update your account.");
+    }
+
+    const result = await apiRequest(
+        HIPSTER_API.me,
+        {
+            method: "PATCH",
+            headers: getCustomerAuthHeaders(),
+            body: JSON.stringify({
+                name,
+                email
+            })
+        }
+    );
+
+    return (
+        result.data?.user ||
+        result.data ||
+        null
+    );
+
+}
+
+/* =========================================================
    CUSTOMER LOGOUT
 ========================================================= */
 

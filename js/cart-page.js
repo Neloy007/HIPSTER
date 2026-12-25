@@ -19,6 +19,12 @@ document.getElementById("checkoutButton")
             return;
         }
 
+        if (!getCustomerToken()) {
+            window.location.href =
+                "login.html?redirect=checkout.html";
+            return;
+        }
+
         window.location.href = "checkout.html";
     });
 });

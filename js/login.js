@@ -166,8 +166,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     setTimeout(() => {
 
-                        window.location.href =
-                            "/index.html";
+                        const requestedPage =
+                            new URLSearchParams(window.location.search)
+                                .get("redirect");
+
+                        const allowedPages = [
+                            "checkout.html",
+                            "account.html",
+                            "tracking.html"
+                        ];
+
+                        const destination =
+                            allowedPages.includes(requestedPage)
+                                ? requestedPage
+                                : "/index.html";
+
+                        window.location.href = destination;
 
                     }, 700);
 

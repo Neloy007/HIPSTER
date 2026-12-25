@@ -143,3 +143,98 @@ export const getMe = async (
     });
   }
 };
+
+/* =========================================================
+   UPDATE CUSTOMER ACCOUNT
+========================================================= */
+
+export const updateMe = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    if (req.user?.role !== "CUSTOMER") {
+      res.status(403).json({
+        success: false,
+        message: "Customer account access required",
+      });
+      return;
+    }
+
+    const name =
+      typeof req.body.name === "string"
+        ? req.body.name.trim()
+        : "";
+
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    if (name.length < 2 || name.length > 50) {
+      res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 50 characters",
+      });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address",
+      });
+      return;
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+      return;
+    }
+
+    const existingUser = await User.findOne({
+      email,
+      _id: { $ne: user._id },
+    });
+
+    if (existingUser) {
+      res.status(409).json({
+        success: false,
+        message: "An account with this email already exists",
+      });
+      return;
+    }
+
+    user.name = name;
+    user.email = email;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Account updated successfully",
+      data: {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          isActive: user.isActive,
+          createdAt: user.createdAt,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Update account error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update account",
+    });
+  }
+};

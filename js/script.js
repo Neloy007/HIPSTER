@@ -1,4 +1,4 @@
-﻿
+
 /* =========================================================
    HIPSTER - MAIN WEBSITE JAVASCRIPT
    REAL ADMIN PRODUCTS ONLY
@@ -1303,7 +1303,7 @@ function initializeHeaderButtons() {
 
         button.addEventListener("click", function (event) {
             event.preventDefault();
-            window.location.href = "login.html";
+            window.location.href = "account.html";
         });
     });
 }

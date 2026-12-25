@@ -96,10 +96,45 @@ function setupOrdersEvents() {
             if (option) {
                 event.preventDefault();
 
-                await saveOrderStatus(
-                    option.dataset.orderId,
-                    option.dataset.status
-                );
+                const menu = option.closest(".order-status-menu");
+
+                if (menu?.dataset.updating === "true") {
+                    return;
+                }
+
+                if (menu) {
+                    menu.dataset.updating = "true";
+
+                    menu.querySelectorAll(".order-status-option").forEach(btn => {
+                        btn.disabled = true;
+                    });
+                }
+
+                const originalHTML = option.innerHTML;
+
+                option.classList.add("is-saving");
+                option.innerHTML = `
+                    <span class="status-loading-spinner"></span>
+                    <span>Saving...</span>
+                `;
+
+                try {
+                    await saveOrderStatus(
+                        option.dataset.orderId,
+                        option.dataset.status
+                    );
+                } finally {
+                    option.innerHTML = originalHTML;
+                    option.classList.remove("is-saving");
+
+                    if (menu) {
+                        menu.dataset.updating = "false";
+
+                        menu.querySelectorAll(".order-status-option").forEach(btn => {
+                            btn.disabled = false;
+                        });
+                    }
+                }
 
                 return;
             }
@@ -251,24 +286,66 @@ async function saveOrderStatus(orderId, newStatus) {
         return;
     }
 
-    // Update status locally only. No API request.
-    order.status = newStatus;
+    const previousStatus = order.status;
 
-    // Refresh summary counts and order list.
-    updateOrdersSummary();
-    handleOrdersSearch();
+    try {
 
-    // Refresh details modal if this order is currently open.
-    if (
-        activeOrderId &&
-        String(activeOrderId) === String(orderId) &&
-        orderModal &&
-        !orderModal.hidden
-    ) {
-        openOrderDetails(order);
+        const response = await fetch(
+            `${ORDERS_STATUS_API_BASE}/${encodeURIComponent(orderId)}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    ...getOrdersAuthHeaders(),
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(
+                result.message || "Failed to update order status."
+            );
+        }
+
+        // Update local data only after backend confirms success.
+        order.status = result.order?.status || newStatus;
+
+        updateOrdersSummary();
+        handleOrdersSearch();
+
+        if (
+            activeOrderId &&
+            String(activeOrderId) === String(orderId) &&
+            orderModal &&
+            !orderModal.hidden
+        ) {
+            openOrderDetails(order);
+        }
+
+        console.log(
+            "Order status saved successfully:",
+            orderId,
+            order.status
+        );
+
+    } catch (error) {
+
+        order.status = previousStatus;
+
+        updateOrdersSummary();
+        handleOrdersSearch();
+
+        console.error("Order status update failed:", error);
+
+        alert(
+            error.message || "Unable to save order status."
+        );
     }
-
-    console.log("Local order status updated:", orderId, newStatus);
 }
 /* =========================================================
    LOAD ORDERS FROM BACKEND
