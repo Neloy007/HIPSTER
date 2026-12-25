@@ -263,8 +263,7 @@ function initializeRegistration() {
 
                     saveCustomerToken(token);
 
-                    localStorage.removeItem("hipsterAdminToken");
-                    localStorage.removeItem("hipsterAdminUser");
+
 
                     const requestedPage =
                         new URLSearchParams(window.location.search)

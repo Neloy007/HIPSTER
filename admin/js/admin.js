@@ -103,15 +103,20 @@ async function verifyAdminAuthentication() {
 
 
         /*
-           Token is invalid or expired.
+           Only authentication failures invalidate the session.
         */
+
+        if (response.status === 401 || response.status === 403) {
+
+            clearAdminSession();
+            redirectToLogin();
+            return false;
+
+        }
 
         if (!response.ok) {
 
-            clearAdminSession();
-
-            redirectToLogin();
-
+            showAuthenticationError();
             return false;
 
         }

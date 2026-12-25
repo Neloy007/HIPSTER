@@ -226,6 +226,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const container = document.getElementById("trackingItems");
         container.replaceChildren();
 
+        const closeButton = createElement("button", "tracking-details-close", "×");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Close order details");
+        closeButton.title = "Close details";
+
+        closeButton.addEventListener("click", () => {
+            container.hidden = true;
+
+            const toggleButton = container.parentElement?.querySelector(".tracking-action-secondary");
+            if (toggleButton) {
+                toggleButton.textContent = "VIEW DETAILS";
+            }
+        });
+
+        container.appendChild(closeButton);
+
         if (!Array.isArray(items) || !items.length) {
             container.appendChild(
                 createElement("p", "", "No item details available.")
@@ -328,48 +344,156 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderOrderDetails(order, container) {
         container.replaceChildren();
 
+        const closeButton = createElement("button", "tracking-details-close", "×");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "Close order details");
+        closeButton.title = "Close details";
+
+        closeButton.addEventListener("click", () => {
+            container.hidden = true;
+
+            const toggleButton = container.parentElement?.querySelector(".tracking-action-secondary");
+            if (toggleButton) {
+                toggleButton.textContent = "VIEW DETAILS";
+            }
+        });
+
+        container.appendChild(closeButton);
+
+        const customer = order.customer || {};
+        const address = order.shippingAddress || {};
         const items = Array.isArray(order.items) ? order.items : [];
 
+        const addSection = (title) => {
+            const section = createElement("section", "tracking-detail-section");
+            section.appendChild(createElement("h3", "tracking-detail-heading", title));
+            container.appendChild(section);
+            return section;
+        };
+
+        const addInfo = (parent, label, value) => {
+            const field = createElement("div", "tracking-detail-field");
+            field.appendChild(createElement("span", "", label));
+            field.appendChild(createElement("strong", "", safeText(value, "Not provided")));
+            parent.appendChild(field);
+        };
+
+        const customerSection = addSection("CUSTOMER INFORMATION");
+        const customerGrid = createElement("div", "tracking-detail-grid");
+
+        addInfo(customerGrid, "Customer Name", customer.name);
+        addInfo(customerGrid, "Phone", customer.phone);
+        addInfo(customerGrid, "Email", customer.email);
+
+        customerSection.appendChild(customerGrid);
+
+        const addressSection = addSection("DELIVERY ADDRESS");
+        const fullAddress = [
+            address.address,
+            address.area,
+            address.city,
+            address.postalCode
+        ].filter(Boolean).join(", ");
+
+        addressSection.appendChild(
+            createElement("p", "tracking-detail-address", safeText(fullAddress))
+        );
+
+        const itemSection = addSection("PRODUCT DETAILS");
+
         if (!items.length) {
-            container.appendChild(
+            itemSection.appendChild(
                 createElement("p", "", "No item details available.")
             );
         }
 
         items.forEach(item => {
-            const row = createElement("div", "tracking-history-item");
+            const row = createElement("div", "tracking-detail-product");
 
-            const description = [
-                safeText(item.name, "Product"),
+            if (item.image) {
+                const image = document.createElement("img");
+                image.src = item.image;
+                image.alt = safeText(item.name, "Product");
+                image.loading = "lazy";
+                image.onerror = () => {
+                    image.style.display = "none";
+                };
+                row.appendChild(image);
+            }
+
+            const info = createElement("div", "tracking-detail-product-info");
+            info.appendChild(
+                createElement("strong", "tracking-detail-product-name", safeText(item.name, "Product"))
+            );
+
+            const color = typeof item.color === "object"
+                ? item.color?.name
+                : item.color;
+
+            const options = [
                 item.size ? "Size: " + item.size : "",
-                item.color ? "Color: " + item.color : "",
-                "Qty: " + safeText(item.quantity, "1")
-            ].filter(Boolean).join(" \u00B7 ");
+                color ? "Color: " + color : "",
+                "Quantity: " + safeText(item.quantity, "1")
+            ].filter(Boolean);
 
-            row.appendChild(
-                createElement("span", "", description)
+            info.appendChild(
+                createElement("p", "tracking-detail-product-options", options.join(" / "))
             );
 
-            row.appendChild(
-                createElement("strong", "", formatMoney(item.subtotal))
+            const unitPrice = Number(item.price || 0);
+            const quantity = Number(item.quantity || 1);
+            const lineTotal = Number(item.subtotal ?? unitPrice * quantity);
+
+            info.appendChild(
+                createElement(
+                    "p",
+                    "tracking-detail-unit-price",
+                    formatMoney(unitPrice) + " × " + quantity
+                )
             );
 
-            container.appendChild(row);
+            row.appendChild(info);
+
+            row.appendChild(
+                createElement("strong", "tracking-detail-line-total", formatMoney(lineTotal))
+            );
+
+            itemSection.appendChild(row);
         });
 
-        const total = createElement("div", "tracking-history-total");
+        const orderSection = addSection("ORDER INFORMATION");
+        const orderGrid = createElement("div", "tracking-detail-grid");
 
-        total.appendChild(
-            createElement("span", "", "Order total")
-        );
+        addInfo(orderGrid, "Order Number", order.orderNumber);
+        addInfo(orderGrid, "Order Date", formatDate(order.createdAt));
+        addInfo(orderGrid, "Last Updated", formatDate(order.updatedAt));
+        addInfo(orderGrid, "Order Status", String(order.status || "pending").toUpperCase());
+        addInfo(orderGrid, "Payment Method", String(order.paymentMethod || "COD").replace(/[_-]/g, " ").toUpperCase());
+        const displayedPaymentStatus =
+            String(order.status || "").toLowerCase() === "delivered"
+                ? "PAID"
+                : String(order.paymentStatus || "pending").replace(/[_-]/g, " ").toUpperCase();
 
-        total.appendChild(
-            createElement("strong", "", formatMoney(order.total))
-        );
+        addInfo(orderGrid, "Payment Status", displayedPaymentStatus);
 
-        container.appendChild(total);
+        orderSection.appendChild(orderGrid);
+
+        const totalsSection = addSection("PAYMENT SUMMARY");
+        const subtotal = Number(order.subtotal || 0);
+        const delivery = Number(order.deliveryCharge || 0);
+        const total = Number(order.total ?? subtotal + delivery);
+
+        const addTotal = (label, amount, className = "") => {
+            const row = createElement("div", "tracking-detail-total-row " + className);
+            row.appendChild(createElement("span", "", label));
+            row.appendChild(createElement("strong", "", formatMoney(amount)));
+            totalsSection.appendChild(row);
+        };
+
+        addTotal("Subtotal", subtotal);
+        addTotal("Delivery Charge", delivery);
+        addTotal("Grand Total", total, "is-grand-total");
     }
-
     function renderOrderList(orders) {
         ordersList.replaceChildren();
 

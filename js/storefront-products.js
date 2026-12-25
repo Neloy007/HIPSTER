@@ -1523,8 +1523,6 @@ function initializeProductQuickView() {
     `;
 
     document.body.appendChild(modal);
-
-
     let quantity = 1;
 
     let selectedSize = "";

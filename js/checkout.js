@@ -196,6 +196,244 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+
+    /* =====================================================
+       CUSTOMER INVOICE - FRONTEND ONLY
+    ===================================================== */
+
+    function renderOrderInvoice(order, orderData, cart) {
+        const invoiceSection = document.getElementById("invoiceSection");
+        if (!invoiceSection) return;
+
+        const customer = order?.customer || orderData.customer || {};
+        const address = order?.shippingAddress || orderData.shippingAddress || {};
+
+        const orderItems =
+            Array.isArray(order?.items) && order.items.length
+                ? order.items
+                : cart;
+
+        const invoiceItems = orderItems.map((item, index) => {
+            const fallback = cart[index] || {};
+
+            const name =
+                item.name ||
+                item.productName ||
+                item.title ||
+                fallback.name ||
+                fallback.title ||
+                fallback.product?.name ||
+                "Product";
+
+            const price = Number(
+                item.price ??
+                item.unitPrice ??
+                fallback.price ??
+                0
+            );
+
+            const quantity = Number(
+                item.quantity ??
+                fallback.quantity ??
+                1
+            );
+
+            const size = item.size ?? fallback.size ?? "";
+
+            const rawColor = item.color ?? fallback.color ?? "";
+            const color =
+                typeof rawColor === "object"
+                    ? (rawColor.name || "")
+                    : rawColor;
+
+            const lineTotal = Number(
+                item.subtotal ??
+                item.total ??
+                (price * quantity)
+            );
+
+            return {
+                name,
+                price,
+                quantity,
+                size,
+                color,
+                lineTotal
+            };
+        });
+
+        const calculatedSubtotal = invoiceItems.reduce(
+            (sum, item) => sum + item.lineTotal,
+            0
+        );
+
+        const subtotal = Number(
+            order?.subtotal ?? calculatedSubtotal
+        );
+
+        const deliveryCharge = Number(
+            order?.deliveryCharge ??
+            order?.shippingCharge ??
+            0
+        );
+
+        const total = Number(
+            order?.total ??
+            order?.grandTotal ??
+            (subtotal + deliveryCharge)
+        );
+
+        const invoiceNumber =
+            "HST-INV-" +
+            Date.now().toString().slice(-10);
+
+        const orderNumber =
+            order?.orderNumber ||
+            order?._id ||
+            "Confirmed";
+
+        const orderDate = order?.createdAt
+            ? new Date(order.createdAt)
+            : new Date();
+
+        const formattedDate = orderDate.toLocaleString("en-BD", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        const fullAddress = [
+            address.address,
+            address.area,
+            address.city,
+            address.postalCode
+        ].filter(Boolean).join(", ");
+
+        const paymentMethodRaw = String(
+            order?.paymentMethod || orderData.paymentMethod || "cod"
+        ).toLowerCase();
+
+        const paymentMethod = paymentMethodRaw === "cod"
+            ? "Cash on Delivery"
+            : paymentMethodRaw.replace(/[_-]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+
+        const orderStatus = String(
+            order?.status || "Placed"
+        ).replace(/[_-]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+
+        const rows = invoiceItems.map(item => `
+            <tr>
+                <td>
+                    <span class="invoice-product-name">${escapeHTML(item.name)}</span>
+                    <span class="invoice-product-option">
+                        ${item.size ? "Size: " + escapeHTML(item.size) : ""}
+                        ${item.size && item.color ? " · " : ""}
+                        ${item.color ? "Color: " + escapeHTML(item.color) : ""}
+                    </span>
+                </td>
+                <td>${formatPrice(item.price)}</td>
+                <td>${item.quantity}</td>
+                <td>${formatPrice(item.lineTotal)}</td>
+            </tr>
+        `).join("");
+
+        invoiceSection.innerHTML = `
+            <div class="invoice-top">
+                <div>
+                    <div class="invoice-brand">HIPSTER</div>
+                    <div class="invoice-label">FASHION & LIFESTYLE</div>
+                </div>
+                <div class="invoice-heading">
+                    <h2>INVOICE</h2>
+                    <p><strong>Invoice:</strong> ${escapeHTML(invoiceNumber)}</p>
+                    <p><strong>Date:</strong> ${escapeHTML(formattedDate)}</p>
+                </div>
+            </div>
+
+            <div class="invoice-meta">
+                <div class="invoice-info">
+                    <h3>BILLED TO</h3>
+                    <strong>${escapeHTML(customer.name || "Customer")}</strong>
+                    <p>${escapeHTML(customer.phone || "")}</p>
+                    <p>${escapeHTML(customer.email || "")}</p>
+                </div>
+
+                <div class="invoice-info">
+                    <h3>DELIVERY ADDRESS</h3>
+                    <strong>${escapeHTML(fullAddress || "Not provided")}</strong>
+                    <p>Bangladesh</p>
+                </div>
+
+                <div class="invoice-info">
+                    <h3>ORDER DETAILS</h3>
+                    <strong>${escapeHTML(orderNumber)}</strong>
+                    <p>Status: ${escapeHTML(orderStatus)}</p>
+                </div>
+            </div>
+
+            <div class="invoice-table-wrap">
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>UNIT PRICE</th>
+                            <th>QTY</th>
+                            <th>AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="invoice-totals">
+                <div class="invoice-total-row">
+                    <span>Subtotal</span>
+                    <strong>${formatPrice(subtotal)}</strong>
+                </div>
+                <div class="invoice-total-row">
+                    <span>Delivery Charge</span>
+                    <strong>${formatPrice(deliveryCharge)}</strong>
+                </div>
+                <div class="invoice-total-row invoice-grand-total">
+                    <span>GRAND TOTAL</span>
+                    <strong>${formatPrice(total)}</strong>
+                </div>
+            </div>
+
+            <div class="invoice-payment">
+                <span><strong>Payment:</strong> ${escapeHTML(paymentMethod)}</span>
+                <span><strong>Order Status:</strong> ${escapeHTML(orderStatus)}</span>
+            </div>
+
+            <div class="invoice-thanks">
+                <strong>THANK YOU FOR SHOPPING WITH HIPSTER!</strong>
+                <p>This is your customer order invoice. Please keep it for your records.</p>
+            </div>
+
+            <div class="invoice-actions">
+                <button type="button" class="invoice-action-btn" id="invoicePrintButton">
+                    PRINT INVOICE
+                </button>
+                <button type="button" class="invoice-action-btn secondary" id="invoiceDownloadButton">
+                    SAVE AS PDF
+                </button>
+            </div>
+        `;
+
+        document.body.classList.add("invoice-ready");
+
+        document.getElementById("invoicePrintButton")
+            ?.addEventListener("click", () => window.print());
+
+        document.getElementById("invoiceDownloadButton")
+            ?.addEventListener("click", () => window.print());
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     /* =====================================================
        SUBMIT ORDER
     ===================================================== */
@@ -295,19 +533,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
+            renderOrderInvoice(result.order || {}, orderData, cart);
+
             localStorage.removeItem("cart");
 
             showMessage(
                 "Your order has been placed successfully! Order ID: " +
-                (result.order?._id || "Confirmed"),
+                (result.order?.orderNumber || result.order?._id || "Confirmed"),
                 "success"
             );
-
-            itemsContainer.innerHTML =
-                "<h3>Order placed successfully!</h3>";
-
-            subtotalElement.textContent = formatPrice(0);
-            totalElement.textContent = formatPrice(0);
 
             form.reset();
 
@@ -365,15 +599,12 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Customer verification failed:", error);
 
             showMessage(
-                "Please sign in again to continue checkout."
+                error.message ||
+                "Unable to verify your account. Please try again."
             );
 
+            // Keep the customer on checkout during temporary errors.
             submitButton.disabled = true;
-
-            setTimeout(() => {
-                window.location.href =
-                    "login.html?redirect=checkout.html";
-            }, 1200);
         }
     }
 

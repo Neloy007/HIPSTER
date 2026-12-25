@@ -472,6 +472,280 @@
                 font-size: 17px;
             }
         }
+
+        /* =========================================
+           HIPSTER CUSTOMER INVOICE
+        ========================================= */
+
+        #invoiceSection {
+            display: none;
+            max-width: 1050px;
+            margin: 35px auto 60px;
+            padding: 42px;
+            background: #fff;
+            color: #171717;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.06);
+        }
+
+        body.invoice-ready .checkout-header,
+        body.invoice-ready .page-heading,
+        body.invoice-ready .checkout-layout,
+        body.invoice-ready .checkout-footer {
+            display: none !important;
+        }
+
+        body.invoice-ready #invoiceSection {
+            display: block;
+        }
+
+        .invoice-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 25px;
+            padding-bottom: 28px;
+            border-bottom: 2px solid #171717;
+        }
+
+        .invoice-brand {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+
+        .invoice-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .invoice-heading {
+            text-align: right;
+        }
+
+        .invoice-heading h2 {
+            font-size: 27px;
+            margin: 0 0 8px;
+            letter-spacing: 2px;
+        }
+
+        .invoice-heading p,
+        .invoice-meta p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .invoice-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            padding: 25px 0;
+        }
+
+        .invoice-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .invoice-info h3 {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            margin: 0 0 12px;
+            color: #777;
+        }
+
+        .invoice-info strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .invoice-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .invoice-table th {
+            background: #171717;
+            color: #fff;
+            padding: 13px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .invoice-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #e8e8e8;
+            vertical-align: top;
+        }
+
+        .invoice-product-name {
+            font-weight: 700;
+            color: #171717;
+        }
+
+        .invoice-product-option {
+            display: block;
+            color: #777;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .invoice-totals {
+            width: 100%;
+            max-width: 340px;
+            margin: 25px 0 0 auto;
+        }
+
+        .invoice-total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 9px 0;
+            font-size: 14px;
+        }
+
+        .invoice-grand-total {
+            border-top: 2px solid #171717;
+            margin-top: 8px;
+            padding-top: 15px;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .invoice-payment {
+            margin-top: 28px;
+            padding: 17px;
+            background: #f6f6f6;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        .invoice-thanks {
+            text-align: center;
+            border-top: 1px solid #e5e5e5;
+            margin-top: 35px;
+            padding-top: 22px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .invoice-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px auto 45px;
+            flex-wrap: wrap;
+        }
+
+        .invoice-action-btn {
+            border: 1px solid #171717;
+            background: #171717;
+            color: white;
+            padding: 14px 25px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .invoice-action-btn.secondary {
+            background: white;
+            color: #171717;
+        }
+
+        .invoice-action-btn:hover {
+            opacity: .82;
+        }
+
+        @media (max-width: 650px) {
+            #invoiceSection {
+                margin: 15px 10px 30px;
+                padding: 20px 14px;
+            }
+
+            .invoice-top,
+            .invoice-meta {
+                flex-direction: column;
+            }
+
+            .invoice-heading {
+                text-align: left;
+            }
+
+            .invoice-brand {
+                font-size: 28px;
+            }
+
+            .invoice-table {
+                min-width: 600px;
+            }
+        }
+
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+
+            #invoiceSection,
+            #invoiceSection * {
+                visibility: visible !important;
+            }
+
+            #invoiceSection {
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+
+            .invoice-actions {
+                display: none !important;
+            }
+
+            .invoice-table {
+                min-width: 0 !important;
+                font-size: 10px !important;
+            }
+
+            .invoice-table th,
+            .invoice-table td {
+                padding: 8px 6px !important;
+            }
+
+            .invoice-top,
+            .invoice-meta,
+            .invoice-payment,
+            .invoice-totals {
+                break-inside: avoid;
+            }
+        }
     </style>
 </head>
 
@@ -835,6 +1109,8 @@
 
         </div>
 
+
+        <section id="invoiceSection" aria-live="polite"></section>
     </main>
 
 
@@ -853,5 +1129,6 @@
     <script src="js/api.js"></script>
     <script src="js/checkout.js"></script>
 
+    <script src="js/snowfall.js"></script>
 </body>
 </html>

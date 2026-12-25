@@ -145,3 +145,29 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+/* HIPSTER SELLING FAST - LATEST DROPS ONLY */
+document.addEventListener("DOMContentLoaded", function () {
+    const style = document.createElement("style");
+    style.textContent = `
+        body.latest-drops-only main > #latest ~ * {
+            display: none !important;
+        }
+    `;
+    document.head.appendChild(style);
+
+    document.addEventListener("click", function (event) {
+        const link = event.target.closest("a");
+        if (!link) return;
+
+        const sellingFast =
+            link.closest("#navNewIn") &&
+            link.textContent.trim() === "New in: Selling fast";
+
+        if (sellingFast) {
+            document.body.classList.add("latest-drops-only");
+        } else {
+            document.body.classList.remove("latest-drops-only");
+        }
+    });
+});

@@ -143,12 +143,12 @@ async function apiRequest(
 
 
     if (!response.ok) {
-
-        throw new Error(
+        const requestError = new Error(
             result.message ||
             "Something went wrong with the request."
         );
-
+        requestError.status = response.status;
+        throw requestError;
     }
 
 
@@ -352,14 +352,14 @@ async function getCurrentCustomer() {
 
     } catch (error) {
 
-        /*
-         * If the token is expired
-         * or invalid, remove it.
-         */
+        // Remove token only for authentication failures.
+        if (error.status === 401 || error.status === 403) {
+            removeCustomerToken();
+            return null;
+        }
 
-        removeCustomerToken();
-
-        return null;
+        // Preserve token during network/server errors.
+        throw error;
 
     }
 

@@ -107,8 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (user.role === "ADMIN") {
 
-                    // Remove any previous customer session.
-                    removeCustomerToken();
+                    // Keep customer session independent.
 
                     // Save admin session.
                     localStorage.setItem(
@@ -145,16 +144,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (user.role === "CUSTOMER") {
 
-                    // Remove any previous admin session.
-                    localStorage.removeItem(
-                        "hipsterAdminToken"
-                    );
 
-                    localStorage.removeItem(
-                        "hipsterAdminUser"
-                    );
+                    // Keep admin session independent.
 
-                    // Save customer session.
+// Save customer session.
                     saveCustomerToken(token);
 
 

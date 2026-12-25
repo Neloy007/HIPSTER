@@ -1303,7 +1303,15 @@ function initializeHeaderButtons() {
 
         button.addEventListener("click", function (event) {
             event.preventDefault();
-            window.location.href = "account.html";
+
+            const customerToken = localStorage.getItem("hipsterCustomerToken");
+
+            if (customerToken) {
+                window.location.href = "account.html";
+                return;
+            }
+
+            window.location.href = "login.html";
         });
     });
 }
