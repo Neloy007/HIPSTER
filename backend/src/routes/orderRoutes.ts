@@ -1,7 +1,9 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 
 import {
   createOrder,
+  getMyOrders,
+  getCustomerOrderTracking,
   getAdminOrders,
   updateOrderStatus,
 } from "../controllers/orderController";
@@ -11,7 +13,11 @@ import { adminOnly } from "../middleware/roleMiddleware";
 
 const router = Router();
 
-router.post("/", createOrder);
+router.post("/", protect, createOrder);
+
+router.get("/my", protect, getMyOrders);
+
+router.get("/track", getCustomerOrderTracking);
 
 router.get(
   "/admin/all",

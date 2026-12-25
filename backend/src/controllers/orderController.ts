@@ -1,15 +1,17 @@
-﻿
+
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product";
 import Order from "../models/Order";
+import User from "../models/User";
+import { AuthRequest } from "../middleware/authMiddleware";
 
 /* =========================================================
    CREATE ORDER - CASH ON DELIVERY
 ========================================================= */
 
 export const createOrder = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) => {
   const reservedProducts: {
@@ -18,6 +20,22 @@ export const createOrder = async (
   }[] = [];
 
   try {
+    if (!req.user || req.user.role !== "CUSTOMER") {
+      return res.status(403).json({
+        success: false,
+        message: "Customer account required",
+      });
+    }
+
+    const account = await User.findById(req.user.id).select("name email role");
+
+    if (!account || account.role !== "CUSTOMER") {
+      return res.status(403).json({
+        success: false,
+        message: "Valid customer account required",
+      });
+    }
+
     const {
       customer,
       shippingAddress,
@@ -25,13 +43,10 @@ export const createOrder = async (
     } = req.body;
 
     // CUSTOMER VALIDATION
-    if (
-      !customer?.name?.trim() ||
-      !customer?.phone?.trim()
-    ) {
+    if (!customer?.phone?.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Customer name and phone are required",
+        message: "Customer phone is required",
       });
     }
 
@@ -220,11 +235,12 @@ const deliveryCharge = 0;
     // CREATE ORDER
     const order = await Order.create({
       orderNumber,
+      user: account._id,
 
       customer: {
-        name: customer.name.trim(),
+        name: account.name,
         phone: customer.phone.trim(),
-        email: customer.email?.trim() || undefined,
+        email: account.email,
       },
 
       shippingAddress: {
@@ -275,6 +291,97 @@ const deliveryCharge = 0;
   }
 };
 
+/* =========================================================
+   CUSTOMER - GET MY ACCOUNT ORDERS
+========================================================= */
+
+export const getMyOrders = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    if (!req.user || req.user.role !== "CUSTOMER") {
+      return res.status(403).json({
+        success: false,
+        message: "Customer account required",
+      });
+    }
+
+    const orders = await Order.find({
+      user: req.user.id,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      orders,
+    });
+  } catch (error) {
+    console.error("Get customer orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch your orders",
+    });
+  }
+};
+/* =========================================================
+   CUSTOMER - TRACK ORDER
+========================================================= */
+
+export const getCustomerOrderTracking = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const orderNumber =
+      typeof req.query.orderNumber === "string"
+        ? req.query.orderNumber.trim().toUpperCase()
+        : "";
+
+    const phone =
+      typeof req.query.phone === "string"
+        ? req.query.phone.trim()
+        : "";
+
+    if (!orderNumber || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Order number and phone number are required",
+      });
+    }
+
+    const order = await Order.findOne({
+      orderNumber,
+      "customer.phone": phone,
+    })
+      .select(
+        "orderNumber customer.name items.name items.image items.quantity items.size items.color items.price items.subtotal subtotal deliveryCharge total paymentMethod paymentStatus status createdAt updatedAt"
+      )
+      .lean();
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found. Check your order number and phone number.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      order,
+    });
+  } catch (error) {
+    console.error("Customer order tracking error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to track order right now",
+    });
+  }
+};
 /* =========================================================
    GET ALL ADMIN ORDERS
 ========================================================= */

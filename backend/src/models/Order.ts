@@ -32,6 +32,7 @@ export interface IOrderItem {
 
 export interface IOrder extends Document {
   orderNumber: string;
+  user?: Types.ObjectId;
 
   customer: {
     name: string;
@@ -144,11 +145,16 @@ const orderItemSchema = new Schema<IOrderItem>(
 ========================================================= */
 
 const orderSchema = new Schema<IOrder>(
-  {
-    orderNumber: {
+  {    orderNumber: {
       type: String,
       required: true,
       unique: true,
+      index: true,
+    },
+
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
       index: true,
     },
 
