@@ -377,23 +377,20 @@ export const updateProduct = async (
      COMPARE-AT PRICE
   ------------------------------------------------------- */
 
-  if (data.compareAtPrice !== null && data.compareAtPrice !== undefined) {
-    if (data.compareAtPrice === null) {
-      product.compareAtPrice = undefined;
-    } else {
-      if (
-        !Number.isFinite(data.compareAtPrice) ||
-        data.compareAtPrice < 0
-      ) {
-        throw new Error(
-          "Compare-at price cannot be negative or invalid"
-        );
-      }
-
-      product.compareAtPrice = data.compareAtPrice;
+  if (data.compareAtPrice === null) {
+    product.compareAtPrice = undefined;
+  } else if (data.compareAtPrice !== undefined) {
+    if (
+      !Number.isFinite(data.compareAtPrice) ||
+      data.compareAtPrice < 0
+    ) {
+      throw new Error(
+        "Compare-at price cannot be negative or invalid"
+      );
     }
-  }
 
+    product.compareAtPrice = data.compareAtPrice;
+  }
   /* -------------------------------------------------------
      VALIDATE PRICE RELATIONSHIP
   ------------------------------------------------------- */

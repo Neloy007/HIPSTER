@@ -112,12 +112,13 @@ export const createProduct = async (
     ------------------------------------------------------- */
 
     if (
-      compareAtPrice !== undefined &&
-      (
-        typeof compareAtPrice !== "number" ||
-        Number.isNaN(compareAtPrice)
-      )
-    ) {
+    compareAtPrice !== undefined &&
+    compareAtPrice !== null &&
+    (
+      typeof compareAtPrice !== "number" ||
+      !Number.isFinite(compareAtPrice)
+    )
+  ) {
       res.status(400).json({
         success: false,
         message: "Compare-at price must be a valid number",
@@ -176,7 +177,7 @@ export const createProduct = async (
       brand,
       category,
       price,
-      compareAtPrice,
+      compareAtPrice: compareAtPrice ?? undefined,
       sku,
       stock,
       sizes,
