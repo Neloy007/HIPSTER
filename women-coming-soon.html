@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HIPSTER Women's Collection - Coming Soon">
+    <title>Women's Collection | HIPSTER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            background: #f7f7f7;
+            color: #111;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 85px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            color: #111;
+            text-decoration: none;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .header-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .coming-soon {
+            max-width: 750px;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            color: #888;
+            margin-bottom: 27px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 7vw, 76px);
+            font-weight: 800;
+            letter-spacing: -3px;
+            line-height: 1.1;
+            margin-bottom: 25px;
+        }
+
+        h1 span {
+            display: block;
+        }
+
+        .description {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 38px;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 17px 32px;
+            background: #111;
+            color: #fff;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            transition: .25s ease;
+        }
+
+        .back-button:hover {
+            background: #444;
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            background: #fff;
+            color: #999;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                height: 70px;
+                padding: 0 20px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .header-label {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="logo">HIPSTER</a>
+        <span class="header-label">WOMEN'S COLLECTION</span>
+    </header>
+
+    <main>
+        <section class="coming-soon">
+            <p class="eyebrow">SOMETHING NEW IS COMING</p>
+
+            <h1>
+                WOMEN'S COLLECTION
+                <span>COMING SOON!</span>
+            </h1>
+
+            <p class="description">
+                A new style experience is on its way.<br>
+                Stay tuned for our upcoming women's collection.
+            </p>
+
+            <a href="index.html" class="back-button">BACK TO HOME</a>
+        </section>
+    </main>
+
+    <footer>
+        &copy; HIPSTER &mdash; ALL RIGHTS RESERVED
+    </footer>
+
+    <script src="js/snowfall.js"></script>
+</body>
+</html>
