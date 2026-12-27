@@ -228,43 +228,46 @@ const populateParentCategoryOptions = (
         </option>
     `;
 
-        const mainCategories =
-    getMainCategories(rootCategory);
+    const mainCategories = categories.filter((category) => {
+
+        return (
+            category.isActive &&
+            !getParentCategoryId(category) &&
+            String(category.rootCategory || "").trim() ===
+                String(rootCategory || "").trim()
+        );
+    });
 
     if (mainCategories.length === 0) {
 
-        const option =
-            document.createElement("option");
+        const option = document.createElement("option");
 
         option.value = "";
         option.textContent =
             "No main categories available. Create one first.";
 
         parentCategoryInput.appendChild(option);
-
         parentCategoryInput.disabled = true;
 
         return;
     }
 
-    parentCategoryInput.disabled = false;
-
     mainCategories.forEach((category) => {
 
-        const option =
-            document.createElement("option");
+        const option = document.createElement("option");
 
         option.value = category._id;
         option.textContent = category.name;
 
-        if (category._id === selectedParentId) {
+        if (String(category._id) === String(selectedParentId)) {
             option.selected = true;
         }
 
         parentCategoryInput.appendChild(option);
     });
-};
 
+    parentCategoryInput.disabled = false;
+};
 
 /* =========================================================
    UPDATE FORM FIELDS
@@ -1123,7 +1126,7 @@ const openEditCategoryModal = (
     rootCategoryInput.value =
     category.rootCategory ||
     (
-        category.name.trim().toLowerCase() === "t-shirts"
+        category.name.trim().toLowerCase() === "t-shirt"
             ? "Clothing"
             : ""
     );
