@@ -367,7 +367,7 @@ rootCategoryInput?.addEventListener(
     "change",
     () => {
 
-        categoryLevelInput.value = "";
+        categoryLevelInput.value = "main";
 
         categoryNameInput.value = "";
 
@@ -497,6 +497,21 @@ const loadCategories = async () => {
         categories =
             response?.data?.categories ||
             [];
+            // Expand all main categories that have subcategories by default.
+expandedCategoryIds = new Set(
+    categories
+        .filter((category) => {
+            return (
+                !getParentCategoryId(category) &&
+                categories.some((item) => {
+                    return (
+                        getParentCategoryId(item) === category._id
+                    );
+                })
+            );
+        })
+        .map((category) => category._id)
+);
 
 
         renderCategories(
