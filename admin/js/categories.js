@@ -696,6 +696,8 @@ const createCategoryRow = (
 
                 ${expandControl}
 
+                ${addSubcategoryControl}
+
                 <span class="category-avatar">
                     ${escapeHtml(getCategoryInitial(category.name))}
                 </span>
@@ -711,8 +713,6 @@ const createCategoryRow = (
                     </small>
 
                 </div>
-
-                ${addSubcategoryControl}
 
             </div>
 
@@ -1745,6 +1745,14 @@ const handleCategoryTableClick = (event) => {
 
         // Re-render while preserving the current search.
         searchCategories();
+
+        return;
+    }
+
+
+    if (action === "add-subcategory") {
+
+        openAddSubcategoryModal(categoryId);
 
         return;
     }
