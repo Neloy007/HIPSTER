@@ -423,70 +423,62 @@ function renderClothingSections(categories, products) {
     const normalize = value =>
         String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-    const getRootName = category => {
-        const value = category && category.rootCategory;
-        return typeof value === "object"
-            ? value.name || ""
-            : value || "";
+    const getCategoryId = value => {
+        if (!value) return "";
+        if (typeof value === "object") {
+            return String(value._id || value.id || "");
+        }
+        return String(value);
     };
 
-    const hasParent = category => {
-        const parent = category && category.parentCategory;
-        if (!parent) return false;
-        if (typeof parent === "string") return parent.trim() !== "";
-        return Boolean(parent._id || parent.id);
-    };
+    const hasParent = category =>
+        Boolean(getCategoryId(category && category.parentCategory));
 
-    const rootOrder = {
-        clothing: 1,
-        shoes: 2,
-        accessories: 3
-    };
+    const fixedCategories = [
+        { title: "Shirts", aliases: ["shirts"], fallbackSlug: "shirts" },
+        { title: "T-shirt", aliases: ["tshirt", "tshirts"], fallbackSlug: "t-shirt" },
+        { title: "Pants", aliases: ["pants", "pant"], fallbackSlug: "pants" },
+        { title: "Shoes", aliases: ["shoes", "shoe"], fallbackSlug: "shoes" },
+        { title: "Accessories", aliases: ["accessories", "accessory"], fallbackSlug: "accessories" }
+    ];
 
-    const mainCategories = categories
-        .map((category, originalIndex) => ({
-            category,
-            originalIndex
-        }))
-        .filter(({ category }) =>
-            category &&
-            category.name &&
-            category.isActive !== false &&
-            !hasParent(category) &&
-            normalize(getRootName(category))
-        )
-        .sort((a, b) => {
-            const rootA = normalize(getRootName(a.category));
-            const rootB = normalize(getRootName(b.category));
+    const mainCategories = categories.filter(category =>
+        category &&
+        category.name &&
+        category.isActive !== false &&
+        !hasParent(category)
+    );
 
-            const orderA = rootOrder[rootA] || 99;
-            const orderB = rootOrder[rootB] || 99;
+    fixedCategories.forEach((fixedCategory, index) => {
+        const category = mainCategories.find(item => {
+            const names = [
+                normalize(item.name),
+                normalize(item.slug)
+            ];
 
-            return orderA - orderB ||
-                a.originalIndex - b.originalIndex;
-        })
-        .map(item => item.category);
+            return fixedCategory.aliases.some(alias =>
+                names.includes(normalize(alias))
+            );
+        }) || null;
 
-    mainCategories.forEach((category, index) => {
-        const rootName = getRootName(category);
-        const slug = String(category.slug || category.name)
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-|-$/g, "");
-
-        if (!slug) return;
+        const slug = category
+            ? String(category.slug || category.name)
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+            : fixedCategory.fallbackSlug;
 
         const sectionId = "category-" + slug;
 
-        // Include products assigned to this Main Category
-        // or any of its descendant Subcategories.
-        const sectionProducts = products.filter(product =>
-            productMatchesCategory(product, category)
-        );
+        const sectionProducts = category
+            ? products.filter(product =>
+                productMatchesCategory(product, category)
+            )
+            : [];
 
         const section = createProductSection({
-            title: category.name,
+            title: fixedCategory.title,
             id: sectionId,
             sliderId: "categorySlider-" + slug,
             dotsId: "categoryDots-" + slug,
@@ -495,20 +487,18 @@ function renderClothingSections(categories, products) {
 
         section.dataset.homeFixed = "true";
         section.dataset.fixedOrder = String(index + 1);
-        section.dataset.rootCategory = normalize(rootName);
-        section.dataset.mainCategoryId = String(
-            category._id || category.id || ""
-        );
+        section.dataset.mainCategoryId = category
+            ? String(category._id || category.id || "")
+            : "";
 
         container.appendChild(section);
     });
 
     console.log(
-        "Dynamic Main Category sections rendered:",
-        mainCategories.length
+        "Fixed Homepage category sections rendered:",
+        fixedCategories.map(item => item.title).join(", ")
     );
 }
-
 /* Checks whether a product belongs to a root category through its subcategory hierarchy. */
 function productBelongsToRoot(product, categories, rootName) {
     if (!product || !Array.isArray(categories)) return false;
@@ -2628,15 +2618,7 @@ function initializeHipsterExplore() {
             '<option value="">All Subcategories</option>';
 
         allowedCategories.forEach(category => {
-
-            const hasProducts =
-                currentProducts.some(product =>
-                    productMatchesCategory(product, category)
-                );
-
-            if (!hasProducts) return;
-
-            const categoryIndex =
+const categoryIndex =
                 currentCategories.indexOf(category);
 
             if (categoryIndex < 0) return;
@@ -3010,11 +2992,10 @@ function initializeHipsterExplore() {
             const mainCategoryId = getCategoryId(selectedMainCategory);
 
             exploreCategories = currentCategories.filter(category =>
+                category &&
+                category.isActive !== false &&
                 categoryHasParent(category) &&
-                getCategoryId(category.parentCategory) === mainCategoryId &&
-                currentProducts.some(product =>
-                    productMatchesCategory(product, category)
-                )
+                getCategoryId(category.parentCategory) === mainCategoryId
             );
 
         } else {

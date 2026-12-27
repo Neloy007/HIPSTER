@@ -539,6 +539,25 @@ expandedCategoryIds = new Set(
 };
 
 
+const isPermanentMainCategory = (category) => {
+    if (!category || getParentCategoryId(category)) {
+        return false;
+    }
+
+    const key = String(category.name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    return [
+        "shirts",
+        "tshirt",
+        "pants",
+        "shoes",
+        "accessories"
+    ].includes(key);
+};
+
+
 /* =========================================================
    RENDER CATEGORIES
 ========================================================= */
@@ -671,6 +690,9 @@ const createCategoryRow = (
         ? escapeHtml(category.description)
         : "No description";
 
+    const permanentCategory =
+        !isSubcategory && isPermanentMainCategory(category);
+
 
     const expandControl = hasChildren
         ? `
@@ -794,8 +816,9 @@ const createCategoryRow = (
                     class="table-action status"
                     data-action="status"
                     data-id="${categoryId}"
+                    ${permanentCategory ? "disabled title=\"Permanent homepage category cannot be deactivated\"" : ""}
                 >
-                    ${category.isActive ? "Deactivate" : "Activate"}
+                    ${permanentCategory ? "Protected" : (category.isActive ? "Deactivate" : "Activate")}
                 </button>
 
 
@@ -804,8 +827,9 @@ const createCategoryRow = (
                     class="table-action delete"
                     data-action="delete"
                     data-id="${categoryId}"
+                    ${permanentCategory ? "disabled title=\"Permanent homepage category cannot be deleted\"" : ""}
                 >
-                    Delete
+                    ${permanentCategory ? "Protected" : "Delete"}
                 </button>
 
             </div>
@@ -1521,6 +1545,14 @@ const changeCategoryStatus = async (
         !category.isActive;
 
 
+    if (!newStatus && isPermanentMainCategory(category)) {
+        showErrorMessage(
+            `"${category.name}" is a permanent homepage category and cannot be deactivated.`
+        );
+        return;
+    }
+
+
     const actionText =
         newStatus
             ? "activate"
@@ -1600,6 +1632,14 @@ const openDeleteModal = (
     }
 
 
+    if (isPermanentMainCategory(category)) {
+        showErrorMessage(
+            `"${category.name}" is a permanent homepage category and cannot be deleted.`
+        );
+        return;
+    }
+
+
     categoryToDelete =
         category;
 
@@ -1642,6 +1682,14 @@ const openDeleteModal = (
 const deleteCategory = async () => {
 
     if (!categoryToDelete) {
+        return;
+    }
+
+
+    if (isPermanentMainCategory(categoryToDelete)) {
+        showErrorMessage(
+            `"${categoryToDelete.name}" is a permanent homepage category and cannot be deleted.`
+        );
         return;
     }
 

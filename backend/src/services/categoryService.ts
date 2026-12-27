@@ -194,6 +194,24 @@ export const getCategoryBySlug = async (
    UPDATE CATEGORY
 ========================================================= */
 
+const PERMANENT_MAIN_CATEGORY_KEYS = new Set([
+  "shirts",
+  "tshirt",
+  "pants",
+  "shoes",
+  "accessories",
+]);
+
+const normalizeCategoryKey = (value: string): string =>
+  value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const isPermanentMainCategory = (category: ICategory): boolean =>
+  !category.parentCategory &&
+  PERMANENT_MAIN_CATEGORY_KEYS.has(
+    normalizeCategoryKey(category.name)
+  );
+
+
 export const updateCategory = async (
   categoryId: string,
   data: UpdateCategoryData
@@ -204,6 +222,29 @@ export const updateCategory = async (
 
   if (!category) {
     throw new Error("Category not found");
+  }
+
+  if (isPermanentMainCategory(category)) {
+    const requestedName = data.name?.trim();
+
+    const changesName =
+      requestedName !== undefined &&
+      requestedName !== category.name;
+
+    const changesRoot =
+      data.rootCategory !== undefined &&
+      data.rootCategory !== category.rootCategory;
+
+    const changesParent =
+      data.parentCategory !== undefined &&
+      data.parentCategory !== null &&
+      String(data.parentCategory).trim() !== "";
+
+    if (changesName || changesRoot || changesParent) {
+      throw new Error(
+        `"${category.name}" is a permanent homepage category. Its name, root category, and parent cannot be changed.`
+      );
+    }
   }
 
   const nextRootCategory =
@@ -309,6 +350,12 @@ export const updateCategoryStatus = async (
     throw new Error("Category not found");
   }
 
+  if (!isActive && isPermanentMainCategory(category)) {
+    throw new Error(
+      `"${category.name}" is a permanent homepage category and cannot be deactivated.`
+    );
+  }
+
   // A Main Category cannot be deactivated while it has active subcategories.
   if (!isActive && !category.parentCategory) {
     const hasActiveChildren = await Category.exists({
@@ -363,6 +410,12 @@ export const deleteCategory = async (
 
   if (!category) {
     throw new Error("Category not found");
+  }
+
+  if (isPermanentMainCategory(category)) {
+    throw new Error(
+      `"${category.name}" is a permanent homepage category and cannot be deleted.`
+    );
   }
 
   // Prevent deleting a parent while it has active subcategories.
