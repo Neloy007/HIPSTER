@@ -1,4 +1,6 @@
+
 import { Request, Response } from "express";
+
 import {
   createCategory as createCategoryService,
   getActiveCategories,
@@ -7,25 +9,73 @@ import {
   updateCategoryStatus,
   deleteCategory as deleteCategoryService,
 } from "../services/categoryService";
+
+import {
+  RootCategory,
+  ROOT_CATEGORIES,
+} from "../models/Category";
+
 import { AuthRequest } from "../middleware/authMiddleware";
+
+/* =========================================================
+   CREATE CATEGORY
+========================================================= */
 
 export const createCategory = async (
   req: AuthRequest,
   res: Response
 ): Promise<void> => {
   try {
-    const { name, description } = req.body;
+    const {
+      name,
+      rootCategory,
+      parentCategory,
+      description,
+    } = req.body;
 
-    if (!name) {
+    if (
+      typeof name !== "string" ||
+      !name.trim()
+    ) {
       res.status(400).json({
         success: false,
         message: "Category name is required",
       });
+
+      return;
+    }
+
+    if (
+      typeof rootCategory !== "string" ||
+      !ROOT_CATEGORIES.includes(
+        rootCategory as RootCategory
+      )
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid or missing root category",
+      });
+
+      return;
+    }
+
+    if (
+      parentCategory !== undefined &&
+      parentCategory !== null &&
+      typeof parentCategory !== "string"
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid parent category",
+      });
+
       return;
     }
 
     const category = await createCategoryService({
       name,
+      rootCategory: rootCategory as RootCategory,
+      parentCategory: parentCategory ?? null,
       description,
     });
 
@@ -48,6 +98,10 @@ export const createCategory = async (
     });
   }
 };
+
+/* =========================================================
+   GET CATEGORIES
+========================================================= */
 
 export const getCategories = async (
   _req: Request,
@@ -72,6 +126,10 @@ export const getCategories = async (
   }
 };
 
+/* =========================================================
+   GET CATEGORY BY SLUG
+========================================================= */
+
 export const getCategory = async (
   req: Request,
   res: Response
@@ -84,6 +142,7 @@ export const getCategory = async (
         success: false,
         message: "Invalid category slug",
       });
+
       return;
     }
 
@@ -108,6 +167,10 @@ export const getCategory = async (
   }
 };
 
+/* =========================================================
+   UPDATE CATEGORY
+========================================================= */
+
 export const updateCategory = async (
   req: AuthRequest,
   res: Response
@@ -120,21 +183,65 @@ export const updateCategory = async (
         success: false,
         message: "Invalid category ID",
       });
+
       return;
     }
 
-    const { name, description } = req.body;
+    const {
+      name,
+      rootCategory,
+      parentCategory,
+      description,
+    } = req.body;
 
-    if (name === undefined && description === undefined) {
+    if (
+      name === undefined &&
+      rootCategory === undefined &&
+      parentCategory === undefined &&
+      description === undefined
+    ) {
       res.status(400).json({
         success: false,
         message: "At least one field is required for update",
       });
+
+      return;
+    }
+
+    if (
+      rootCategory !== undefined &&
+      (
+        typeof rootCategory !== "string" ||
+        !ROOT_CATEGORIES.includes(
+          rootCategory as RootCategory
+        )
+      )
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid root category",
+      });
+
+      return;
+    }
+
+    if (
+      parentCategory !== undefined &&
+      parentCategory !== null &&
+      typeof parentCategory !== "string"
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid parent category",
+      });
+
       return;
     }
 
     const category = await updateCategoryService(id, {
       name,
+      rootCategory: rootCategory as RootCategory | undefined,
+      parentCategory,
       description,
     });
 
@@ -158,6 +265,10 @@ export const updateCategory = async (
   }
 };
 
+/* =========================================================
+   CHANGE CATEGORY STATUS
+========================================================= */
+
 export const changeCategoryStatus = async (
   req: AuthRequest,
   res: Response
@@ -170,6 +281,7 @@ export const changeCategoryStatus = async (
         success: false,
         message: "Invalid category ID",
       });
+
       return;
     }
 
@@ -180,10 +292,14 @@ export const changeCategoryStatus = async (
         success: false,
         message: "isActive must be a boolean",
       });
+
       return;
     }
 
-    const category = await updateCategoryStatus(id, isActive);
+    const category = await updateCategoryStatus(
+      id,
+      isActive
+    );
 
     res.status(200).json({
       success: true,
@@ -207,6 +323,10 @@ export const changeCategoryStatus = async (
   }
 };
 
+/* =========================================================
+   DELETE CATEGORY
+========================================================= */
+
 export const deleteCategory = async (
   req: AuthRequest,
   res: Response
@@ -219,6 +339,7 @@ export const deleteCategory = async (
         success: false,
         message: "Invalid category ID",
       });
+
       return;
     }
 

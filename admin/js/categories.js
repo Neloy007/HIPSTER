@@ -66,9 +66,42 @@ const categoryIdInput =
         "categoryId"
     );
 
+const rootCategoryInput =
+    document.getElementById(
+        "rootCategory"
+    );
+
+const categoryLevelInput =
+    document.getElementById(
+        "categoryLevel"
+    );
+
+const categoryLevelGroup =
+    document.getElementById(
+        "categoryLevelGroup"
+    );
+
+const parentCategoryGroup =
+    document.getElementById(
+        "parentCategoryGroup"
+    );
+
+const parentCategoryInput =
+    document.getElementById(
+        "parentCategory"
+    );
+
 const categoryNameInput =
     document.getElementById(
         "categoryName"
+    );
+    const categoryNameGroup =
+    document.getElementById(
+        "categoryNameGroup"
+    );
+    const categoryNameLabel =
+    document.getElementById(
+        "categoryNameLabel"
     );
 
 const categoryDescriptionInput =
@@ -147,6 +180,220 @@ const tableWrapper =
 ========================================================= */
 
 let categories = [];
+
+// Stores the IDs of main categories currently expanded.
+let expandedCategoryIds = new Set();
+
+/* =========================================================
+   CATEGORY HIERARCHY HELPERS
+========================================================= */
+
+const getParentCategoryId = (category) => {
+
+    if (!category || !category.parentCategory) {
+        return null;
+    }
+
+    return typeof category.parentCategory === "object"
+        ? category.parentCategory._id
+        : category.parentCategory;
+};
+
+
+const getMainCategories = (rootCategory) => {
+
+    return categories.filter((category) => {
+
+        return (
+            category.isActive &&
+            !getParentCategoryId(category) &&
+            category.rootCategory === rootCategory
+        );
+    });
+};
+
+
+const populateParentCategoryOptions = (
+    rootCategory,
+    selectedParentId = ""
+) => {
+
+    if (!parentCategoryInput) {
+        return;
+    }
+
+    parentCategoryInput.innerHTML = `
+        <option value="">
+            Select parent category
+        </option>
+    `;
+
+        const mainCategories =
+    getMainCategories(rootCategory);
+
+    if (mainCategories.length === 0) {
+
+        const option =
+            document.createElement("option");
+
+        option.value = "";
+        option.textContent =
+            "No main categories available. Create one first.";
+
+        parentCategoryInput.appendChild(option);
+
+        parentCategoryInput.disabled = true;
+
+        return;
+    }
+
+    parentCategoryInput.disabled = false;
+
+    mainCategories.forEach((category) => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = category._id;
+        option.textContent = category.name;
+
+        if (category._id === selectedParentId) {
+            option.selected = true;
+        }
+
+        parentCategoryInput.appendChild(option);
+    });
+};
+
+
+/* =========================================================
+   UPDATE FORM FIELDS
+========================================================= */
+
+const updateCategoryLevelFields = (
+    selectedParentId = ""
+) => {
+
+    const hasRootCategory =
+        Boolean(rootCategoryInput?.value);
+
+    const categoryLevel =
+        categoryLevelInput?.value || "";
+
+    const isMainCategory =
+        categoryLevel === "main";
+
+    const isSubcategory =
+        categoryLevel === "subcategory";
+
+
+    // Show category type only after root selection.
+
+    if (categoryLevelGroup) {
+        categoryLevelGroup.hidden = !hasRootCategory;
+    }
+
+    if (categoryLevelInput) {
+        categoryLevelInput.required = hasRootCategory;
+    }
+
+
+    // Show category name only after category type selection.
+
+    if (categoryNameGroup) {
+        categoryNameGroup.hidden =
+            !isMainCategory && !isSubcategory;
+    }
+
+    if (categoryNameInput) {
+
+        categoryNameInput.required =
+            isMainCategory || isSubcategory;
+
+        categoryNameInput.placeholder =
+            isSubcategory
+                ? "e.g. Oversized, Regular Fit, Polo"
+                : "e.g. T-Shirts, Shirts, Jeans";
+    }
+
+
+    // Update category name label.
+
+    if (categoryNameLabel) {
+
+        categoryNameLabel.textContent =
+            isSubcategory
+                ? "Subcategory Name"
+                : "Main Category Name";
+    }
+
+
+    // Show parent selection only for subcategories.
+
+    if (parentCategoryGroup) {
+        parentCategoryGroup.hidden = !isSubcategory;
+    }
+
+    if (parentCategoryInput) {
+
+        parentCategoryInput.required =
+            isSubcategory;
+
+        parentCategoryInput.disabled = false;
+    }
+
+
+    // Populate parent categories for the selected root.
+
+    if (isSubcategory) {
+
+        populateParentCategoryOptions(
+            rootCategoryInput.value,
+            selectedParentId
+        );
+
+    } else if (parentCategoryInput) {
+
+        parentCategoryInput.value = "";
+    }
+};
+
+
+/* =========================================================
+   HIERARCHY FORM EVENTS
+========================================================= */
+
+// When root category changes, reset the next selections.
+
+rootCategoryInput?.addEventListener(
+    "change",
+    () => {
+
+        categoryLevelInput.value = "";
+
+        categoryNameInput.value = "";
+
+        parentCategoryInput.value = "";
+
+        updateCategoryLevelFields();
+    }
+);
+
+
+// When category type changes, reset dependent fields.
+
+categoryLevelInput?.addEventListener(
+    "change",
+    () => {
+
+        categoryNameInput.value = "";
+
+        parentCategoryInput.value = "";
+
+        updateCategoryLevelFields();
+    }
+);
+
 
 let categoryToDelete = null;
 
@@ -283,187 +530,261 @@ const loadCategories = async () => {
    RENDER CATEGORIES
 ========================================================= */
 
-const renderCategories = (
-    categoryList
-) => {
+const renderCategories = (categoryList) => {
 
     if (!categoriesTableBody) {
         return;
     }
 
-
     categoriesTableBody.innerHTML = "";
 
-
-    if (
-        !categoryList ||
-        categoryList.length === 0
-    ) {
-
+    if (!categoryList || categoryList.length === 0) {
         showEmptyState();
-
         return;
     }
 
-
     hideEmptyState();
 
+    // IDs of categories that should appear in the current view.
+    const visibleIds = new Set(
+        categoryList.map((category) => category._id)
+    );
 
-    categoryList.forEach(
-        (category) => {
+    // If a subcategory matches a search, also show its parent.
+    categoryList.forEach((category) => {
 
-            const row =
-                document.createElement(
-                    "tr"
+        const parentId = getParentCategoryId(category);
+
+        if (parentId) {
+            visibleIds.add(parentId);
+        }
+    });
+
+    // Only display categories without a parent as main rows.
+    const mainCategories = categories.filter((category) => {
+
+        return (
+            !getParentCategoryId(category) &&
+            visibleIds.has(category._id)
+        );
+    });
+
+    mainCategories.forEach((category) => {
+
+        // Find direct subcategories belonging to this main category.
+        const subcategories = categories.filter((item) => {
+
+            return (
+                getParentCategoryId(item) === category._id &&
+                visibleIds.has(item._id)
+            );
+        });
+
+        const isExpanded =
+            expandedCategoryIds.has(category._id);
+
+        // Render main category row.
+        const mainRow = createCategoryRow(
+            category,
+            {
+                isSubcategory: false,
+                hasChildren: subcategories.length > 0,
+                isExpanded,
+            }
+        );
+
+        categoriesTableBody.appendChild(mainRow);
+
+        // Render child rows only when expanded.
+        if (isExpanded) {
+
+            subcategories.forEach((subcategory) => {
+
+                const childRow = createCategoryRow(
+                    subcategory,
+                    {
+                        isSubcategory: true,
+                        hasChildren: false,
+                        isExpanded: false,
+                    }
                 );
 
-
-            row.className =
-                "category-row";
-
-
-            row.innerHTML = `
-                <td>
-
-                    <div class="category-name">
-
-                        <span class="category-avatar">
-                            ${escapeHtml(
-                                getCategoryInitial(
-                                    category.name
-                                )
-                            )}
-                        </span>
-
-                        <div>
-
-                            <strong>
-                                ${escapeHtml(
-                                    category.name
-                                )}
-                            </strong>
-
-                            <small>
-                                Store category
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    <code>
-                        ${escapeHtml(
-                            category.slug
-                        )}
-                    </code>
-
-                </td>
-
-
-                <td>
-
-                    <span class="category-description">
-
-                        ${
-                            category.description
-                                ? escapeHtml(
-                                    category.description
-                                )
-                                : "No description"
-                        }
-
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    <span
-                        class="status-badge ${
-                            category.isActive
-                                ? "active"
-                                : "inactive"
-                        }"
-                    >
-                        ${
-                            category.isActive
-                                ? "Active"
-                                : "Inactive"
-                        }
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    <span class="created-date">
-
-                        ${formatDate(
-                            category.createdAt
-                        )}
-
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    <div class="category-actions">
-
-
-                        <button
-                            type="button"
-                            class="table-action edit"
-                            data-action="edit"
-                            data-id="${category._id}"
-                        >
-                            Edit
-                        </button>
-
-
-                        <button
-                            type="button"
-                            class="table-action status"
-                            data-action="status"
-                            data-id="${category._id}"
-                        >
-                            ${
-                                category.isActive
-                                    ? "Deactivate"
-                                    : "Activate"
-                            }
-                        </button>
-
-
-                        <button
-                            type="button"
-                            class="table-action delete"
-                            data-action="delete"
-                            data-id="${category._id}"
-                        >
-                            Delete
-                        </button>
-
-
-                    </div>
-
-                </td>
-            `;
-
-
-            categoriesTableBody.appendChild(
-                row
-            );
+                categoriesTableBody.appendChild(childRow);
+            });
         }
-    );
+    });
+};
+
+
+/* =========================================================
+   CREATE CATEGORY TABLE ROW
+========================================================= */
+
+const createCategoryRow = (
+    category,
+    {
+        isSubcategory = false,
+        hasChildren = false,
+        isExpanded = false,
+    } = {}
+) => {
+
+    const row = document.createElement("tr");
+
+    row.className = isSubcategory
+        ? "category-row category-row--subcategory"
+        : "category-row category-row--main";
+
+
+    const parentId = getParentCategoryId(category);
+
+    const parentCategory = parentId
+        ? categories.find((item) => item._id === parentId)
+        : null;
+
+
+    const hierarchyLabel = isSubcategory
+        ? `${escapeHtml(category.rootCategory || "Root not assigned")} → ${escapeHtml(parentCategory?.name || "Unknown")}`
+        : `${escapeHtml(category.rootCategory || "Root not assigned")} → Main Category`;
+
+
+    const categoryName = escapeHtml(category.name);
+
+    const categoryId = escapeHtml(category._id);
+
+    const categorySlug = escapeHtml(category.slug);
+
+    const categoryDescription = category.description
+        ? escapeHtml(category.description)
+        : "No description";
+
+
+    const expandControl = hasChildren
+        ? `
+            <button
+                type="button"
+                class="category-expand-button"
+                data-action="toggle-children"
+                data-id="${categoryId}"
+                aria-expanded="${isExpanded}"
+                aria-label="${isExpanded ? "Collapse" : "Expand"} subcategories of ${categoryName}"
+                title="${isExpanded ? "Collapse subcategories" : "Expand subcategories"}"
+            >
+                ${isExpanded ? "−" : "+"}
+            </button>
+        `
+        : `
+            <span class="category-expand-spacer"></span>
+        `;
+
+
+    row.innerHTML = `
+
+        <td>
+
+            <div class="category-name ${isSubcategory ? "subcategory-name" : ""}">
+
+                ${expandControl}
+
+                <span class="category-avatar">
+                    ${escapeHtml(getCategoryInitial(category.name))}
+                </span>
+
+                <div>
+
+                    <strong>
+                        ${categoryName}
+                    </strong>
+
+                    <small>
+                        ${hierarchyLabel}
+                    </small>
+
+                </div>
+
+            </div>
+
+        </td>
+
+
+        <td>
+
+            <code>
+                ${categorySlug}
+            </code>
+
+        </td>
+
+
+        <td>
+
+            <span class="category-description">
+                ${categoryDescription}
+            </span>
+
+        </td>
+
+
+        <td>
+
+            <span class="status-badge ${category.isActive ? "active" : "inactive"}">
+
+                ${category.isActive ? "Active" : "Inactive"}
+
+            </span>
+
+        </td>
+
+
+        <td>
+
+            <span class="created-date">
+                ${formatDate(category.createdAt)}
+            </span>
+
+        </td>
+
+
+        <td>
+
+            <div class="category-actions">
+
+                <button
+                    type="button"
+                    class="table-action edit"
+                    data-action="edit"
+                    data-id="${categoryId}"
+                >
+                    Edit
+                </button>
+
+
+                <button
+                    type="button"
+                    class="table-action status"
+                    data-action="status"
+                    data-id="${categoryId}"
+                >
+                    ${category.isActive ? "Deactivate" : "Activate"}
+                </button>
+
+
+                <button
+                    type="button"
+                    class="table-action delete"
+                    data-action="delete"
+                    data-id="${categoryId}"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        </td>
+
+    `;
+
+    return row;
 };
 
 
@@ -585,10 +906,8 @@ const openAddCategoryModal = () => {
         return;
     }
 
-
     categoryModalTitle.textContent =
         "Add Category";
-
 
     if (categoryModalDescription) {
 
@@ -596,30 +915,34 @@ const openAddCategoryModal = () => {
             "Create a new store category.";
     }
 
-
     categoryIdInput.value = "";
+
+    rootCategoryInput.value = "";
+
+    categoryLevelInput.value = "";
 
     categoryNameInput.value = "";
 
     categoryDescriptionInput.value = "";
 
+    parentCategoryInput.value = "";
+
+    parentCategoryInput.disabled = false;
+
+
+    updateCategoryLevelFields();
+
 
     if (categoryStatusGroup) {
-
-        categoryStatusGroup.hidden =
-            true;
+        categoryStatusGroup.hidden = true;
     }
-
 
     if (categoryFormError) {
 
-        categoryFormError.textContent =
-            "";
+        categoryFormError.textContent = "";
 
-        categoryFormError.hidden =
-            true;
+        categoryFormError.hidden = true;
     }
-
 
     if (saveCategoryButtonText) {
 
@@ -627,32 +950,21 @@ const openAddCategoryModal = () => {
             "Create Category";
     }
 
-
-    /*
-        IMPORTANT:
-        Remove hidden so the modal
-        actually becomes visible.
-    */
-
-    categoryModal.hidden =
-        false;
+    if (saveCategoryButton) {
+        saveCategoryButton.disabled = false;
+    }
 
 
-    categoryModal.classList.add(
-        "is-open"
-    );
+    categoryModal.hidden = false;
 
+    categoryModal.classList.add("is-open");
 
-    document.body.classList.add(
-        "modal-open"
-    );
+    document.body.classList.add("modal-open");
 
 
     setTimeout(
         () => {
-
-            categoryNameInput?.focus();
-
+            rootCategoryInput?.focus();
         },
         100
     );
@@ -673,7 +985,6 @@ const openEditCategoryModal = (
                 item._id === categoryId
         );
 
-
     if (!category) {
 
         console.error(
@@ -688,7 +999,6 @@ const openEditCategoryModal = (
     categoryModalTitle.textContent =
         "Edit Category";
 
-
     if (categoryModalDescription) {
 
         categoryModalDescription.textContent =
@@ -699,21 +1009,39 @@ const openEditCategoryModal = (
     categoryIdInput.value =
         category._id;
 
+    rootCategoryInput.value =
+    category.rootCategory ||
+    (
+        category.name.trim().toLowerCase() === "t-shirts"
+            ? "Clothing"
+            : ""
+    );
 
     categoryNameInput.value =
         category.name || "";
-
 
     categoryDescriptionInput.value =
         category.description || "";
 
 
+    const existingParentId =
+        getParentCategoryId(category);
+
+
+    categoryLevelInput.value =
+        existingParentId
+            ? "subcategory"
+            : "main";
+
+
+    updateCategoryLevelFields(
+        existingParentId || ""
+    );
+
+
     if (categoryStatusGroup) {
-
-        categoryStatusGroup.hidden =
-            false;
+        categoryStatusGroup.hidden = false;
     }
-
 
     if (categoryStatusInput) {
 
@@ -733,26 +1061,21 @@ const openEditCategoryModal = (
             "Save Changes";
     }
 
-
-    categoryModal.hidden =
-        false;
-
-
-    categoryModal.classList.add(
-        "is-open"
-    );
+    if (saveCategoryButton) {
+        saveCategoryButton.disabled = false;
+    }
 
 
-    document.body.classList.add(
-        "modal-open"
-    );
+    categoryModal.hidden = false;
+
+    categoryModal.classList.add("is-open");
+
+    document.body.classList.add("modal-open");
 
 
     setTimeout(
         () => {
-
             categoryNameInput?.focus();
-
         },
         100
     );
@@ -789,9 +1112,7 @@ const closeCategoryModal = () => {
    SAVE CATEGORY
 ========================================================= */
 
-const saveCategory = async (
-    event
-) => {
+const saveCategory = async (event) => {
 
     event.preventDefault();
 
@@ -799,18 +1120,69 @@ const saveCategory = async (
     const name =
         categoryNameInput.value.trim();
 
-
     const description =
         categoryDescriptionInput.value.trim();
 
-
     const categoryId =
         categoryIdInput.value.trim();
+
+    const rootCategory =
+        rootCategoryInput.value;
+
+    const categoryLevel =
+        categoryLevelInput.value;
+
+    const parentCategory =
+        categoryLevel === "subcategory"
+            ? parentCategoryInput.value
+            : null;
 
 
     /* =====================================================
        VALIDATION
     ===================================================== */
+
+    if (!rootCategory) {
+
+        showFormError(
+            "Please select a root category."
+        );
+
+        rootCategoryInput.focus();
+
+        return;
+    }
+
+
+    if (
+        categoryLevel !== "main" &&
+        categoryLevel !== "subcategory"
+    ) {
+
+        showFormError(
+            "Please select a category type."
+        );
+
+        categoryLevelInput.focus();
+
+        return;
+    }
+
+
+    if (
+        categoryLevel === "subcategory" &&
+        !parentCategory
+    ) {
+
+        showFormError(
+            "Please select an existing main category first."
+        );
+
+        parentCategoryInput.focus();
+
+        return;
+    }
+
 
     if (!name) {
 
@@ -867,7 +1239,6 @@ const saveCategory = async (
     const token =
         getAdminToken();
 
-
     if (!token) {
 
         showFormError(
@@ -880,10 +1251,7 @@ const saveCategory = async (
 
     clearFormError();
 
-
-    setSaveButtonLoading(
-        true
-    );
+    setSaveButtonLoading(true);
 
 
     try {
@@ -902,6 +1270,8 @@ const saveCategory = async (
                     body: JSON.stringify({
                         name,
                         description,
+                        rootCategory,
+                        parentCategory,
                     }),
                 }
             );
@@ -909,14 +1279,11 @@ const saveCategory = async (
 
             closeCategoryModal();
 
-
             await loadCategories();
-
 
             showSuccessMessage(
                 "Category created successfully."
             );
-
 
             return;
         }
@@ -934,6 +1301,8 @@ const saveCategory = async (
                 body: JSON.stringify({
                     name,
                     description,
+                    rootCategory,
+                    parentCategory,
                 }),
             }
         );
@@ -946,20 +1315,17 @@ const saveCategory = async (
         const originalCategory =
             categories.find(
                 (category) =>
-                    category._id ===
-                    categoryId
+                    category._id === categoryId
             );
 
 
         const selectedStatus =
-            categoryStatusInput?.value ===
-            "true";
+            categoryStatusInput?.value === "true";
 
 
         if (
             originalCategory &&
-            originalCategory.isActive !==
-                selectedStatus
+            originalCategory.isActive !== selectedStatus
         ) {
 
             await apiRequest(
@@ -968,8 +1334,7 @@ const saveCategory = async (
                     method: "PATCH",
 
                     body: JSON.stringify({
-                        isActive:
-                            selectedStatus,
+                        isActive: selectedStatus,
                     }),
                 }
             );
@@ -978,9 +1343,7 @@ const saveCategory = async (
 
         closeCategoryModal();
 
-
         await loadCategories();
-
 
         showSuccessMessage(
             "Category updated successfully."
@@ -993,7 +1356,6 @@ const saveCategory = async (
             error
         );
 
-
         showFormError(
             error.message ||
             "Failed to save category."
@@ -1001,9 +1363,7 @@ const saveCategory = async (
 
     } finally {
 
-        setSaveButtonLoading(
-            false
-        );
+        setSaveButtonLoading(false);
     }
 };
 
@@ -1243,55 +1603,63 @@ const closeDeleteModal = () => {
    TABLE ACTIONS
 ========================================================= */
 
-const handleCategoryTableClick = (
-    event
-) => {
+const handleCategoryTableClick = (event) => {
 
-    const button =
-        event.target.closest(
-            "[data-action]"
-        );
-
+    const button = event.target.closest("[data-action]");
 
     if (!button) {
         return;
     }
 
+    const action = button.dataset.action;
 
-    const action =
-        button.dataset.action;
-
-
-    const categoryId =
-        button.dataset.id;
-
+    const categoryId = button.dataset.id;
 
     if (!categoryId) {
         return;
     }
 
 
+    // Expand or collapse subcategories.
+    if (action === "toggle-children") {
+
+        if (expandedCategoryIds.has(categoryId)) {
+
+            expandedCategoryIds.delete(categoryId);
+
+        } else {
+
+            expandedCategoryIds.add(categoryId);
+        }
+
+        // Re-render while preserving the current search.
+        searchCategories();
+
+        return;
+    }
+
+
     if (action === "edit") {
 
-        openEditCategoryModal(
-            categoryId
-        );
+        openEditCategoryModal(categoryId);
+
+        return;
     }
 
 
     if (action === "status") {
 
-        changeCategoryStatus(
-            categoryId
-        );
+        changeCategoryStatus(categoryId);
+
+        return;
     }
 
 
     if (action === "delete") {
 
-        openDeleteModal(
-            categoryId
-        );
+        openDeleteModal(categoryId);
+
+        return;
     }
 };
 

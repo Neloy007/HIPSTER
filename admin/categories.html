@@ -776,139 +776,245 @@
 
             <!-- Modal Form -->
 
-            <form id="categoryForm">
+            
+<form id="categoryForm">
+
+    <!-- Hidden Category ID -->
+    <input
+        type="hidden"
+        id="categoryId"
+    >
 
 
-                <!-- Hidden ID -->
+    <!-- Root Category -->
 
-                <input
-                    type="hidden"
-                    id="categoryId"
-                >
+    <div class="form-group">
 
+        <label for="rootCategory">
+            Root Category
+        </label>
 
-                <!-- Name -->
+        <select
+            id="rootCategory"
+            name="rootCategory"
+            required
+        >
 
-                <div class="form-group">
+            <option value="">
+                Select root category
+            </option>
 
-                    <label for="categoryName">
-                        Category Name
-                    </label>
+            <option value="Clothing">
+                Clothing
+            </option>
 
-                    <input
-                        type="text"
-                        id="categoryName"
-                        name="name"
-                        placeholder="e.g. Hoodies"
-                        maxlength="50"
-                        required
-                    >
+            <option value="Accessories">
+                Accessories
+            </option>
 
-                    <small>
-                        Category names should be clear and unique.
-                    </small>
+            <option value="Shoes">
+                Shoes
+            </option>
 
-                </div>
+        </select>
 
+        <small>
+            Choose the main store section.
+        </small>
 
-
-                <!-- Description -->
-
-                <div class="form-group">
-
-                    <label for="categoryDescription">
-                        Description
-                    </label>
-
-                    <textarea
-                        id="categoryDescription"
-                        name="description"
-                        rows="4"
-                        maxlength="300"
-                        placeholder="Describe this category..."
-                    ></textarea>
-
-                    <small>
-                        Maximum 300 characters.
-                    </small>
-
-                </div>
+    </div>
 
 
+    <!-- Category Type -->
 
-                <!-- Status -->
+    <div
+        class="form-group"
+        id="categoryLevelGroup"
+        hidden
+    >
 
-                <div
-                    class="form-group status-form-group"
-                    id="categoryStatusGroup"
-                    hidden
-                >
+        <label for="categoryLevel">
+            Category Type
+        </label>
 
-                    <label for="categoryStatus">
-                        Status
-                    </label>
+        <select
+            id="categoryLevel"
+            name="categoryLevel"
+        >
 
-                    <select
-                        id="categoryStatus"
-                        name="isActive"
-                    >
+            <option value="">
+                Select category type
+            </option>
 
-                        <option value="true">
-                            Active
-                        </option>
+            <option value="main">
+                Main Category
+            </option>
 
-                        <option value="false">
-                            Inactive
-                        </option>
+            <option value="subcategory">
+                Subcategory
+            </option>
 
-                    </select>
+        </select>
 
-                </div>
+        <small>
+            Choose whether you want to create a main category or a subcategory.
+        </small>
 
-
-
-                <!-- Form Error -->
-
-                <div
-                    class="form-error"
-                    id="categoryFormError"
-                    hidden
-                >
-                </div>
+    </div>
 
 
+    <!-- Parent Category -->
 
-                <!-- Modal Footer -->
+    <div
+        class="form-group"
+        id="parentCategoryGroup"
+        hidden
+    >
 
-                <div class="modal-footer">
+        <label for="parentCategory">
+            Parent Category
+        </label>
 
+        <select
+            id="parentCategory"
+            name="parentCategory"
+        >
 
-                    <button
-                        type="button"
-                        class="secondary-button"
-                        id="cancelCategoryButton"
-                    >
-                        Cancel
-                    </button>
+            <option value="">
+                Select parent category
+            </option>
 
+        </select>
 
-                    <button
-                        type="submit"
-                        class="primary-button"
-                        id="saveCategoryButton"
-                    >
+        <small>
+            Select the main category this subcategory belongs to.
+        </small>
 
-                        <span id="saveCategoryButtonText">
-                            Create Category
-                        </span>
-
-                    </button>
-
-
-                </div>
+    </div>
 
 
-            </form>
+    <!-- Category Name -->
+
+    <div
+        class="form-group"
+        id="categoryNameGroup"
+        hidden
+    >
+
+        <label
+            for="categoryName"
+            id="categoryNameLabel"
+        >
+            Main Category Name
+        </label>
+
+        <input
+            type="text"
+            id="categoryName"
+            name="name"
+            placeholder="Enter category name"
+            maxlength="50"
+            required
+        >
+
+        <small>
+            Category names should be clear and unique.
+        </small>
+
+    </div>
+
+
+    <!-- Description -->
+
+    <div class="form-group">
+
+        <label for="categoryDescription">
+            Description
+        </label>
+
+        <textarea
+            id="categoryDescription"
+            name="description"
+            rows="4"
+            maxlength="300"
+            placeholder="Describe this category..."
+        ></textarea>
+
+        <small>
+            Maximum 300 characters.
+        </small>
+
+    </div>
+
+
+    <!-- Status -->
+
+    <div
+        class="form-group status-form-group"
+        id="categoryStatusGroup"
+        hidden
+    >
+
+        <label for="categoryStatus">
+            Status
+        </label>
+
+        <select
+            id="categoryStatus"
+            name="isActive"
+        >
+
+            <option value="true">
+                Active
+            </option>
+
+            <option value="false">
+                Inactive
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- Form Error -->
+
+    <div
+        class="form-error"
+        id="categoryFormError"
+        hidden
+    >
+    </div>
+
+
+    <!-- Modal Footer -->
+
+    <div class="modal-footer">
+
+        <button
+            type="button"
+            class="secondary-button"
+            id="cancelCategoryButton"
+        >
+            Cancel
+        </button>
+
+        <button
+            type="submit"
+            class="primary-button"
+            id="saveCategoryButton"
+        >
+
+            <span id="saveCategoryButtonText">
+                Create Category
+            </span>
+
+        </button>
+
+    </div>
+
+</form>
+
 
 
         </div>
