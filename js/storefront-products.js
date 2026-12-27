@@ -437,13 +437,35 @@ function renderClothingSections(categories, products) {
         return Boolean(parent._id || parent.id);
     };
 
-    const mainCategories = categories.filter(category =>
-        category &&
-        category.name &&
-        category.isActive !== false &&
-        !hasParent(category) &&
-        normalize(getRootName(category))
-    );
+    const rootOrder = {
+        clothing: 1,
+        shoes: 2,
+        accessories: 3
+    };
+
+    const mainCategories = categories
+        .map((category, originalIndex) => ({
+            category,
+            originalIndex
+        }))
+        .filter(({ category }) =>
+            category &&
+            category.name &&
+            category.isActive !== false &&
+            !hasParent(category) &&
+            normalize(getRootName(category))
+        )
+        .sort((a, b) => {
+            const rootA = normalize(getRootName(a.category));
+            const rootB = normalize(getRootName(b.category));
+
+            const orderA = rootOrder[rootA] || 99;
+            const orderB = rootOrder[rootB] || 99;
+
+            return orderA - orderB ||
+                a.originalIndex - b.originalIndex;
+        })
+        .map(item => item.category);
 
     mainCategories.forEach((category, index) => {
         const rootName = getRootName(category);
