@@ -1320,8 +1320,31 @@ main {
 }
 
 .payment-card.mastercard {
-    letter-spacing: -2px;
-    font-size: 10px;
+    padding: 4px 8px;
+}
+
+.mastercard-circles {
+    display: inline-flex;
+    align-items: center;
+    width: 28px;
+    height: 18px;
+}
+
+.mastercard-circles span {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.mastercard-circles span:first-child {
+    background: #EB001B;
+}
+
+.mastercard-circles span:last-child {
+    background: #F79E1B;
+    margin-left: -6px;
+    mix-blend-mode: multiply;
 }
 
 .payment-card.american-express {

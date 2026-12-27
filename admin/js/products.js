@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    HIPSTER ADMIN - PRODUCTS PAGE
 ========================================================= */
 
@@ -336,10 +336,14 @@ function updateBrandSuggestions() {
 }
 
 
-const productCategory =
-    document.getElementById(
-        "productCategory"
-    );
+const productRootCategory =
+    document.getElementById("productRootCategory");
+
+const productMainCategory =
+    document.getElementById("productMainCategory");
+
+const productSubcategory =
+    document.getElementById("productSubcategory");
 
 const productPrice =
     document.getElementById(
@@ -628,6 +632,24 @@ function setupEventListeners() {
         );
     }
 
+    /* Add Product category hierarchy */
+
+    if (productRootCategory) {
+
+        productRootCategory.addEventListener(
+            "change",
+            () => populateProductMainCategories()
+        );
+    }
+
+    if (productMainCategory) {
+
+        productMainCategory.addEventListener(
+            "change",
+            () => populateProductSubcategories()
+        );
+    }
+
 
     /* Search */
 
@@ -897,26 +919,9 @@ function populateCategorySelects() {
     }
 
 
-    /* PRODUCT FORM CATEGORY SELECT */
+    /* ADD PRODUCT: DEPENDENT CATEGORY SELECTS */
 
-    if (productCategory) {
-
-        productCategory.innerHTML =
-            '<option value="">Select category</option>';
-
-        categories.forEach((category) => {
-
-            const option =
-                document.createElement("option");
-
-            option.value = category._id;
-
-            option.textContent = category.name;
-
-            productCategory.appendChild(option);
-
-        });
-    }
+    resetProductCategorySelection();
 }
 
 
@@ -925,6 +930,281 @@ function populateCategorySelects() {
 
 
 
+
+// =========================================================
+// ADD PRODUCT: DEPENDENT CATEGORY DROPDOWNS
+// =========================================================
+
+function getProductCategoryParentId(category) {
+
+    const parent = category?.parentCategory;
+
+    if (!parent) {
+        return "";
+    }
+
+    if (typeof parent === "object") {
+        return String(parent._id || parent.id || "");
+    }
+
+    return String(parent);
+}
+
+
+function getProductMainCategories(rootName) {
+
+    return categories.filter(category =>
+        category.isActive !== false &&
+        category.rootCategory === rootName &&
+        !getProductCategoryParentId(category)
+    );
+}
+
+
+function getProductSubcategories(rootName, mainId) {
+
+    return categories.filter(category =>
+        category.isActive !== false &&
+        category.rootCategory === rootName &&
+        getProductCategoryParentId(category) === String(mainId)
+    );
+}
+
+
+function setProductCategoryOptions(
+    select,
+    placeholder,
+    items,
+    selectedId = ""
+) {
+
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = "";
+
+    const placeholderOption =
+        document.createElement("option");
+
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+
+    select.appendChild(placeholderOption);
+
+    items.forEach(category => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = category._id;
+        option.textContent = category.name;
+
+        select.appendChild(option);
+    });
+
+    select.value = selectedId
+        ? String(selectedId)
+        : "";
+}
+
+
+function populateProductMainCategories(selectedMainId = "") {
+
+    if (!productRootCategory || !productMainCategory) {
+        return;
+    }
+
+    const rootName = productRootCategory.value;
+
+    const mainCategories =
+        rootName
+            ? getProductMainCategories(rootName)
+            : [];
+
+    setProductCategoryOptions(
+        productMainCategory,
+        "Select main category",
+        mainCategories,
+        selectedMainId
+    );
+
+    productMainCategory.disabled =
+        !rootName || mainCategories.length === 0;
+
+    populateProductSubcategories();
+}
+
+
+function populateProductSubcategories(selectedSubId = "") {
+
+    if (!productMainCategory || !productSubcategory) {
+        return;
+    }
+
+    const rootName =
+        productRootCategory?.value || "";
+
+    const mainId =
+        productMainCategory.value;
+
+    const subcategories =
+        rootName && mainId
+            ? getProductSubcategories(rootName, mainId)
+            : [];
+
+    setProductCategoryOptions(
+        productSubcategory,
+        "Select subcategory",
+        subcategories,
+        selectedSubId
+    );
+
+    productSubcategory.disabled =
+        !mainId || subcategories.length === 0;
+}
+
+
+function resetProductCategorySelection() {
+
+    if (productRootCategory) {
+        productRootCategory.value = "";
+    }
+
+    setProductCategoryOptions(
+        productMainCategory,
+        "Select main category",
+        []
+    );
+
+    setProductCategoryOptions(
+        productSubcategory,
+        "Select subcategory",
+        []
+    );
+
+    if (productMainCategory) {
+        productMainCategory.disabled = true;
+    }
+
+    if (productSubcategory) {
+        productSubcategory.disabled = true;
+    }
+}
+
+
+function setProductCategorySelection(categoryValue) {
+
+    resetProductCategorySelection();
+
+    const selectedCategory = categories.find(category =>
+        String(category._id) === String(categoryValue) &&
+        category.isActive !== false
+    );
+
+    if (!selectedCategory) {
+        return;
+    }
+
+    const parentId =
+        getProductCategoryParentId(selectedCategory);
+
+    const mainCategory = parentId
+        ? categories.find(category =>
+            String(category._id) === parentId &&
+            category.isActive !== false
+        )
+        : selectedCategory;
+
+    if (!mainCategory) {
+        return;
+    }
+
+    const rootName =
+        selectedCategory.rootCategory ||
+        mainCategory.rootCategory;
+
+    if (!rootName || !productRootCategory) {
+        return;
+    }
+
+    productRootCategory.value = rootName;
+
+    populateProductMainCategories(mainCategory._id);
+
+    // Older products may have a Main Category saved directly.
+    // Keep that selection visible without inventing a subcategory.
+    if (!parentId) {
+        return;
+    }
+
+    populateProductSubcategories(selectedCategory._id);
+}
+
+
+function isValidProductCategorySelection(data) {
+
+    if (
+        !productRootCategory ||
+        !productMainCategory ||
+        !productSubcategory
+    ) {
+        return false;
+    }
+
+    const rootName = productRootCategory.value;
+    const mainId = productMainCategory.value;
+    const subId = productSubcategory.value;
+
+    const allowedRoots = [
+        "Clothing",
+        "Shoes",
+        "Accessories"
+    ];
+
+    if (
+        !allowedRoots.includes(rootName) ||
+        !mainId ||
+        (subId && String(data.category) !== String(subId))
+    ) {
+        return false;
+    }
+
+    const mainCategory = categories.find(category =>
+        String(category._id) === String(mainId) &&
+        category.rootCategory === rootName &&
+        !getProductCategoryParentId(category) &&
+        category.isActive !== false
+    );
+
+    // Legacy products may already be assigned directly to a Main Category.
+    // Allow saving them only when their original category remains unchanged.
+    if (!subId) {
+        const originalProduct = products.find(product =>
+            String(product._id) === String(editingProductId)
+        );
+
+        const originalCategoryId = originalProduct
+            ? getCategoryId(originalProduct.category)
+            : "";
+
+        return Boolean(
+            editingProductId &&
+            mainCategory &&
+            String(data.category) === String(mainId) &&
+            String(originalCategoryId) === String(mainId)
+        );
+    }
+
+    const subCategory = categories.find(category =>
+        String(category._id) === String(subId) &&
+        category.rootCategory === rootName &&
+        getProductCategoryParentId(category) === String(mainId) &&
+        category.isActive !== false
+    );
+
+    return Boolean(mainCategory && subCategory);
+}
 /* =========================================================
    LOAD PRODUCTS
 ========================================================= */
@@ -1327,12 +1607,12 @@ const statusText =
         product.isFeatured
             ? `
                 <span class="product-featured-badge">
-                    ★ Featured
+                    â˜… Featured
                 </span>
             `
             : `
                 <span class="product-not-featured">
-                    —
+                    â€”
                 </span>
             `;
 
@@ -1355,12 +1635,12 @@ const statusText =
                     class="product-table-image-placeholder"
                     hidden
                 >
-                    □
+                    â–¡
                 </div>
             `
             : `
                 <div class="product-table-image-placeholder">
-                    □
+                    â–¡
                 </div>
             `;
 
@@ -1399,7 +1679,7 @@ const statusText =
                         <span class="product-table-brand">
                             ${escapeHtml(
                                 product.brand ||
-                                "—"
+                                "â€”"
                             )}
                         </span>
 
@@ -1419,7 +1699,7 @@ const statusText =
                 <span class="product-sku">
                     ${escapeHtml(
                         product.sku ||
-                        "—"
+                        "â€”"
                     )}
                 </span>
 
@@ -1527,7 +1807,7 @@ const statusText =
                         aria-label="Edit product"
                         title="Edit product"
                     >
-                        ✎
+                        âœŽ
                     </button>
 
 
@@ -1553,8 +1833,8 @@ const statusText =
                     >
                                             ${
                         isActive
-                            ? "○"
-                            : "●"
+                            ? "â—‹"
+                            : "â—"
                     }
                                         </button>
 
@@ -1571,7 +1851,7 @@ const statusText =
                         aria-label="Delete product"
                         title="Delete product"
                     >
-                        ×
+                        Ã—
                     </button>
 
 
@@ -1834,15 +2114,11 @@ function openEditProductModal(productId) {
     }
 
 
-    /* Category */
+    /* Restore Add Product category hierarchy */
 
-    if (productCategory) {
-
-        productCategory.value =
-            getCategoryId(
-                product.category
-            );
-    }
+    setProductCategorySelection(
+        getCategoryId(product.category)
+    );
 
 
     /* Price */
@@ -2101,6 +2377,8 @@ function resetProductForm() {
     if (productForm) {
 
         productForm.reset();
+
+        resetProductCategorySelection();
     }
 
 
@@ -2347,9 +2625,11 @@ function collectProductFormData() {
 
 
         category:
-            productCategory
-                ? productCategory.value
-                : "",
+            productSubcategory && productSubcategory.value
+                ? productSubcategory.value
+                : editingProductId && productMainCategory
+                    ? productMainCategory.value
+                    : "",
 
 
         price:
@@ -2438,9 +2718,9 @@ function validateProductForm(
     }
 
 
-    if (!data.category) {
+    if (!isValidProductCategorySelection(data)) {
 
-        return "Please select a category.";
+        return "Please select a valid root category, main category, and subcategory.";
     }
 
 
@@ -3143,7 +3423,7 @@ function renderImagePreviews() {
 
 
             removeButton.textContent =
-                "×";
+                "Ã—";
 
 
             removeButton.setAttribute(
@@ -3196,7 +3476,7 @@ function renderImagePreviews() {
             ) {
 
                 label.textContent +=
-                    " · Pending";
+                    " Â· Pending";
             }
 
 
@@ -3360,7 +3640,7 @@ function updateImageStatus(
         imageUploadStatusIcon.textContent =
             loading
                 ? "..."
-                : "✓";
+                : "âœ“";
     }
 }
 
@@ -3486,7 +3766,7 @@ function addColorRow(
 
 
     removeButton.textContent =
-        "×";
+        "Ã—";
 
 
     removeButton.setAttribute(
@@ -3934,7 +4214,7 @@ function renderPagination() {
 
     const previousButton =
         createPaginationButton(
-            "‹",
+            "â€¹",
             currentPage - 1,
             currentPage === 1
         );
@@ -3971,7 +4251,7 @@ function renderPagination() {
 
 
                 ellipsis.textContent =
-                    "…";
+                    "â€¦";
 
 
                 productsPagination.appendChild(
@@ -4011,7 +4291,7 @@ function renderPagination() {
 
     const nextButton =
         createPaginationButton(
-            "›",
+            "â€º",
             currentPage + 1,
             currentPage ===
                 totalPages
@@ -4191,7 +4471,7 @@ function updateResultsCount() {
 
 
     productsResultsInfo.textContent =
-        `Showing ${start}–${end} of ${total} products`;
+        `Showing ${start}â€“${end} of ${total} products`;
 }
 
 
@@ -4588,7 +4868,7 @@ function getCategoryName(
 
     if (!category) {
 
-        return "—";
+        return "â€”";
     }
 
 
@@ -4602,7 +4882,7 @@ function getCategoryName(
             getCategoryNameById(
                 category._id
             ) ||
-            "—"
+            "â€”"
         );
     }
 
@@ -4611,7 +4891,7 @@ function getCategoryName(
         getCategoryNameById(
             category
         ) ||
-        "—"
+        "â€”"
     );
 }
 
@@ -4676,10 +4956,10 @@ function formatPrice(price) {
     const number = Number(price);
 
     if (!Number.isFinite(number)) {
-        return "৳0.00";
+        return "à§³0.00";
     }
 
-    return `৳${number.toFixed(2)}`;
+    return `à§³${number.toFixed(2)}`;
 }
 
 

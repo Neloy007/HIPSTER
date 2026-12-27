@@ -451,15 +451,32 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="productCategory">Category</label>
-                        <select
-                            id="productCategory"
-                            name="category"
-                            required
-                        >
-                            <option value="">Select category</option>
-                        </select>
-                    </div>
+    <label for="productRootCategory">Root Category</label>
+    <select id="productRootCategory" required>
+        <option value="">Select root category</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Shoes">Shoes</option>
+        <option value="Accessories">Accessories</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="productMainCategory">Main Category</label>
+    <select id="productMainCategory" required disabled>
+        <option value="">Select main category</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="productSubcategory">Subcategory</label>
+    <select
+        id="productSubcategory"
+        name="category"
+        disabled
+    >
+        <option value="">Select subcategory</option>
+    </select>
+</div>
 
                     <div class="form-group">
                         <label for="productSku">SKU</label>

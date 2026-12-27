@@ -1,38 +1,23 @@
-
-/* =========================================================
+﻿/* =========================================================
    HIPSTER
-   DYNAMIC CLOTHING CATEGORY MENU
+   DYNAMIC ROOT CATEGORY MEGA MENUS
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Wait for storefront data
     document.addEventListener(
         "hipsterStorefrontReady",
-        loadClothingCategories
+        loadDesktopCategoryMenus
     );
 
-    // Support if data is already loaded
     if (window.HIPSTER_STOREFRONT_DATA) {
-        loadClothingCategories();
+        loadDesktopCategoryMenus();
     }
 
 });
 
 
-/* =========================================================
-   LOAD CATEGORY MENU
-========================================================= */
-
-function loadClothingCategories() {
-
-    const links =
-        document.getElementById("clothingCategoryLinks");
-
-    if (!links) {
-        console.error("Clothing category menu not found!");
-        return;
-    }
+function loadDesktopCategoryMenus() {
 
     const data = window.HIPSTER_STOREFRONT_DATA;
 
@@ -40,40 +25,85 @@ function loadClothingCategories() {
         return;
     }
 
-    links.innerHTML = "";
+    const menus = [
+        {
+            root: "clothing",
+            containerId: "clothingCategoryLinks",
+            label: "View All Clothing",
+            href: "#clothing"
+        },
+        {
+            root: "shoes",
+            containerId: "shoesCategoryLinks",
+            label: "View All Shoes",
+            href: "#shoes"
+        },
+        {
+            root: "accessories",
+            containerId: "accessoriesCategoryLinks",
+            label: "View All Accessories",
+            href: "#accessories"
+        }
+    ];
 
-    // View All Clothing
-    const viewAll = document.createElement("a");
+    menus.forEach(function (menu) {
 
-    viewAll.href = "#clothing";
-    viewAll.textContent = "View All Clothing";
-    viewAll.className = "strong";
+        const container =
+            document.getElementById(menu.containerId);
 
-    links.appendChild(viewAll);
+        if (!container) return;
 
+        container.innerHTML = "";
 
-    // Category links
-    data.categories.forEach(function (category) {
+        const viewAll = document.createElement("a");
 
-        if (!category || !category.name) return;
+        viewAll.href = menu.href;
+        viewAll.textContent = menu.label;
+        viewAll.className = "strong";
 
-        const slug = String(
-            category.slug || category.name
-        )
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+        container.appendChild(viewAll);
 
-        const link = document.createElement("a");
+        data.categories.forEach(function (category) {
 
-        link.href = "#category-" + slug;
-        link.textContent = category.name;
+            if (!category || !category.name) return;
 
-        links.appendChild(link);
+            const rootValue =
+                category.rootCategory &&
+                typeof category.rootCategory === "object"
+                    ? category.rootCategory.name
+                    : category.rootCategory;
+
+            const hasParent =
+                category.parentCategory !== null &&
+                category.parentCategory !== undefined &&
+                category.parentCategory !== "";
+
+            if (
+                String(rootValue || "").trim().toLowerCase() !== menu.root ||
+                hasParent
+            ) {
+                return;
+            }
+
+            const slug = String(
+                category.slug || category.name
+            )
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
+
+            const link = document.createElement("a");
+
+            link.href = "#category-" + slug;
+            link.textContent = category.name;
+
+            container.appendChild(link);
+
+        });
 
     });
 
-    console.log("Clothing menu updated!");
+    console.log("Desktop category mega menus updated!");
 
 }

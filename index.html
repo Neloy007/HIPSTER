@@ -224,10 +224,42 @@
 
             </div>
 
+            <!-- SHOES -->
+            <div class="nav-item has-mega" id="navShoes">
+
+                <a href="#shoes" class="nav-link">
+                    Shoes
+                </a>
+
+                <div class="mega-panel" id="megaShoes">
+                    <div class="mega-columns">
+                        <div class="mega-col">
+                            <h3>SHOP BY CATEGORY</h3>
+                            <div class="mega-links" id="shoesCategoryLinks">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
             <!-- ACCESSORIES -->
-            <a href="#accessories" class="nav-link">
-                Accessories
-            </a>
+            <div class="nav-item has-mega" id="navAccessories">
+
+                <a href="#accessories" class="nav-link">
+                    Accessories
+                </a>
+
+                <div class="mega-panel" id="megaAccessories">
+                    <div class="mega-columns">
+                        <div class="mega-col">
+                            <h3>SHOP BY CATEGORY</h3>
+                            <div class="mega-links" id="accessoriesCategoryLinks">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
 
             <!-- BRANDS -->
             <div class="nav-item has-mega" id="navBrands">
@@ -261,7 +293,7 @@
             </div>
 
             <!-- SALE -->
-            <a href="#sale" class="nav-link">Sale</a>
+            <a href="#sale" class="nav-link sale-nav-link">Sale <span class="nav-coming-soon">Coming Soon</span></a>
 
         </nav>
 
@@ -366,11 +398,52 @@
         </div>
 
 
-        <!-- ACCESSORIES -->
-        <a href="#accessories" class="mobile-drawer-normal-link">
-            Accessories
-            <span>+</span>
-        </a>
+        <!-- SHOES DROPDOWN -->
+        <div class="mobile-drawer-menu-group">
+
+            <button
+                type="button"
+                class="mobile-drawer-accordion"
+                aria-expanded="false"
+                aria-controls="mobileShoesSubmenu"
+            >
+                Shoes
+                <span class="mobile-drawer-arrow">+</span>
+            </button>
+
+            <div
+                class="mobile-drawer-submenu"
+                id="mobileShoesSubmenu"
+                hidden
+            >
+                <div id="mobileShoesLinks"></div>
+            </div>
+
+        </div>
+
+
+        <!-- ACCESSORIES DROPDOWN -->
+        <div class="mobile-drawer-menu-group">
+
+            <button
+                type="button"
+                class="mobile-drawer-accordion"
+                aria-expanded="false"
+                aria-controls="mobileAccessoriesSubmenu"
+            >
+                Accessories
+                <span class="mobile-drawer-arrow">+</span>
+            </button>
+
+            <div
+                class="mobile-drawer-submenu"
+                id="mobileAccessoriesSubmenu"
+                hidden
+            >
+                <div id="mobileAccessoriesLinks"></div>
+            </div>
+
+        </div>
 
 
         <!-- BRANDS DROPDOWN -->
@@ -548,21 +621,6 @@
     </div>
 
 
-    <!-- ACCESSORIES -->
-    <section
-        class="product-section"
-        id="accessories"
-    >
-
-        <div class="section-header">
-            <h2>Accessories</h2>
-        </div>
-
-        <div id="accessoriesProducts"></div>
-
-    </section>
-
-
     <!-- SALE -->
     <section
         class="product-section sale-coming-soon"
@@ -573,28 +631,8 @@
             <h2>Sale</h2>
         </div>
 
-        <p>Coming Soon</p>
+        <div id="saleProducts"></div>
 
-    </section>
-
-
-    <!-- ADDITIONAL CATEGORY -->
-    <section
-        class="category-banner"
-        id="shoes"
-    >
-
-        <div class="category-banner-content">
-
-            <h2>Step into your style</h2>
-
-            <p>
-                Discover the latest footwear collection.
-            </p>
-
-            <a href="shoes-coming-soon.html" class="black-button">SHOP SHOES</a>
-
-        </div>
 
     </section>
 
@@ -647,7 +685,11 @@
     <div class="payment-methods">
 
         <span class="payment-card">VISA</span>
-        <span class="payment-card mastercard">●●</span>
+        <span class="payment-card mastercard">
+    <span class="mastercard-circles" aria-label="Mastercard">
+        <span></span><span></span>
+    </span>
+</span>
         <span class="payment-card">PayPal</span>
 
         <span class="payment-card american-express">
@@ -676,7 +718,7 @@
         <p class="store-address-title">STORE ADDRESS</p>
 
         <p class="store-address">
-            Mahidi Feed Mill, 6X85+G42, Road, Bajitpur
+            D.R.K Tower Ground floor Beside Mp Market Bajitpur 2336 Kishoreganj, Bangladesh
         </p>
 
         <a
@@ -755,19 +797,17 @@
             </p>
 
             <div class="country-flags">
-
-                <span>🇪🇸</span>
-                <span>🇩🇪</span>
-                <span>🇦🇺</span>
-                <span>🇫🇷</span>
-                <span>🇩🇰</span>
-                <span>🇮🇹</span>
-                <span>🇳🇱</span>
-                <span>🇵🇱</span>
-                <span>🇺🇸</span>
-                <span>🇸🇪</span>
-
-            </div>
+    <span>&#127466;&#127480;</span>
+    <span>&#127465;&#127466;</span>
+    <span>&#127462;&#127482;</span>
+    <span>&#127467;&#127479;</span>
+    <span>&#127465;&#127472;</span>
+    <span>&#127470;&#127481;</span>
+    <span>&#127475;&#127473;</span>
+    <span>&#127477;&#127473;</span>
+    <span>&#127482;&#127480;</span>
+    <span>&#127480;&#127466;</span>
+</div>
 
         </div>
 
@@ -775,7 +815,7 @@
 
     <div class="footer-bottom">
 
-        <p>© 2026 HIPSTER</p>
+        <p>&copy; <span class="current-year">2026</span> HIPSTER</p>
 
         <div class="footer-bottom-links">
 
@@ -810,5 +850,6 @@
 <script src="js/cart.js"></script>
 
     <script src="js/snowfall.js"></script>
+<script>document.querySelectorAll(".current-year").forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

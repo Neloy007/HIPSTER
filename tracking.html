@@ -128,12 +128,13 @@
 
     <footer class="tracking-footer">
         <strong>HIPSTER</strong>
-        <p>© 2026 HIPSTER. All rights reserved.</p>
+        <p>© <span class="current-year">2026</span> HIPSTER. All rights reserved.</p>
     </footer>
 
     <script src="js/api.js"></script>
     <script src="js/tracking.js"></script>
 
     <script src="js/snowfall.js"></script>
+<script>document.querySelectorAll(".current-year").forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

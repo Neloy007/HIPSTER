@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         );
 
                     if (arrow) {
-                        arrow.textContent = "−";
+                        arrow.textContent = "-";
                     }
 
                 }
@@ -284,12 +284,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const categoryContainer =
             document.getElementById("mobileClothingLinks");
 
-        const brandContainer =
+
+        const shoesContainer =
+            document.getElementById("mobileShoesLinks");
+
+        const accessoriesContainer =
+            document.getElementById("mobileAccessoriesLinks");
+const brandContainer =
             document.getElementById("mobileBrandLinks");
 
         const data = window.HIPSTER_STOREFRONT_DATA;
 
-        if (!categoryContainer || !brandContainer || !data) return;
+        if (!categoryContainer || !shoesContainer || !accessoriesContainer || !brandContainer || !data) return;
 
         const products = Array.isArray(data.products)
             ? data.products
@@ -300,7 +306,92 @@ document.addEventListener("DOMContentLoaded", function () {
             : [];
 
         categoryContainer.innerHTML = "";
+        shoesContainer.innerHTML = "";
+        accessoriesContainer.innerHTML = "";
         brandContainer.innerHTML = "";
+
+
+        /* VIEW ALL SHOES */
+
+        const viewAllShoes = document.createElement("a");
+        viewAllShoes.href = "#shoes";
+        viewAllShoes.textContent = "View All Shoes";
+        shoesContainer.appendChild(viewAllShoes);
+
+
+        /* SHOES MAIN CATEGORIES FROM ADMIN */
+
+        categories.forEach(category => {
+
+            if (!category || !category.name) return;
+
+            const rootValue =
+                category.rootCategory &&
+                typeof category.rootCategory === "object"
+                    ? category.rootCategory.name
+                    : category.rootCategory;
+
+            const hasParent =
+                category.parentCategory !== null &&
+                category.parentCategory !== undefined &&
+                category.parentCategory !== "";
+
+            if (
+                String(rootValue || "").trim().toLowerCase() !== "shoes" ||
+                hasParent
+            ) {
+                return;
+            }
+
+            const slug = getSlug(category.slug || category.name);
+            const link = document.createElement("a");
+
+            link.href = "#category-" + slug;
+            link.textContent = category.name;
+
+            shoesContainer.appendChild(link);
+
+        });
+
+
+        /* ACCESSORIES MAIN CATEGORIES FROM ADMIN */
+
+        const viewAllAccessories = document.createElement("a");
+        viewAllAccessories.href = "#accessories";
+        viewAllAccessories.textContent = "View All Accessories";
+        accessoriesContainer.appendChild(viewAllAccessories);
+
+        categories.forEach(category => {
+
+            if (!category || !category.name) return;
+
+            const rootValue =
+                category.rootCategory &&
+                typeof category.rootCategory === "object"
+                    ? category.rootCategory.name
+                    : category.rootCategory;
+
+            const hasParent =
+                category.parentCategory !== null &&
+                category.parentCategory !== undefined &&
+                category.parentCategory !== "";
+
+            if (
+                String(rootValue || "").trim().toLowerCase() !== "accessories" ||
+                hasParent
+            ) {
+                return;
+            }
+
+            const slug = getSlug(category.slug || category.name);
+            const link = document.createElement("a");
+
+            link.href = "#category-" + slug;
+            link.textContent = category.name;
+
+            accessoriesContainer.appendChild(link);
+
+        });
 
 
         /* VIEW ALL CLOTHING */
@@ -343,65 +434,109 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        /* VIEW ALL BRANDS */
+        /* ROUTE BASED BRANDS */
 
-        const allBrandsLink = document.createElement("a");
+const brandRoutes = ["Clothing", "Shoes", "Accessories"];
 
-        allBrandsLink.href = "#brands";
-        allBrandsLink.textContent = "View All Brands";
+const allBrandsLink = document.createElement("a");
+allBrandsLink.href = "#brands";
+allBrandsLink.textContent = "View All Brands";
+brandContainer.appendChild(allBrandsLink);
 
-        brandContainer.appendChild(allBrandsLink);
+const mobileBrandRouteButtons = document.createElement("div");
+mobileBrandRouteButtons.className = "mobile-brand-route-buttons";
 
+const mobileBrandLists = document.createElement("div");
+mobileBrandLists.className = "mobile-brand-route-lists";
 
-        /* CLOTHING PRODUCTS */
+brandRoutes.forEach((route, index) => {
 
-        const clothingProducts = products.filter(product => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mobile-brand-route-button";
+    button.textContent = route;
+    button.dataset.brandRoute = route;
 
-            return categories.some(category => {
+    if (index === 0) button.classList.add("active");
 
-                return typeof productMatchesCategory === "function" &&
-                    productMatchesCategory(product, category);
+    mobileBrandRouteButtons.appendChild(button);
 
-            });
+    const list = document.createElement("div");
+    list.className = "mobile-brand-route-list";
+    list.dataset.brandList = route;
+    list.hidden = index !== 0;
 
-        });
+    const groups = new Map();
 
-
-        /* COLLECT BRANDS */
-
-        const brandGroups = new Map();
-
-        clothingProducts.forEach(product => {
+    products
+        .filter(product =>
+            typeof productBelongsToRoot === "function" &&
+            productBelongsToRoot(product, categories, route)
+        )
+        .forEach(product => {
 
             const brandName = getBrand(product.brand);
-
             if (!brandName) return;
 
             const key = brandName.toLowerCase();
 
-            if (!brandGroups.has(key)) {
-                brandGroups.set(key, brandName);
+            if (!groups.has(key)) {
+                groups.set(key, brandName);
             }
 
         });
 
+    const sortedBrands = [...groups.values()]
+        .sort((a, b) => a.localeCompare(b));
 
-        /* DISPLAY BRANDS */
+    if (!sortedBrands.length) {
 
-        [...brandGroups.values()]
-            .sort((a, b) => a.localeCompare(b))
-            .forEach(brandName => {
+        const empty = document.createElement("p");
+        empty.textContent = "No brands available yet.";
+        empty.className = "mobile-brand-empty";
+        list.appendChild(empty);
 
-                const link = document.createElement("a");
+    } else {
 
-                link.href = "#brand-" + getSlug(brandName);
-                link.textContent = brandName;
+        sortedBrands.forEach(brandName => {
 
-                brandContainer.appendChild(link);
+            const link = document.createElement("a");
+            link.href = "#brand-" + route.toLowerCase() + "-" + getSlug(brandName);
+            link.textContent = brandName;
 
-            });
+            list.appendChild(link);
 
-        console.log("HIPSTER Mobile Dynamic Menus Updated.");
+        });
+
+    }
+
+    mobileBrandLists.appendChild(list);
+
+});
+
+brandContainer.appendChild(mobileBrandRouteButtons);
+brandContainer.appendChild(mobileBrandLists);
+
+brandContainer.onclick = function (event) {
+
+    const button = event.target.closest("[data-brand-route]");
+    if (!button) return;
+
+    const selectedRoute = button.dataset.brandRoute;
+
+    mobileBrandRouteButtons.querySelectorAll(".mobile-brand-route-button")
+        .forEach(item => {
+            item.classList.toggle("active", item === button);
+        });
+
+    mobileBrandLists.querySelectorAll(".mobile-brand-route-list")
+        .forEach(list => {
+            list.hidden = list.dataset.brandList !== selectedRoute;
+        });
+
+};
+
+console.log("HIPSTER Mobile Dynamic Menus Updated.");
 
     }
 

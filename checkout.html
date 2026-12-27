@@ -1119,7 +1119,7 @@
     <footer class="checkout-footer">
         <strong>HIPSTER</strong>
         <p style="margin-top:8px;">
-            © 2026 HIPSTER. All rights reserved.
+            © <span class="current-year">2026</span> HIPSTER. All rights reserved.
         </p>
     </footer>
 
@@ -1130,5 +1130,6 @@
     <script src="js/checkout.js"></script>
 
     <script src="js/snowfall.js"></script>
+<script>document.querySelectorAll(".current-year").forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

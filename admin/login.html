@@ -226,7 +226,7 @@
             <footer class="login-footer">
 
                 <p>
-                    © 2026 HIPSTER. All rights reserved.
+                    © <span class="current-year">2026</span> HIPSTER. All rights reserved.
                 </p>
 
             </footer>
@@ -242,6 +242,7 @@
 
     <script src="js/admin-login.js"></script>
 
+<script>document.querySelectorAll(".current-year").forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 
 </html>

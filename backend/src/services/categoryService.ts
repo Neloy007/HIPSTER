@@ -223,17 +223,26 @@ export const updateCategory = async (
     nextRootCategory
   );
 
-  // A category with children cannot become a subcategory.
-  if (nextParentCategory) {
-    const hasChildren = await Category.exists({
-      parentCategory: category._id,
-    });
+  // Check whether this category has subcategories.
+  const hasChildren = await Category.exists({
+    parentCategory: category._id,
+  });
 
-    if (hasChildren) {
-      throw new Error(
-        "A category with subcategories cannot become a subcategory"
-      );
-    }
+  // Prevent changing the root while subcategories still belong to this category.
+  if (
+    hasChildren &&
+    nextRootCategory !== category.rootCategory
+  ) {
+    throw new Error(
+      "A main category with subcategories cannot change its root category. Move or update its subcategories first."
+    );
+  }
+
+  // A category with children cannot become a subcategory.
+  if (nextParentCategory && hasChildren) {
+    throw new Error(
+      "A category with subcategories cannot become a subcategory"
+    );
   }
 
   if (data.name !== undefined) {
@@ -298,6 +307,20 @@ export const updateCategoryStatus = async (
 
   if (!category) {
     throw new Error("Category not found");
+  }
+
+  // A Main Category cannot be deactivated while it has active subcategories.
+  if (!isActive && !category.parentCategory) {
+    const hasActiveChildren = await Category.exists({
+      parentCategory: category._id,
+      isActive: true,
+    });
+
+    if (hasActiveChildren) {
+      throw new Error(
+        "Deactivate or move the active subcategories before deactivating this main category."
+      );
+    }
   }
 
   if (isActive && !category.isActive) {

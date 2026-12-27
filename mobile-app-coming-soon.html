@@ -150,7 +150,8 @@
         </section>
     </main>
 
-    <footer>&copy; 2026 HIPSTER - ALL RIGHTS RESERVED</footer>
+    <footer>&copy; <span class="current-year">2026</span> HIPSTER - ALL RIGHTS RESERVED</footer>
     <script src="js/snowfall.js"></script>
+<script>document.querySelectorAll(".current-year").forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 </html>

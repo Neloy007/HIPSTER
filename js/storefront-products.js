@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    HIPSTER - COMPLETE REAL ADMIN DATA STOREFRONT
    FIXED HOMEPAGE SECTIONS
    LATEST DROP = ALL ADMIN FEATURED PRODUCTS
@@ -202,11 +202,12 @@ async function loadStorefrontProducts() {
 
         /* RENDER SECTIONS */
 
+        addPermanentSectionStyles();
         renderClothingSections(categories, products);
 
         renderBrandSections(categories, products);
-
-        initializeDynamicSliderDots();
+        renderSaleSection(products);
+initializeDynamicSliderDots();
 
         initializeStorefrontSectionFilter();
 
@@ -257,11 +258,12 @@ async function loadStorefrontProducts() {
             }
         }
 
+        addPermanentSectionStyles();
         renderClothingSections([], []);
 
         renderBrandSections([], []);
-
-        initializeStorefrontSectionFilter();
+        renderSaleSection([]);
+initializeStorefrontSectionFilter();
     }
 }
 
@@ -270,18 +272,105 @@ async function loadStorefrontProducts() {
    2. RENDER LATEST PRODUCTS
 ========================================================= */
 
+function updateLatestDropsEmptyState(container, hasProducts) {
+
+    if (!container || container.id !== "latestProducts") return;
+
+    const section = container.closest("#latest");
+    if (!section) return;
+
+    const header = section.querySelector(".section-header");
+    const sliderWrapper = container.closest(".product-slider-wrapper");
+    const dots = section.querySelector(".slider-dots");
+
+    let comingSoon = section.querySelector(".latest-coming-soon");
+
+    if (hasProducts) {
+
+        comingSoon?.remove();
+
+        if (sliderWrapper) sliderWrapper.style.display = "";
+        else container.style.display = "";
+
+        if (dots) dots.style.display = "";
+
+        if (header && !header.querySelector(".explore-button")) {
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "shop-now-button explore-button";
+            button.dataset.exploreSlider = "latestProducts";
+            button.textContent = "EXPLORE";
+
+            header.appendChild(button);
+        }
+
+        return;
+    }
+
+    header?.querySelector(".explore-button")?.remove();
+
+    if (sliderWrapper) sliderWrapper.style.display = "none";
+    else container.style.display = "none";
+
+    if (dots) dots.style.display = "none";
+
+    if (!comingSoon) {
+
+        comingSoon = document.createElement("div");
+        comingSoon.className = "section-coming-soon latest-coming-soon";
+
+        comingSoon.innerHTML = `
+            <p>HIPSTER COLLECTION</p>
+            <h3>COMING SOON</h3>
+        `;
+
+        if (sliderWrapper) {
+            sliderWrapper.insertAdjacentElement("afterend", comingSoon);
+        } else {
+            section.appendChild(comingSoon);
+        }
+    }
+}
+
+
+/* RENDER STOREFRONT PRODUCTS */
 function renderStorefrontProducts(container, products) {
 
     if (!container) return;
 
     container.innerHTML = "";
 
-    products.forEach(product => {
+    const safeProducts = Array.isArray(products) ? products : [];
+
+    safeProducts.forEach(product => {
 
         container.appendChild(
             createProductCard(product)
         );
     });
+
+    if (container.id === "latestProducts") {
+        updateLatestDropsEmptyState(container, safeProducts.length > 0);
+    }
+}
+/* =========================================================
+   DYNAMIC SALE SECTION
+========================================================= */
+function renderSaleSection(products) {
+    const section = document.getElementById("sale");
+    const container = document.getElementById("saleProducts");
+
+    if (!section || !container) return;
+
+    section.classList.add("sale-coming-soon");
+
+    container.innerHTML = `
+        <div class="section-coming-soon">
+            <p>HIPSTER COLLECTION</p>
+            <h3>COMING SOON</h3>
+        </div>
+    `;
 }
 
 
@@ -289,203 +378,158 @@ function renderStorefrontProducts(container, products) {
    3. FIXED HOMEPAGE CLOTHING SECTIONS
 ========================================================= */
 
+
+/* Permanent empty-section styling */
+function addPermanentSectionStyles() {
+    if (document.getElementById("hipsterPermanentSectionStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "hipsterPermanentSectionStyles";
+    style.textContent = `
+        .section-coming-soon {
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f7f7f7;
+            text-align: center;
+            padding: 30px;
+        }
+        .section-coming-soon p {
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: #777;
+        }
+        .section-coming-soon h3 {
+            font-size: 25px;
+            letter-spacing: 3px;
+            margin: 12px 0;
+        }
+        @media (max-width: 600px) {
+            .section-coming-soon { min-height: 160px; }
+            .section-coming-soon h3 { font-size: 20px; }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 function renderClothingSections(categories, products) {
-
-    const container =
-        document.getElementById("clothingSections");
-
+    const container = document.getElementById("clothingSections");
     if (!container) return;
 
     container.innerHTML = "";
 
-    function normalize(value) {
+    const normalize = value =>
+        String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-        return String(value || "")
+    const getRootName = category => {
+        const value = category && category.rootCategory;
+        return typeof value === "object"
+            ? value.name || ""
+            : value || "";
+    };
+
+    const hasParent = category => {
+        const parent = category && category.parentCategory;
+        if (!parent) return false;
+        if (typeof parent === "string") return parent.trim() !== "";
+        return Boolean(parent._id || parent.id);
+    };
+
+    const mainCategories = categories.filter(category =>
+        category &&
+        category.name &&
+        category.isActive !== false &&
+        !hasParent(category) &&
+        normalize(getRootName(category))
+    );
+
+    mainCategories.forEach((category, index) => {
+        const rootName = getRootName(category);
+        const slug = String(category.slug || category.name)
             .toLowerCase()
-            .replace(/[^a-z0-9]/g, "");
-    }
+            .trim()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
 
-    const fixedSections = [
-        {
-            title: "SHIRTS",
-            matches: ["shirt", "shirts"]
-        },
-        {
-            title: "T-SHIRTS",
-            matches: ["tshirt", "tshirts", "tee", "tees"]
-        },
-        {
-            title: "PANT",
-            matches: ["pant", "pants", "trouser", "trousers"]
-        }
-    ];
+        if (!slug) return;
 
-    const usedCategories = [];
+        const sectionId = "category-" + slug;
 
-    fixedSections.forEach((fixed, index) => {
-
-        const category = categories.find(item => {
-
-            return (
-                fixed.matches.includes(
-                    normalize(item.name)
-                ) ||
-                fixed.matches.includes(
-                    normalize(item.slug)
-                )
-            );
-
-        });
-
-        let categoryProducts = [];
-
-        let slug = fixed.matches[0];
-
-        if (category) {
-
-            usedCategories.push(category);
-
-            slug = getSafeSlug(
-                category.slug || category.name
-            );
-
-            categoryProducts = products.filter(product =>
-                productMatchesCategory(product, category)
-            );
-        }
-
-        const section = createProductSection({
-
-            title: fixed.title,
-
-            id: `category-${slug}`,
-
-            sliderId: `categorySlider-${slug}`,
-
-            dotsId: `categoryDots-${slug}`,
-
-            products: categoryProducts
-
-        });
-
-        section.dataset.homeFixed = "true";
-
-        section.dataset.fixedOrder = String(index + 1);
-
-        container.appendChild(section);
-    });
-
-
-    /* ACCESSORIES CATEGORY */
-
-    const accessoriesCategory = categories.find(category => {
-
-        const name = normalize(category.name);
-
-        const slug = normalize(category.slug);
-
-        return (
-            name === "accessories" ||
-            name === "accessory" ||
-            slug === "accessories" ||
-            slug === "accessory"
-        );
-    });
-
-    if (accessoriesCategory) {
-        usedCategories.push(accessoriesCategory);
-    }
-
-    const accessoriesSlug = accessoriesCategory
-        ? getSafeSlug(
-            accessoriesCategory.slug ||
-            accessoriesCategory.name
-        )
-        : "accessories";
-
-    const accessoriesSection =
-        document.createElement("section");
-
-    accessoriesSection.className = "product-section";
-
-    accessoriesSection.id =
-        `category-${accessoriesSlug}`;
-
-    accessoriesSection.dataset.homeFixed = "true";
-
-    accessoriesSection.dataset.fixedOrder = "4";
-
-    accessoriesSection.innerHTML = `
-
-        <div class="section-header">
-
-            <h2>ACCESSORIES</h2>
-
-            <span class="accessories-coming-soon">
-                COMING SOON
-            </span>
-
-        </div>
-
-        <div class="accessories-coming-soon-content">
-
-            <p>HIPSTER COLLECTION</p>
-
-            <h3>COMING SOON</h3>
-
-        </div>
-
-    `;
-
-    container.appendChild(accessoriesSection);
-
-
-    /* OTHER ADMIN CATEGORIES */
-
-    categories.forEach(category => {
-
-        if (!category || !category.name) return;
-
-        if (usedCategories.includes(category)) return;
-
-        const categoryProducts = products.filter(product =>
+        // Include products assigned to this Main Category
+        // or any of its descendant Subcategories.
+        const sectionProducts = products.filter(product =>
             productMatchesCategory(product, category)
         );
 
-        if (!categoryProducts.length) return;
-
-        const slug = getSafeSlug(
-            category.slug || category.name
-        );
-
         const section = createProductSection({
-
             title: category.name,
-
-            id: `category-${slug}`,
-
-            sliderId: `categorySlider-${slug}`,
-
-            dotsId: `categoryDots-${slug}`,
-
-            products: categoryProducts
-
+            id: sectionId,
+            sliderId: "categorySlider-" + slug,
+            dotsId: "categoryDots-" + slug,
+            products: sectionProducts
         });
 
-        section.dataset.homeFixed = "false";
-
-        section.style.display = "none";
+        section.dataset.homeFixed = "true";
+        section.dataset.fixedOrder = String(index + 1);
+        section.dataset.rootCategory = normalize(rootName);
+        section.dataset.mainCategoryId = String(
+            category._id || category.id || ""
+        );
 
         container.appendChild(section);
     });
 
-
-    addAccessoriesStyles();
-
-    console.log("Fixed clothing sections rendered.");
+    console.log(
+        "Dynamic Main Category sections rendered:",
+        mainCategories.length
+    );
 }
 
+/* Checks whether a product belongs to a root category through its subcategory hierarchy. */
+function productBelongsToRoot(product, categories, rootName) {
+    if (!product || !Array.isArray(categories)) return false;
 
+    const getId = value => {
+        if (!value) return "";
+        if (typeof value === "object") {
+            return String(value._id || value.id || "");
+        }
+        return String(value);
+    };
+
+    const assignedId = getId(
+        product.category || product.categoryId || product.category_id
+    );
+
+    let current = categories.find(category =>
+        getId(category) === assignedId
+    );
+
+    const visited = new Set();
+
+    while (current && !visited.has(getId(current))) {
+        const currentId = getId(current);
+        if (currentId) visited.add(currentId);
+
+        if (
+            String(current.rootCategory || "").toLowerCase().replace(/[^a-z0-9]/g, "") ===
+            String(rootName || "").toLowerCase().replace(/[^a-z0-9]/g, "")
+        ) {
+            return true;
+        }
+
+        const parentId = getId(current.parentCategory);
+        if (!parentId) break;
+
+        current = categories.find(category =>
+            getId(category) === parentId
+        );
+    }
+
+    return false;
+}
 /* =========================================================
    4. ACCESSORIES STYLES
 ========================================================= */
@@ -558,62 +602,57 @@ function addAccessoriesStyles() {
 
 function renderBrandSections(categories, products) {
 
-    const container =
-        document.getElementById("brandSections");
-
+    const container = document.getElementById("brandSections");
     if (!container) return;
 
     container.innerHTML = "";
 
-    const clothingProducts = products.filter(product =>
-        categories.some(category =>
-            productMatchesCategory(product, category)
-        )
-    );
+    const routes = ["Clothing", "Shoes", "Accessories"];
 
-    const brandGroups = new Map();
+    routes.forEach(rootName => {
 
-    clothingProducts.forEach(product => {
+        const brandGroups = new Map();
 
-        const brandName = getBrandName(product.brand);
+        const routeProducts = (Array.isArray(products) ? products : [])
+            .filter(product =>
+                productBelongsToRoot(product, categories, rootName)
+            );
 
-        if (!brandName) return;
+        routeProducts.forEach(product => {
 
-        const key = brandName.toLowerCase();
+            const brandName = getBrandName(product.brand);
+            if (!brandName) return;
 
-        if (!brandGroups.has(key)) {
+            const key = brandName.toLowerCase();
 
-            brandGroups.set(key, {
-                name: brandName,
-                products: []
-            });
-        }
+            if (!brandGroups.has(key)) {
+                brandGroups.set(key, {
+                    name: brandName,
+                    products: []
+                });
+            }
 
-        brandGroups.get(key).products.push(product);
-    });
+            brandGroups.get(key).products.push(product);
+        });
 
-    brandGroups.forEach(brand => {
+        brandGroups.forEach(brand => {
 
-        const slug = getSafeSlug(brand.name);
+            const brandSlug = getSafeSlug(brand.name);
+            const routeSlug = getSafeSlug(rootName);
 
-        container.appendChild(
-            createProductSection({
+            container.appendChild(
+                createProductSection({
+                    title: brand.name,
+                    id: `brand-${routeSlug}-${brandSlug}`,
+                    sliderId: `brandSlider-${routeSlug}-${brandSlug}`,
+                    dotsId: `brandDots-${routeSlug}-${brandSlug}`,
+                    products: brand.products
+                })
+            );
+        });
 
-                title: brand.name,
-
-                id: `brand-${slug}`,
-
-                sliderId: `brandSlider-${slug}`,
-
-                dotsId: `brandDots-${slug}`,
-
-                products: brand.products
-
-            })
-        );
     });
 }
-
 
 /* =========================================================
    6. CREATE PRODUCT SECTION
@@ -626,202 +665,157 @@ function createProductSection({
     dotsId,
     products
 }) {
-
     const section = document.createElement("section");
-
     section.className = "product-section";
-
     section.id = id;
 
     const header = document.createElement("div");
-
     header.className = "section-header";
 
     const heading = document.createElement("h2");
-
     heading.textContent = title;
 
-    const exploreButton =
-        document.createElement("button");
-
-    exploreButton.type = "button";
-
-    exploreButton.className =
-        "shop-now-button explore-button";
-
-    exploreButton.dataset.exploreSlider = sliderId;
-
-    exploreButton.textContent = "EXPLORE";
-
     header.appendChild(heading);
+    section.appendChild(header);
 
+    if (!Array.isArray(products) || products.length === 0) {
+        const comingSoon = document.createElement("div");
+        comingSoon.className = "section-coming-soon";
+        comingSoon.innerHTML = `
+            <p>HIPSTER COLLECTION</p>
+            <h3>COMING SOON</h3>
+        `;
+        section.appendChild(comingSoon);
+        return section;
+    }
+
+    const exploreButton = document.createElement("button");
+    exploreButton.type = "button";
+    exploreButton.className = "shop-now-button explore-button";
+    exploreButton.dataset.exploreSlider = sliderId;
+    exploreButton.textContent = "EXPLORE";
     header.appendChild(exploreButton);
 
-
     const wrapper = document.createElement("div");
-
     wrapper.className = "product-slider-wrapper";
 
-
     const previous = document.createElement("button");
-
-    previous.className =
-        "slider-arrow slider-arrow-left";
-
+    previous.className = "slider-arrow slider-arrow-left";
     previous.dataset.slider = sliderId;
-
     previous.dataset.direction = "prev";
-
-    previous.setAttribute(
-        "aria-label",
-        `Previous ${title}`
-    );
-
+    previous.setAttribute("aria-label", `Previous ${title}`);
     previous.innerHTML = "&#10094;";
 
-
     const slider = document.createElement("div");
-
     slider.className = "product-slider";
-
     slider.id = sliderId;
 
     products.forEach(product => {
-
-        slider.appendChild(
-            createProductCard(product)
-        );
+        slider.appendChild(createProductCard(product));
     });
 
-
     const next = document.createElement("button");
-
-    next.className =
-        "slider-arrow slider-arrow-right";
-
+    next.className = "slider-arrow slider-arrow-right";
     next.dataset.slider = sliderId;
-
     next.dataset.direction = "next";
-
-    next.setAttribute(
-        "aria-label",
-        `Next ${title}`
-    );
-
+    next.setAttribute("aria-label", `Next ${title}`);
     next.innerHTML = "&#10095;";
 
-
     wrapper.appendChild(previous);
-
     wrapper.appendChild(slider);
-
     wrapper.appendChild(next);
-
+    section.appendChild(wrapper);
 
     const dots = document.createElement("div");
-
     dots.className = "slider-dots";
-
     dots.id = dotsId;
 
     for (let i = 0; i < 4; i++) {
-
         const dot = document.createElement("span");
-
         dot.className = i === 0
             ? "slider-dot active"
             : "slider-dot";
-
         dots.appendChild(dot);
     }
 
-
-    section.appendChild(header);
-
-    section.appendChild(wrapper);
-
     section.appendChild(dots);
-
     return section;
 }
-
-
 /* =========================================================
    7. CATEGORY MATCHING
 ========================================================= */
 
 function productMatchesCategory(product, category) {
-
     if (!product || !category) return false;
 
-    function normalize(value) {
+    const categories =
+        (window.HIPSTER_STOREFRONT_DATA &&
+         window.HIPSTER_STOREFRONT_DATA.categories) || [];
 
-        return String(value || "")
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]/g, "");
-    }
+    const normalize = value =>
+        String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-    const categoryId = String(
-        category._id || category.id || ""
+    const getId = value => {
+        if (!value) return "";
+        if (typeof value === "object") {
+            return String(value._id || value.id || "");
+        }
+        return String(value);
+    };
+
+    const targetId = getId(category);
+    const targetName = normalize(category.name);
+    const targetSlug = normalize(category.slug);
+
+    const assignedId = getId(
+        product.category || product.categoryId || product.category_id
     );
 
-    const categoryName = normalize(category.name);
+    if (!assignedId) {
+        const productCategories = Array.isArray(product.categories)
+            ? product.categories
+            : [];
 
-    const categorySlug = normalize(category.slug);
-
-    const productCategories = [
-
-        product.category,
-
-        product.categoryId,
-
-        product.category_id,
-
-        product.categories
-
-    ]
-        .flat(Infinity)
-        .filter(Boolean);
-
-    return productCategories.some(item => {
-
-        if (typeof item === "object") {
-
-            const itemId = String(
-                item._id || item.id || ""
-            );
-
-            const itemName = normalize(item.name);
-
-            const itemSlug = normalize(item.slug);
-
+        return productCategories.some(item => {
+            const itemId = getId(item);
             return (
-
-                (categoryId && itemId === categoryId) ||
-
-                (categoryName && itemName === categoryName) ||
-
-                (categorySlug && itemSlug === categorySlug)
-
+                (targetId && itemId === targetId) ||
+                normalize(item && item.name) === targetName ||
+                normalize(item && item.slug) === targetSlug
             );
+        });
+    }
+
+    let current = categories.find(item =>
+        getId(item) === assignedId
+    );
+
+    const visited = new Set();
+
+    while (current) {
+        const currentId = getId(current);
+
+        if (currentId && visited.has(currentId)) break;
+        if (currentId) visited.add(currentId);
+
+        if (
+            (targetId && currentId === targetId) ||
+            (targetName && normalize(current.name) === targetName) ||
+            (targetSlug && normalize(current.slug) === targetSlug)
+        ) {
+            return true;
         }
 
-        const value = String(item).trim();
+        const parentId = getId(current.parentCategory);
+        if (!parentId) break;
 
-        return (
-
-            (categoryId && value === categoryId) ||
-
-            normalize(value) === categoryName ||
-
-            normalize(value) === categorySlug
-
+        current = categories.find(item =>
+            getId(item) === parentId
         );
-    });
+    }
+
+    return false;
 }
-
-
 /* =========================================================
    8. BRAND NAME
 ========================================================= */
@@ -973,8 +967,8 @@ function createProductCard(product) {
     const price = Number(product.price);
 
     productPrice.textContent = Number.isFinite(price)
-        ? `৳${price.toFixed(2)}`
-        : "৳0.00";
+        ? `Ã Â§Â³${price.toFixed(2)}`
+        : "Ã Â§Â³0.00";
 
 
     productInfo.appendChild(productName);
@@ -1140,6 +1134,25 @@ function initializeStorefrontSectionFilter() {
     }
 
 
+    function showRootSections(rootName) {
+
+        hideAllSections();
+
+        const normalizedRoot = String(rootName || "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+
+        clothingContainer
+            .querySelectorAll('.product-section[data-root-category]')
+            .forEach(section => {
+                if (section.dataset.rootCategory === normalizedRoot) {
+                    section.style.display = "";
+                }
+            });
+
+        setLatestVisibility(false);
+    }
+
     /* INITIAL HOMEPAGE */
 
     showFixedSections(false);
@@ -1163,20 +1176,23 @@ function initializeStorefrontSectionFilter() {
         if (!href || !href.startsWith("#")) return;
 
 
-        /* ALL CLOTHING */
+        /* VIEW ALL ROOT CATEGORIES */
 
-        if (href === "#clothing") {
+        const rootMenuLinks = {
+            "#clothing": "Clothing",
+            "#shoes": "Shoes",
+            "#accessories": "Accessories"
+        };
+
+        if (rootMenuLinks[href]) {
 
             event.preventDefault();
 
-            showFixedSections(true);
+            showRootSections(rootMenuLinks[href]);
 
             clothingContainer.scrollIntoView({
-
                 behavior: "smooth",
-
                 block: "start"
-
             });
 
             return;
@@ -1490,7 +1506,7 @@ function initializeProductQuickView() {
                                 id="quickViewMinus"
                                 type="button"
                             >
-                                −
+                                Ã¢Ë†â€™
                             </button>
 
                             <span id="quickViewQuantity">1</span>
@@ -1832,7 +1848,7 @@ function initializeProductQuickView() {
                 if (success) {
 
                     addToBagButton.textContent =
-                        "ADDED TO BAG ✓";
+                        "ADDED TO BAG Ã¢Å“â€œ";
 
                     console.log(
                         "Added to HIPSTER Bag:",
@@ -1890,7 +1906,7 @@ function initializeProductQuickView() {
         document.getElementById(
             "quickViewPrice"
         ).textContent =
-            "৳" + Number(product.price || 0).toFixed(2);
+            "Ã Â§Â³" + Number(product.price || 0).toFixed(2);
 
 
         /* STOCK */
@@ -2206,41 +2222,21 @@ function initializeHipsterExplore() {
     addExploreStyles();
 
 
-    /* LATEST DROPS EXPLORE BUTTON */
+    /* LATEST DROPS EMPTY / EXPLORE STATE */
 
     const latestSection =
         document.getElementById("latest");
 
-    if (latestSection) {
+    const latestProductsContainer =
+        document.getElementById("latestProducts");
 
-        const header =
-            latestSection.querySelector(".section-header");
+    if (latestSection && latestProductsContainer) {
 
-        if (header) {
-
-            let latestButton =
-                header.querySelector(".explore-button");
-
-            if (!latestButton) {
-
-                latestButton =
-                    document.createElement("button");
-
-                latestButton.type = "button";
-
-                latestButton.className =
-                    "shop-now-button explore-button";
-
-                header.appendChild(latestButton);
-            }
-
-            latestButton.dataset.exploreSlider =
-                "latestProducts";
-
-            latestButton.textContent = "EXPLORE";
-        }
+        updateLatestDropsEmptyState(
+            latestProductsContainer,
+            latestProductsContainer.querySelectorAll(".product-card").length > 0
+        );
     }
-
 
     /* EXPLORE VIEW */
 
@@ -2370,16 +2366,16 @@ function initializeHipsterExplore() {
                         <input
                             type="number"
                             id="hipsterMinPrice"
-                            placeholder="Min ৳"
+                            placeholder="Min Ã Â§Â³"
                             min="0"
                         >
 
-                        <span>—</span>
+                        <span>Ã¢â‚¬â€</span>
 
                         <input
                             type="number"
                             id="hipsterMaxPrice"
-                            placeholder="Max ৳"
+                            placeholder="Max Ã Â§Â³"
                             min="0"
                         >
 
@@ -2591,7 +2587,7 @@ function initializeHipsterExplore() {
 
     /* POPULATE ADMIN FILTER DATA */
 
-    function populateExploreFilters() {
+    function populateExploreFilters(exploreCategories) {
 
         const storeData =
             window.HIPSTER_STOREFRONT_DATA || {};
@@ -2599,52 +2595,48 @@ function initializeHipsterExplore() {
         currentCategories =
             storeData.categories || [];
 
+        const allowedCategories =
+            Array.isArray(exploreCategories)
+                ? exploreCategories
+                : currentCategories;
 
         /* CATEGORIES */
 
         categorySelect.innerHTML =
-            '<option value="">All Categories</option>';
+            '<option value="">All Subcategories</option>';
 
-        currentCategories.forEach((category, index) => {
+        allowedCategories.forEach(category => {
 
             const hasProducts =
                 currentProducts.some(product =>
-
-                    productMatchesCategory(
-                        product,
-                        category
-                    )
-
+                    productMatchesCategory(product, category)
                 );
 
             if (!hasProducts) return;
 
+            const categoryIndex =
+                currentCategories.indexOf(category);
+
+            if (categoryIndex < 0) return;
+
             const option =
                 document.createElement("option");
 
-            option.value = String(index);
-
+            option.value = String(categoryIndex);
             option.textContent = category.name;
 
             categorySelect.appendChild(option);
 
         });
 
-
         /* BRANDS */
 
         const brands = [
-
             ...new Set(
-
                 currentProducts
-                    .map(product =>
-                        getBrandName(product.brand)
-                    )
+                    .map(product => getBrandName(product.brand))
                     .filter(Boolean)
-
             )
-
         ].sort();
 
         brandSelect.innerHTML =
@@ -2656,43 +2648,26 @@ function initializeHipsterExplore() {
                 document.createElement("option");
 
             option.value = brand;
-
             option.textContent = brand;
 
             brandSelect.appendChild(option);
 
         });
 
-
         /* SIZES */
 
         createFilterCheckboxes(
-
             sizesContainer,
-
-            getUniqueValues(
-                currentProducts,
-                "sizes"
-            ),
-
+            getUniqueValues(currentProducts, "sizes"),
             "size"
-
         );
-
 
         /* COLORS */
 
         createFilterCheckboxes(
-
             colorsContainer,
-
-            getUniqueValues(
-                currentProducts,
-                "colors"
-            ),
-
+            getUniqueValues(currentProducts, "colors"),
             "color"
-
         );
 
     }
@@ -2901,13 +2876,16 @@ function initializeHipsterExplore() {
 
     /* OPEN EXPLORE VIEW */
 
-    function openExplore(sliderId, title) {
+    function openExplore(sliderId, title, sectionId) {
 
         const storeData =
             window.HIPSTER_STOREFRONT_DATA || {};
 
         const allProducts =
             storeData.products || [];
+
+        currentCategories =
+            storeData.categories || [];
 
 
         /* LATEST DROP = ALL FEATURED ACTIVE PRODUCTS */
@@ -2972,7 +2950,63 @@ function initializeHipsterExplore() {
         ).textContent = title || "Explore Products";
 
 
-        populateExploreFilters();
+        /* GET ONLY THE SUBCATEGORIES FOR THIS HOMEPAGE SECTION */
+
+        const normalizeCategoryName = value =>
+            String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+        const getCategoryId = value => {
+            if (!value) return "";
+            if (typeof value === "object") {
+                return String(value._id || value.id || "");
+            }
+            return String(value);
+        };
+
+        const categoryHasParent = category =>
+            Boolean(getCategoryId(category && category.parentCategory));
+
+        let exploreCategories = [];
+
+        const sectionKey =
+            String(sectionId || "").toLowerCase();
+
+        const selectedMainCategory = currentCategories.find(category => {
+            if (!category || categoryHasParent(category)) return false;
+
+            const slug = String(category.slug || category.name || "")
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
+
+            return "category-" + slug === sectionKey;
+        });
+
+        if (selectedMainCategory) {
+
+            const mainCategoryId = getCategoryId(selectedMainCategory);
+
+            exploreCategories = currentCategories.filter(category =>
+                categoryHasParent(category) &&
+                getCategoryId(category.parentCategory) === mainCategoryId &&
+                currentProducts.some(product =>
+                    productMatchesCategory(product, category)
+                )
+            );
+
+        } else {
+
+            /* Latest Drops and other non-category sections retain relevant categories. */
+
+            exploreCategories = currentCategories.filter(category =>
+                currentProducts.some(product =>
+                    productMatchesCategory(product, category)
+                )
+            );
+
+        }
+        populateExploreFilters(exploreCategories);
 
 
         categorySelect.value = "";
@@ -3093,13 +3127,11 @@ function initializeHipsterExplore() {
             : null;
 
         openExplore(
-
             sliderId,
-
             heading
                 ? heading.textContent
-                : "Explore Products"
-
+                : "Explore Products",
+            section ? section.id : ""
         );
 
     });
