@@ -826,42 +826,32 @@
 
 
     <!-- Category Type -->
+    <div class="form-group" id="categoryLevelGroup" hidden>
 
-    <div
-        class="form-group"
-        id="categoryLevelGroup"
-        hidden
-    >
+        <input
+            type="hidden"
+            id="categoryLevel"
+            name="categoryLevel"
+            value="main"
+        >
 
-        <label for="categoryLevel">
+        <label for="categoryLevelDisplay">
             Category Type
         </label>
 
-        <select
-            id="categoryLevel"
-            name="categoryLevel"
+        <input
+            type="text"
+            id="categoryLevelDisplay"
+            value="Main Category"
+            readonly
         >
 
-            <option value="">
-                Select category type
-            </option>
-
-            <option value="main">
-                Main Category
-            </option>
-
-            <option value="subcategory">
-                Subcategory
-            </option>
-
-        </select>
-
-        <small>
-            Choose whether you want to create a main category or a subcategory.
+        <small id="categoryLevelHelp">
+            New categories created here will be main categories.
+            Use the plus icon beside a main category to create subcategories.
         </small>
 
     </div>
-
 
     <!-- Parent Category -->
 

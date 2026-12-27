@@ -274,11 +274,8 @@ const updateCategoryLevelFields = (
     selectedParentId = ""
 ) => {
 
-    const hasRootCategory =
-        Boolean(rootCategoryInput?.value);
-
     const categoryLevel =
-        categoryLevelInput?.value || "";
+        categoryLevelInput?.value || "main";
 
     const isMainCategory =
         categoryLevel === "main";
@@ -286,19 +283,18 @@ const updateCategoryLevelFields = (
     const isSubcategory =
         categoryLevel === "subcategory";
 
+    const hasRootCategory =
+        Boolean(rootCategoryInput?.value);
 
-    // Show category type only after root selection.
+
+    // Show category type after selecting a root category.
 
     if (categoryLevelGroup) {
         categoryLevelGroup.hidden = !hasRootCategory;
     }
 
-    if (categoryLevelInput) {
-        categoryLevelInput.required = hasRootCategory;
-    }
 
-
-    // Show category name only after category type selection.
+    // Category name is required for both types.
 
     if (categoryNameGroup) {
         categoryNameGroup.hidden =
@@ -338,12 +334,10 @@ const updateCategoryLevelFields = (
 
         parentCategoryInput.required =
             isSubcategory;
-
-        parentCategoryInput.disabled = false;
     }
 
 
-    // Populate parent categories for the selected root.
+    // Populate parent categories for subcategories.
 
     if (isSubcategory) {
 
@@ -355,6 +349,7 @@ const updateCategoryLevelFields = (
     } else if (parentCategoryInput) {
 
         parentCategoryInput.value = "";
+        parentCategoryInput.disabled = false;
     }
 };
 
@@ -677,6 +672,21 @@ const createCategoryRow = (
             <span class="category-expand-spacer"></span>
         `;
 
+    const addSubcategoryControl = !isSubcategory
+    ? `
+        <button
+            type="button"
+            class="category-add-subcategory-button"
+            data-action="add-subcategory"
+            data-id="${categoryId}"
+            aria-label="Add subcategory under ${categoryName}"
+            title="Add subcategory"
+        >
+            +
+        </button>
+    `
+    : "";
+
 
     row.innerHTML = `
 
@@ -701,6 +711,8 @@ const createCategoryRow = (
                     </small>
 
                 </div>
+
+                ${addSubcategoryControl}
 
             </div>
 
@@ -907,19 +919,19 @@ const openAddCategoryModal = () => {
     }
 
     categoryModalTitle.textContent =
-        "Add Category";
+        "Add Main Category";
 
     if (categoryModalDescription) {
 
         categoryModalDescription.textContent =
-            "Create a new store category.";
+            "Create a new main category for your store.";
     }
 
     categoryIdInput.value = "";
 
     rootCategoryInput.value = "";
 
-    categoryLevelInput.value = "";
+    categoryLevelInput.value = "main";
 
     categoryNameInput.value = "";
 
@@ -929,6 +941,8 @@ const openAddCategoryModal = () => {
 
     parentCategoryInput.disabled = false;
 
+    rootCategoryInput.disabled = false;
+
 
     updateCategoryLevelFields();
 
@@ -937,17 +951,13 @@ const openAddCategoryModal = () => {
         categoryStatusGroup.hidden = true;
     }
 
-    if (categoryFormError) {
+    clearFormError();
 
-        categoryFormError.textContent = "";
-
-        categoryFormError.hidden = true;
-    }
 
     if (saveCategoryButtonText) {
 
         saveCategoryButtonText.textContent =
-            "Create Category";
+            "Create Main Category";
     }
 
     if (saveCategoryButton) {
@@ -965,6 +975,107 @@ const openAddCategoryModal = () => {
     setTimeout(
         () => {
             rootCategoryInput?.focus();
+        },
+        100
+    );
+};
+
+/* =========================================================
+   OPEN ADD SUBCATEGORY MODAL
+========================================================= */
+
+const openAddSubcategoryModal = (categoryId) => {
+
+    const parentCategory = categories.find(
+        (category) => category._id === categoryId
+    );
+
+    if (!parentCategory) {
+
+        console.error(
+            "Parent category not found:",
+            categoryId
+        );
+
+        return;
+    }
+
+    if (!parentCategory.isActive) {
+
+        showErrorMessage(
+            "Activate this main category before adding subcategories."
+        );
+
+        return;
+    }
+
+
+    categoryModalTitle.textContent =
+        "Add Subcategory";
+
+    if (categoryModalDescription) {
+
+        categoryModalDescription.textContent =
+            `Create a subcategory under ${parentCategory.name}.`;
+    }
+
+
+    categoryIdInput.value = "";
+
+    rootCategoryInput.value =
+        parentCategory.rootCategory || "";
+
+    categoryLevelInput.value = "subcategory";
+
+    categoryNameInput.value = "";
+
+    categoryDescriptionInput.value = "";
+
+
+    rootCategoryInput.disabled = true;
+
+    parentCategoryInput.disabled = false;
+
+
+    updateCategoryLevelFields(
+        parentCategory._id
+    );
+
+
+    parentCategoryInput.value =
+        parentCategory._id;
+
+    parentCategoryInput.disabled = true;
+
+
+    if (categoryStatusGroup) {
+        categoryStatusGroup.hidden = true;
+    }
+
+    clearFormError();
+
+
+    if (saveCategoryButtonText) {
+
+        saveCategoryButtonText.textContent =
+            "Create Subcategory";
+    }
+
+    if (saveCategoryButton) {
+        saveCategoryButton.disabled = false;
+    }
+
+
+    categoryModal.hidden = false;
+
+    categoryModal.classList.add("is-open");
+
+    document.body.classList.add("modal-open");
+
+
+    setTimeout(
+        () => {
+            categoryNameInput?.focus();
         },
         100
     );
