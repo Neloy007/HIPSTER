@@ -1,4 +1,5 @@
-import { Router } from "express";
+﻿import { Router } from "express";
+import { syncStockReservations } from "../controllers/stockReservationController";
 
 import {
   createProduct,
@@ -27,6 +28,8 @@ router.get(
   "/",
   getProducts
 );
+
+router.post("/reservations/sync", syncStockReservations);
 
 // Get a single active product by slug
 
@@ -100,3 +103,5 @@ router.delete(
 );
 
 export default router;
+
+

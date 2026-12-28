@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+﻿import { Request, Response } from "express";
 
 import {
   createProduct as createProductService,
@@ -14,7 +14,40 @@ import {
 } from "../services/productService";
 
 import { AuthRequest } from "../middleware/authMiddleware";
+import { getReservationTotals } from "../services/stockReservationService";
 
+/* =========================================================
+   ATTACH AVAILABLE STOCK TO PRODUCT RESPONSES
+========================================================= */
+
+const attachStockAvailability = async (
+  products: any[]
+): Promise<any[]> => {
+  if (products.length === 0) return [];
+
+  const reservationTotals = await getReservationTotals(
+    products.map((product) => String(product._id))
+  );
+
+  return products.map((product) => {
+    const reservedQuantity =
+      reservationTotals.get(String(product._id)) || 0;
+
+    const productData =
+      typeof product.toObject === "function"
+        ? product.toObject()
+        : { ...product };
+
+    return {
+      ...productData,
+      reservedQuantity,
+      availableStock: Math.max(
+        0,
+        Number(product.stock || 0) - reservedQuantity
+      ),
+    };
+  });
+};
 /* =========================================================
    CREATE PRODUCT
 ========================================================= */
@@ -222,7 +255,8 @@ export const getProducts = async (
   res: Response
 ): Promise<void> => {
   try {
-    const products = await getActiveProducts();
+    const rawProducts = await getActiveProducts();
+    const products = await attachStockAvailability(rawProducts);
 
     res.status(200).json({
       success: true,
@@ -249,7 +283,8 @@ export const getAdminProducts = async (
   res: Response
 ): Promise<void> => {
   try {
-    const products = await getAllProductsForAdmin();
+    const rawProducts = await getAllProductsForAdmin();
+    const products = await attachStockAvailability(rawProducts);
 
     res.status(200).json({
       success: true,
@@ -287,7 +322,8 @@ export const getProduct = async (
       return;
     }
 
-    const product = await getProductBySlug(slug);
+    const rawProduct = await getProductBySlug(slug);
+    const [product] = await attachStockAvailability([rawProduct]);
 
     res.status(200).json({
       success: true,
@@ -328,7 +364,8 @@ export const getProductDetails = async (
       return;
     }
 
-    const product = await getProductById(id);
+    const rawProduct = await getProductById(id);
+    const [product] = await attachStockAvailability([rawProduct]);
 
     res.status(200).json({
       success: true,
@@ -647,3 +684,5 @@ export const deleteProduct = async (
     });
   }
 };
+
+

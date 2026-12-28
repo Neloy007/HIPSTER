@@ -1,10 +1,15 @@
-
+﻿
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product";
+import StockReservation from "../models/StockReservation";
 import Order from "../models/Order";
 import User from "../models/User";
 import { AuthRequest } from "../middleware/authMiddleware";
+import {
+  lockProductsForTransaction,
+  deleteCartReservations,
+} from "../services/stockReservationService";
 
 /* =========================================================
    CREATE ORDER - CASH ON DELIVERY
@@ -14,11 +19,6 @@ export const createOrder = async (
   req: AuthRequest,
   res: Response
 ) => {
-  const reservedProducts: {
-    productId: string;
-    quantity: number;
-  }[] = [];
-
   try {
     if (!req.user || req.user.role !== "CUSTOMER") {
       return res.status(403).json({
@@ -27,7 +27,9 @@ export const createOrder = async (
       });
     }
 
-    const account = await User.findById(req.user.id).select("name email role");
+    const account = await User.findById(req.user.id).select(
+      "name email role"
+    );
 
     if (!account || account.role !== "CUSTOMER") {
       return res.status(403).json({
@@ -40,9 +42,19 @@ export const createOrder = async (
       customer,
       shippingAddress,
       items,
+      reservationCartId,
     } = req.body;
 
-    // CUSTOMER VALIDATION
+    if (
+      typeof reservationCartId !== "string" ||
+      !/^[a-zA-Z0-9_-]{8,128}$/.test(reservationCartId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid stock reservation cart ID is required",
+      });
+    }
+
     if (!customer?.phone?.trim()) {
       return res.status(400).json({
         success: false,
@@ -50,7 +62,6 @@ export const createOrder = async (
       });
     }
 
-    // ADDRESS VALIDATION
     if (
       !shippingAddress?.address?.trim() ||
       !shippingAddress?.city?.trim()
@@ -61,7 +72,6 @@ export const createOrder = async (
       });
     }
 
-    // ITEMS VALIDATION
     if (
       !Array.isArray(items) ||
       items.length === 0 ||
@@ -73,7 +83,6 @@ export const createOrder = async (
       });
     }
 
-    // VALIDATE PRODUCT IDS AND QUANTITIES
     const quantityMap = new Map<string, number>();
 
     for (const item of items) {
@@ -98,7 +107,17 @@ export const createOrder = async (
       );
     }
 
-    // GET REAL PRODUCTS FROM DATABASE
+    if (
+      Array.from(quantityMap.values()).some(
+        (quantity) => quantity > 99
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Maximum quantity per product is 99",
+      });
+    }
+
     const productIds = Array.from(quantityMap.keys());
 
     const products = await Product.find({
@@ -113,7 +132,7 @@ export const createOrder = async (
       });
     }
 
-    // BUILD ORDER ITEMS USING DATABASE DATA
+    // Build order items using database values.
     const orderItems = [];
 
     for (const item of items) {
@@ -130,7 +149,6 @@ export const createOrder = async (
 
       const quantity = Number(item.quantity);
 
-      // SIZE VALIDATION
       if (
         item.size &&
         !product.sizes.includes(item.size)
@@ -141,7 +159,6 @@ export const createOrder = async (
         });
       }
 
-      // COLOR VALIDATION
       let selectedColor;
 
       if (item.color) {
@@ -180,60 +197,20 @@ export const createOrder = async (
       });
     }
 
-    // CALCULATE TOTAL
     const subtotal = orderItems.reduce(
       (total, item) => total + item.subtotal,
       0
     );
 
-const deliveryCharge = 0;
+    const deliveryCharge = 0;
     const total = subtotal + deliveryCharge;
 
-    // RESERVE STOCK
-    for (const [productId, quantity] of quantityMap) {
-      const updatedProduct = await Product.findOneAndUpdate(
-        {
-          _id: productId,
-          isActive: true,
-          stock: { $gte: quantity },
-        },
-        {
-          $inc: { stock: -quantity },
-        },
-        {
-          new: true,
-        }
-      );
-
-      if (!updatedProduct) {
-        // RESTORE PREVIOUSLY RESERVED STOCK
-        for (const reserved of reservedProducts) {
-          await Product.updateOne(
-            { _id: reserved.productId },
-            { $inc: { stock: reserved.quantity } }
-          );
-        }
-
-        return res.status(400).json({
-          success: false,
-          message: "Insufficient stock for one or more products",
-        });
-      }
-
-      reservedProducts.push({
-        productId,
-        quantity,
-      });
-    }
-
-    // GENERATE ORDER NUMBER
     const orderNumber =
       `HIP-${Date.now()}-${Math.floor(
         1000 + Math.random() * 9000
       )}`;
 
-    // CREATE ORDER
-    const order = await Order.create({
+    const orderData = {
       orderNumber,
       user: account._id,
 
@@ -256,10 +233,103 @@ const deliveryCharge = 0;
       deliveryCharge,
       total,
 
-      paymentMethod: "cod",
-      paymentStatus: "pending",
-      status: "pending",
-    });
+      paymentMethod: "cod" as const,
+      paymentStatus: "pending" as const,
+      status: "pending" as const,
+    };
+
+    // STOCK DECREMENT + ORDER CREATION + RESERVATION CONSUMPTION
+    // All three operations succeed or roll back together.
+    const session = await mongoose.startSession();
+    let order: any = null;
+
+    try {
+      await session.withTransaction(async () => {
+        // Serialize stock operations for these products.
+        await lockProductsForTransaction(
+          session,
+          productIds
+        );
+
+        // Read every active reservation belonging to this cart.
+        const activeReservations = await StockReservation.find({
+          cartId: reservationCartId,
+          expiresAt: { $gt: new Date() },
+        })
+          .session(session)
+          .lean();
+
+        const reservationMap = new Map<string, number>();
+
+        for (const reservation of activeReservations) {
+          const id = String(reservation.product);
+
+          reservationMap.set(
+            id,
+            (reservationMap.get(id) || 0) +
+              Number(reservation.quantity)
+          );
+        }
+
+        // Require an exact match: no missing or extra products.
+        if (reservationMap.size !== quantityMap.size) {
+          throw new Error(
+            "Cart reservation does not match checkout items. Please refresh your bag."
+          );
+        }
+
+        for (const [productId, quantity] of quantityMap) {
+          if (reservationMap.get(productId) !== quantity) {
+            throw new Error(
+              "Reserved quantities changed. Please refresh your bag."
+            );
+          }
+        }
+
+        // Decrement original MongoDB stock exactly once.
+        for (const [productId, quantity] of quantityMap) {
+          const stockUpdate = await Product.updateOne(
+            {
+              _id: productId,
+              isActive: true,
+              stock: { $gte: quantity },
+            },
+            {
+              $inc: { stock: -quantity },
+            },
+            {
+              session,
+            }
+          );
+
+          if (stockUpdate.modifiedCount !== 1) {
+            throw new Error(
+              "Insufficient stock for one or more products."
+            );
+          }
+        }
+
+        // Create order inside the same transaction.
+        const createdOrders = await Order.create(
+          [orderData],
+          { session }
+        );
+
+        order = createdOrders[0];
+
+        // Consume reservations only after successful order creation.
+        await deleteCartReservations(
+          reservationCartId,
+          session
+        );
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    if (!order) {
+      throw new Error("Order transaction did not complete.");
+    }
 
     return res.status(201).json({
       success: true,
@@ -267,30 +337,26 @@ const deliveryCharge = 0;
       order,
     });
   } catch (error) {
-    // RESTORE RESERVED STOCK IF ORDER CREATION FAILS
-    for (const reserved of reservedProducts) {
-      try {
-        await Product.updateOne(
-          { _id: reserved.productId },
-          { $inc: { stock: reserved.quantity } }
-        );
-      } catch (restoreError) {
-        console.error(
-          "Stock restoration failed:",
-          restoreError
-        );
-      }
-    }
-
     console.error("Create order error:", error);
 
-    return res.status(500).json({
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to place order";
+
+    const isConflict =
+      /reservation|reserved|stock|available|checkout items/i.test(
+        message
+      );
+
+    return res.status(isConflict ? 409 : 500).json({
       success: false,
-      message: "Failed to place order",
+      message: isConflict
+        ? message
+        : "Failed to place order",
     });
   }
 };
-
 /* =========================================================
    CUSTOMER - GET MY ACCOUNT ORDERS
 ========================================================= */
@@ -487,4 +553,5 @@ export const updateOrderStatus = async (
     });
   }
 };
+
 

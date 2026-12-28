@@ -1,6 +1,8 @@
-import Product, { IProduct } from "../models/Product";
+﻿import Product, { IProduct } from "../models/Product";
 import Category from "../models/Category";
-import { Types } from "mongoose";
+import StockReservation from "../models/StockReservation";
+import StockReservationLock from "../models/StockReservationLock";
+import mongoose, { Types } from "mongoose";
 
 /* =========================================================
    CREATE PRODUCT DATA
@@ -444,7 +446,7 @@ export const updateProduct = async (
       );
     }
 
-    product.stock = data.stock;
+    // Stock is assigned safely inside the reservation transaction below.
   }
 
   /* -------------------------------------------------------
@@ -492,10 +494,65 @@ export const updateProduct = async (
   }
 
   /* -------------------------------------------------------
-     SAVE
+     SAVE WITH ACTIVE RESERVATION PROTECTION
   ------------------------------------------------------- */
 
-  await product.save();
+  if (data.stock !== undefined) {
+    const requestedStock = data.stock;
+    const session = await mongoose.startSession();
+
+    try {
+      await session.withTransaction(async () => {
+        const productObjectId = new Types.ObjectId(productId);
+
+        await StockReservationLock.updateOne(
+          { product: productObjectId },
+          {
+            $setOnInsert: { product: productObjectId },
+            $inc: { version: 1 },
+          },
+          {
+            upsert: true,
+            session,
+          }
+        );
+
+        const activeReservations =
+          await StockReservation.aggregate([
+            {
+              $match: {
+                product: productObjectId,
+                expiresAt: { $gt: new Date() },
+              },
+            },
+            {
+              $group: {
+                _id: null,
+                total: { $sum: "$quantity" },
+              },
+            },
+          ]).session(session);
+
+        const reservedQuantity = Number(
+          activeReservations[0]?.total || 0
+        );
+
+        if (requestedStock < reservedQuantity) {
+          throw new Error(
+            `Cannot set stock below ${reservedQuantity}. ` +
+            `${reservedQuantity} item(s) are currently reserved.`
+          );
+        }
+
+        product.stock = requestedStock;
+        await product.save({ session });
+      });
+    } finally {
+      await session.endSession();
+    }
+  } else {
+    await product.save();
+  }
 
   return product;
 };
@@ -547,3 +604,6 @@ export const deleteProduct = async (
 
   return deletedProduct;
 };
+
+
+
