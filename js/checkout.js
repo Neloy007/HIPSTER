@@ -340,7 +340,37 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
 
         invoiceSection.innerHTML = `
-            <div class="invoice-top">
+            <style>
+    #invoiceCloseButton {
+        position: fixed;
+        top: 18px;
+        right: 22px;
+        z-index: 10000;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 50%;
+        background: #111;
+        color: #fff;
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @media print {
+        #invoiceCloseButton {
+            display: none !important;
+        }
+    }
+</style>
+
+<button type="button" id="invoiceCloseButton"
+        aria-label="Close invoice" title="Back to homepage">×</button>
+
+<div class="invoice-top">
                 <div>
                     <div class="invoice-brand">HIPSTER</div>
                     <div class="invoice-label">FASHION & LIFESTYLE</div>
@@ -432,7 +462,12 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("invoiceDownloadButton")
             ?.addEventListener("click", () => window.print());
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("invoiceCloseButton")
+    ?.addEventListener("click", () => {
+        window.location.replace("index.html");
+    });
+
+window.scrollTo({ top: 0, behavior: "smooth" });
     }
     /* =====================================================
        SUBMIT ORDER

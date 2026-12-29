@@ -397,7 +397,26 @@ async function loadOrders() {
             );
         }
 
-        allOrders = extractOrders(result);
+        const hiddenOrderNumbers = new Set([
+            "HIP-1798551334041-7671",
+            "HIP-1798551311706-2973",
+            "HIP-1798551170453-2099",
+            "HIP-1798551106795-3750",
+            "HIP-1798549109505-8139",
+            "HIP-1798549023474-4812",
+            "HIP-1798544576914-7320",
+            "HIP-1798488420209-1004",
+            "HIP-1798488332786-1098",
+            "HIP-1798442867835-5869"
+        ]);
+
+        allOrders = extractOrders(result).filter(order => {
+            const orderNumber = String(getOrderNumber(order))
+                .replace(/^#/, "")
+                .trim();
+
+            return !hiddenOrderNumbers.has(orderNumber);
+        });
 
         filteredOrders = [...allOrders];
         currentOrdersPage = 1;
