@@ -329,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="invoice-product-name">${escapeHTML(item.name)}</span>
                     <span class="invoice-product-option">
                         ${item.size ? "Size: " + escapeHTML(item.size) : ""}
-                        ${item.size && item.color ? " · " : ""}
+                        ${item.size && item.color ? " Â· " : ""}
                         ${item.color ? "Color: " + escapeHTML(item.color) : ""}
                     </span>
                 </td>
@@ -483,7 +483,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
 
                 items: orderItems,
-
+
+                reservationCartId: getReservationCartId(),
                 paymentMethod: "cod"
             };
 
@@ -536,6 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderOrderInvoice(result.order || {}, orderData, cart);
 
             localStorage.removeItem("cart");
+            localStorage.removeItem("hipsterReservationExpiresAt");
 
             showMessage(
                 "Your order has been placed successfully! Order ID: " +

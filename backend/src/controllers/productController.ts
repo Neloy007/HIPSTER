@@ -284,7 +284,7 @@ export const getAdminProducts = async (
 ): Promise<void> => {
   try {
     const rawProducts = await getAllProductsForAdmin();
-    const products = await attachStockAvailability(rawProducts);
+    const products = rawProducts;
 
     res.status(200).json({
       success: true,
@@ -684,5 +684,6 @@ export const deleteProduct = async (
     });
   }
 };
+
 
 

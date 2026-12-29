@@ -1,4 +1,3 @@
-﻿
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product";
@@ -13,6 +12,10 @@ import {
 
 /* =========================================================
    CREATE ORDER - CASH ON DELIVERY
+   IMPORTANT:
+   - Order placement does NOT deduct MongoDB stock.
+   - Active cart reservation remains until Admin confirms,
+     cancels, or the reservation expires.
 ========================================================= */
 
 export const createOrder = async (
@@ -55,7 +58,10 @@ export const createOrder = async (
       });
     }
 
-    if (!customer?.phone?.trim()) {
+    if (
+      typeof customer?.phone !== "string" ||
+      !customer.phone.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: "Customer phone is required",
@@ -63,8 +69,10 @@ export const createOrder = async (
     }
 
     if (
-      !shippingAddress?.address?.trim() ||
-      !shippingAddress?.city?.trim()
+      typeof shippingAddress?.address !== "string" ||
+      !shippingAddress.address.trim() ||
+      typeof shippingAddress?.city !== "string" ||
+      !shippingAddress.city.trim()
     ) {
       return res.status(400).json({
         success: false,
@@ -132,8 +140,7 @@ export const createOrder = async (
       });
     }
 
-    // Build order items using database values.
-    const orderItems = [];
+    const orderItems: any[] = [];
 
     for (const item of items) {
       const product = products.find(
@@ -159,13 +166,17 @@ export const createOrder = async (
         });
       }
 
-      let selectedColor;
+      let selectedColor: { name: string; hex: string } | undefined;
 
       if (item.color) {
         selectedColor = product.colors.find(
           (color) =>
             color.name.toLowerCase() ===
-            String(item.color.name).toLowerCase()
+            String(
+              typeof item.color === "string"
+                ? item.color
+                : item.color.name
+            ).toLowerCase()
         );
 
         if (!selectedColor) {
@@ -179,26 +190,19 @@ export const createOrder = async (
       orderItems.push({
         product: product._id,
         name: product.name,
-        slug: product.slug,
-        sku: product.sku,
         image: product.images[0] || "",
         price: product.price,
         quantity,
         ...(item.size ? { size: item.size } : {}),
         ...(selectedColor
-          ? {
-              color: {
-                name: selectedColor.name,
-                hex: selectedColor.hex,
-              },
-            }
+          ? { color: selectedColor.name }
           : {}),
-        subtotal: product.price * quantity,
       });
     }
 
     const subtotal = orderItems.reduce(
-      (total, item) => total + item.subtotal,
+      (total, item) =>
+        total + item.price * item.quantity,
       0
     );
 
@@ -223,7 +227,6 @@ export const createOrder = async (
       shippingAddress: {
         address: shippingAddress.address.trim(),
         city: shippingAddress.city.trim(),
-        area: shippingAddress.area?.trim() || undefined,
         postalCode:
           shippingAddress.postalCode?.trim() || undefined,
       },
@@ -236,22 +239,34 @@ export const createOrder = async (
       paymentMethod: "cod" as const,
       paymentStatus: "pending" as const,
       status: "pending" as const,
+
+      reservationCartId,
+      stockDeducted: false,
     };
 
-    // STOCK DECREMENT + ORDER CREATION + RESERVATION CONSUMPTION
-    // All three operations succeed or roll back together.
     const session = await mongoose.startSession();
     let order: any = null;
 
     try {
       await session.withTransaction(async () => {
-        // Serialize stock operations for these products.
         await lockProductsForTransaction(
           session,
           productIds
         );
 
-        // Read every active reservation belonging to this cart.
+        // Prevent duplicate orders from the same active cart.
+        const existingOrder = await Order.findOne({
+          reservationCartId,
+          status: { $ne: "cancelled" },
+        }).session(session);
+
+        if (existingOrder) {
+          throw new Error(
+            "An order has already been created from this cart."
+          );
+        }
+
+        // Check that this cart still owns its active reservations.
         const activeReservations = await StockReservation.find({
           cartId: reservationCartId,
           expiresAt: { $gt: new Date() },
@@ -271,10 +286,9 @@ export const createOrder = async (
           );
         }
 
-        // Require an exact match: no missing or extra products.
         if (reservationMap.size !== quantityMap.size) {
           throw new Error(
-            "Cart reservation does not match checkout items. Please refresh your bag."
+            "Cart reservation expired or does not match checkout items. Please refresh your bag."
           );
         }
 
@@ -286,42 +300,17 @@ export const createOrder = async (
           }
         }
 
-        // Decrement original MongoDB stock exactly once.
-        for (const [productId, quantity] of quantityMap) {
-          const stockUpdate = await Product.updateOne(
-            {
-              _id: productId,
-              isActive: true,
-              stock: { $gte: quantity },
-            },
-            {
-              $inc: { stock: -quantity },
-            },
-            {
-              session,
-            }
-          );
+        // IMPORTANT:
+        // No Product.stock update here.
+        // No reservation deletion here.
+        // Stock remains unchanged until Admin confirms.
 
-          if (stockUpdate.modifiedCount !== 1) {
-            throw new Error(
-              "Insufficient stock for one or more products."
-            );
-          }
-        }
-
-        // Create order inside the same transaction.
         const createdOrders = await Order.create(
           [orderData],
           { session }
         );
 
         order = createdOrders[0];
-
-        // Consume reservations only after successful order creation.
-        await deleteCartReservations(
-          reservationCartId,
-          session
-        );
       });
     } finally {
       await session.endSession();
@@ -345,7 +334,7 @@ export const createOrder = async (
         : "Failed to place order";
 
     const isConflict =
-      /reservation|reserved|stock|available|checkout items/i.test(
+      /reservation|reserved|stock|available|checkout items|already been created/i.test(
         message
       );
 
@@ -357,6 +346,7 @@ export const createOrder = async (
     });
   }
 };
+
 /* =========================================================
    CUSTOMER - GET MY ACCOUNT ORDERS
 ========================================================= */
@@ -393,6 +383,7 @@ export const getMyOrders = async (
     });
   }
 };
+
 /* =========================================================
    CUSTOMER - TRACK ORDER
 ========================================================= */
@@ -431,7 +422,8 @@ export const getCustomerOrderTracking = async (
     if (!order) {
       return res.status(404).json({
         success: false,
-        message: "Order not found. Check your order number and phone number.",
+        message:
+          "Order not found. Check your order number and phone number.",
       });
     }
 
@@ -448,6 +440,7 @@ export const getCustomerOrderTracking = async (
     });
   }
 };
+
 /* =========================================================
    GET ALL ADMIN ORDERS
 ========================================================= */
@@ -479,79 +472,305 @@ export const getAdminOrders = async (
 
 /* =========================================================
    ADMIN - UPDATE ORDER STATUS
+
+   Confirm / Processing / Shipped / Delivered:
+   - Deduct stock once.
+   - Consume cart reservation.
+
+   Pending cancellation:
+   - Release reservation.
+   - Do not change MongoDB stock.
+
+   Confirmed cancellation:
+   - Restore stock once.
+
+   Duplicate status requests:
+   - Never deduct or restore stock twice.
 ========================================================= */
 
 export const updateOrderStatus = async (
   req: Request,
   res: Response
 ) => {
+  const orderId = req.params.orderId;
+  const { status } = req.body;
+
+  const allowedStatuses = [
+    "pending",
+    "confirmed",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ];
+
+  if (
+    typeof orderId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(orderId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID",
+    });
+  }
+
+  if (
+    typeof status !== "string" ||
+    !allowedStatuses.includes(status)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order status",
+    });
+  }
+
+  const session = await mongoose.startSession();
+  let updatedOrder: any = null;
+
   try {
-    const orderId = req.params.orderId;
-    const { status } = req.body;
+    await session.withTransaction(async () => {
+      const order = await Order.findById(orderId).session(session);
 
-    if (typeof orderId !== "string") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid order ID",
-      });
-    }
-
-    const allowedStatuses = [
-      "pending",
-      "confirmed",
-      "processing",
-      "shipped",
-      "delivered",
-      "cancelled",
-    ];
-
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid order ID",
-      });
-    }
-
-    if (
-      typeof status !== "string" ||
-      !allowedStatuses.includes(status)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid order status",
-      });
-    }
-
-    const order = await Order.findByIdAndUpdate(
-      orderId,
-      { $set: { status } },
-      {
-        new: true,
-        runValidators: true,
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
       }
-    );
 
-    if (!order) {
+      // Cancelled orders cannot be reopened.
+      if (
+        order.status === "cancelled" &&
+        status !== "cancelled"
+      ) {
+        throw new Error(
+          "A cancelled order cannot be reopened."
+        );
+      }
+
+      // Repeated cancellation is safe.
+      if (
+        order.status === "cancelled" &&
+        status === "cancelled"
+      ) {
+        updatedOrder = order;
+        return;
+      }
+
+      const productQuantities = new Map<string, number>();
+
+      for (const item of order.items) {
+        const productId = String(item.product);
+
+        productQuantities.set(
+          productId,
+          (productQuantities.get(productId) || 0) +
+            Number(item.quantity)
+        );
+      }
+
+      const productIds = Array.from(
+        productQuantities.keys()
+      );
+
+      const requiresStockDeduction = [
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+      ].includes(status);
+
+      // Deduct stock only when the order first becomes committed.
+      if (requiresStockDeduction && !order.stockDeducted) {
+        await lockProductsForTransaction(
+          session,
+          productIds
+        );
+
+        // Every order must have its own valid active reservation.
+        if (
+          typeof order.reservationCartId !== "string" ||
+          !/^[a-zA-Z0-9_-]{8,128}$/.test(order.reservationCartId)
+        ) {
+          throw new Error(
+            "Stock reservation is missing. This order cannot be confirmed."
+          );
+        }
+
+        const activeReservations = await StockReservation.find({
+          cartId: order.reservationCartId,
+          expiresAt: { $gt: new Date() },
+        })
+          .session(session)
+          .lean();
+
+        const reservationMap = new Map<string, number>();
+
+        for (const reservation of activeReservations) {
+          const id = String(reservation.product);
+
+          reservationMap.set(
+            id,
+            (reservationMap.get(id) || 0) +
+              Number(reservation.quantity)
+          );
+        }
+
+        if (reservationMap.size !== productQuantities.size) {
+          throw new Error(
+            "Stock reservation expired or is missing. This order cannot be confirmed."
+          );
+        }
+
+        for (const [productId, quantity] of productQuantities) {
+          if (reservationMap.get(productId) !== quantity) {
+            throw new Error(
+              "Stock reservation does not match this order."
+            );
+          }
+        }
+
+        // Exclude this order's reservation and protect other customers' reservations.
+        const otherReservations = await StockReservation.aggregate([
+          {
+            $match: {
+              product: {
+                $in: productIds.map(
+                  (id) => new mongoose.Types.ObjectId(id)
+                ),
+              },
+              cartId: { $ne: order.reservationCartId },
+              expiresAt: { $gt: new Date() },
+            },
+          },
+          {
+            $group: {
+              _id: "$product",
+              reservedQuantity: { $sum: "$quantity" },
+            },
+          },
+        ]).session(session);
+
+        const otherReservationMap = new Map<string, number>(
+          otherReservations.map((entry) => [
+            String(entry._id),
+            Number(entry.reservedQuantity),
+          ])
+        );
+
+        // Deduct only stock that is not reserved by other customers.
+        for (const [productId, quantity] of productQuantities) {
+          const otherReserved =
+            otherReservationMap.get(productId) || 0;
+
+          const stockUpdate = await Product.updateOne(
+            {
+              _id: productId,
+              stock: { $gte: quantity + otherReserved },
+            },
+            {
+              $inc: { stock: -quantity },
+            },
+            { session }
+          );
+
+          if (stockUpdate.modifiedCount !== 1) {
+            throw new Error(
+              "Insufficient available stock after protecting other customers' reservations. Order cannot be confirmed."
+            );
+          }
+        }
+
+        order.stockDeducted = true;
+
+        // Reservation is consumed only after successful confirmation.
+        if (order.reservationCartId) {
+          await deleteCartReservations(
+            order.reservationCartId,
+            session
+          );
+        }
+      }
+
+      // Cancellation: restore only if stock was previously deducted.
+      if (status === "cancelled") {
+        if (order.stockDeducted) {
+          await lockProductsForTransaction(
+            session,
+            productIds
+          );
+
+          for (const [productId, quantity] of productQuantities) {
+            const restoreResult = await Product.updateOne(
+              { _id: productId },
+              {
+                $inc: { stock: quantity },
+              },
+              { session }
+            );
+
+            if (restoreResult.matchedCount !== 1) {
+              throw new Error(
+                "A product could not be found while restoring stock."
+              );
+            }
+          }
+
+          order.stockDeducted = false;
+        }
+
+        // Pending cancellation releases reservation without stock change.
+        if (order.reservationCartId) {
+          await deleteCartReservations(
+            order.reservationCartId,
+            session
+          );
+        }
+      }
+
+      // Do not allow a committed order to return to pending.
+      if (
+        status === "pending" &&
+        order.status !== "pending"
+      ) {
+        throw new Error(
+          "A confirmed order cannot return to pending."
+        );
+      }
+
+      order.status = status as typeof order.status;
+
+      await order.save({ session });
+
+      updatedOrder = order;
+    });
+
+    if (!updatedOrder) {
+      throw new Error("Order status transaction did not complete.");
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      order: updatedOrder,
+    });
+  } catch (error) {
+    console.error("Update order status error:", error);
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to update order status";
+
+    if (message === "ORDER_NOT_FOUND") {
       return res.status(404).json({
         success: false,
         message: "Order not found",
       });
     }
 
-    return res.status(200).json({
-      success: true,
-      message: "Order status updated successfully",
-      order,
-    });
-
-  } catch (error) {
-    console.error("Update order status error:", error);
-
-    return res.status(500).json({
+    return res.status(409).json({
       success: false,
-      message: "Failed to update order status",
+      message,
     });
+  } finally {
+    await session.endSession();
   }
 };
-
-

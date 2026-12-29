@@ -6,6 +6,11 @@
 
 document.addEventListener("DOMContentLoaded", () => {
     renderCartPage();
+    initializeReservationCountdown();
+
+    document.addEventListener("hipsterStockReservationUpdated", () => {
+        updateReservationCountdown();
+    });
 
     const cartItems = document.getElementById("cartItems");
 
@@ -34,6 +39,72 @@ document.getElementById("checkoutButton")
    GET CART
 ========================================================= */
 
+/* =========================================================
+   STOCK RESERVATION COUNTDOWN
+========================================================= */
+
+let reservationCountdownInterval = null;
+
+function initializeReservationCountdown() {
+    updateReservationCountdown();
+
+    if (reservationCountdownInterval) {
+        clearInterval(reservationCountdownInterval);
+    }
+
+    reservationCountdownInterval = setInterval(
+        updateReservationCountdown,
+        1000
+    );
+}
+
+function updateReservationCountdown() {
+    const container = document.getElementById("reservationCountdown");
+    const label = document.getElementById("reservationCountdownLabel");
+    const time = document.getElementById("reservationCountdownTime");
+
+    if (!container || !label || !time) return;
+
+    const cart = getCart();
+    const expiresAt = localStorage.getItem("hipsterReservationExpiresAt");
+
+    if (!cart.length || !expiresAt) {
+        container.style.display = "none";
+        return;
+    }
+
+    const expiryTime = Date.parse(expiresAt);
+
+    if (Number.isNaN(expiryTime)) {
+        container.style.display = "none";
+        return;
+    }
+
+    const remainingSeconds = Math.max(
+        0,
+        Math.ceil((expiryTime - Date.now()) / 1000)
+    );
+
+    container.style.display = "block";
+
+    if (remainingSeconds <= 0) {
+        label.textContent = "Your stock reservation has expired.";
+        time.textContent = "00:00";
+        time.style.color = "#b00020";
+        return;
+    }
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    label.textContent = "Your items are reserved for";
+    time.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+    time.style.color = "inherit";
+}
+
 function getCart() {
     try {
         const cart = JSON.parse(localStorage.getItem("cart"));
@@ -58,7 +129,7 @@ function saveCart(cart) {
 ========================================================= */
 
 function formatPrice(price) {
-    return "৳" + (Number(price) || 0).toLocaleString("en-BD");
+    return "\u09F3" + (Number(price) || 0).toLocaleString("en-BD");
 }
 
 
@@ -125,7 +196,7 @@ function renderCartPage() {
                     ` : ""}
 
                     <div class="quantity-control">
-                        <button data-action="decrease" data-index="${index}" aria-label="Decrease quantity">−</button>
+                        <button data-action="decrease" data-index="${index}" aria-label="Decrease quantity">&#8722;</button>
 
                         <span>${quantity}</span>
 
@@ -158,45 +229,83 @@ function renderCartPage() {
 }
 
 
+let isCartActionPending = false;
+
 /* =========================================================
    CART ACTIONS
 ========================================================= */
 
-function handleCartActions(event) {
-    const button = event.target.closest("button[data-action]");
+async function handleCartActions(event) {
+    if (isCartActionPending) return;
 
+    const button = event.target.closest("button[data-action]");
     if (!button) return;
 
     const action = button.dataset.action;
     const index = Number(button.dataset.index);
 
-    const cart = getCart();
+    const previousCart = getCart();
 
-    if (!Number.isInteger(index) || !cart[index]) return;
+    if (!Number.isInteger(index) || !previousCart[index]) return;
+    if (!["increase", "decrease", "remove"].includes(action)) return;
+
+    if (typeof syncStockReservations !== "function") {
+        alert("Stock reservation service is unavailable. Please refresh the page.");
+        return;
+    }
+
+    const candidateCart = previousCart.map(item => ({ ...item }));
 
     if (action === "increase") {
-        cart[index].quantity =
-            (Number(cart[index].quantity) || 1) + 1;
+        const nextQuantity = (Number(candidateCart[index].quantity) || 1) + 1;
+
+        if (nextQuantity > 99) {
+            alert("Maximum quantity per product is 99.");
+            return;
+        }
+
+        candidateCart[index].quantity = nextQuantity;
     }
 
     if (action === "decrease") {
-        cart[index].quantity =
-            (Number(cart[index].quantity) || 1) - 1;
+        candidateCart[index].quantity =
+            (Number(candidateCart[index].quantity) || 1) - 1;
 
-        if (cart[index].quantity <= 0) {
-            cart.splice(index, 1);
+        if (candidateCart[index].quantity <= 0) {
+            candidateCart.splice(index, 1);
         }
     }
 
     if (action === "remove") {
-        cart.splice(index, 1);
+        candidateCart.splice(index, 1);
     }
 
-    saveCart(cart);
+    isCartActionPending = true;
+
+    // Update the Bag immediately without waiting for the server.
+    saveCart(candidateCart);
     renderCartPage();
+
+    try {
+        await syncStockReservations(candidateCart);
+
+        document.dispatchEvent(
+            new CustomEvent("hipsterStockReservationUpdated")
+        );
+
+    } catch (error) {
+        console.error("Cart update failed:", error);
+
+        // Restore the previous Bag if server synchronization fails.
+        saveCart(previousCart);
+        renderCartPage();
+
+        alert(error.message || "Could not update your bag. Please try again.");
+
+    } finally {
+        isCartActionPending = false;
+    }
 }
-
-
 /* =========================================================
    HTML ESCAPE
 ========================================================= */
@@ -214,3 +323,9 @@ function escapeHTML(value) {
         return entities[character];
     });
 }
+
+
+
+
+
+

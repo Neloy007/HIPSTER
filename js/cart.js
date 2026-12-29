@@ -12,8 +12,10 @@
     const ANIMATION_DURATION = 850;
 
     let isAnimating = false;
+    let isAddingToBag = false;
     let activeAnimation = null;
     let animationTimer = null;
+    let activeAnimationElement = null;
 
     /* =====================================================
        CART STORAGE
@@ -41,9 +43,7 @@
     function updateBagCount() {
         const cart = getCart();
 
-        const total = cart.reduce((sum, item) => {
-            return sum + (Number(item.quantity) || 0);
-        }, 0);
+        const total = cart.length;
 
         document.querySelectorAll(".cart-count, #cartCount")
             .forEach(element => {
@@ -152,7 +152,7 @@
             toast.id = "hipsterBagToast";
 
             toast.innerHTML = `
-                <span class="success-icon">✓</span>
+                <span class="success-icon">&#10003;</span>
                 <span>Added to Bag</span>
             `;
 
@@ -178,6 +178,7 @@
 
     function animateBagFeedback() {
         const bagButton = document.getElementById("bagButton");
+    const quickViewAddButton = root?.querySelector(".quick-view-add");
 
         if (!bagButton) return;
 
@@ -231,185 +232,171 @@
     ===================================================== */
 
     function finishAnimation(showSuccess = true) {
-        if (animationTimer) {
-            clearTimeout(animationTimer);
-            animationTimer = null;
-        }
-
-        if (activeAnimation) {
-            try {
-                activeAnimation.cancel();
-            } catch (error) {}
-
-            activeAnimation = null;
-        }
-
-        const root = document.getElementById("hipsterQuickView");
-        const card = root?.querySelector(".quick-view-modal");
-        const backdrop = root?.querySelector(".quick-view-backdrop");
-
-        if (card) {
-            card.style.transform = "";
-            card.style.opacity = "";
-            card.style.filter = "";
-            card.style.transformOrigin = "";
-            card.style.willChange = "";
-        }
-
-        if (backdrop) {
-            backdrop.style.opacity = "";
-            backdrop.style.transition = "";
-        }
-
-        if (root) {
-            root.style.pointerEvents = "";
-        }
-
-        closeQuickView();
-
-        isAnimating = false;
-
-        animateBagFeedback();
-
-        if (showSuccess) {
-            showAddedToBagToast();
-        }
-
-        notifyAnimationFinished();
+    if (animationTimer) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
     }
 
-    /* =====================================================
-       FULL CARD TO BAG ANIMATION
-    ===================================================== */
-
-    function animateCardToBag() {
-        const root = document.getElementById("hipsterQuickView");
-        const card = root?.querySelector(".quick-view-modal");
-        const backdrop = root?.querySelector(".quick-view-backdrop");
-        const bagButton = document.getElementById("bagButton");
-
-        if (!root || !card || !bagButton) {
-            finishAnimation(true);
-            return;
-        }
-
-        const cardRect = card.getBoundingClientRect();
-        const bagRect = bagButton.getBoundingClientRect();
-
-        if (!cardRect.width || !cardRect.height || !bagRect.width) {
-            finishAnimation(true);
-            return;
-        }
-
-        if (typeof card.animate !== "function") {
-            finishAnimation(true);
-            return;
-        }
-
-        const startX = cardRect.left + cardRect.width / 2;
-        const startY = cardRect.top + cardRect.height / 2;
-
-        const endX = bagRect.left + bagRect.width / 2;
-        const endY = bagRect.top + bagRect.height / 2;
-
-        const moveX = endX - startX;
-        const moveY = endY - startY;
-
-        const originalTransform = card.style.transform;
-        const originalOpacity = card.style.opacity;
-        const originalFilter = card.style.filter;
-        const originalOrigin = card.style.transformOrigin;
-        const originalWillChange = card.style.willChange;
-
-        const originalBackdropOpacity = backdrop
-            ? backdrop.style.opacity
-            : "";
-
-        const originalBackdropTransition = backdrop
-            ? backdrop.style.transition
-            : "";
-
-        root.style.pointerEvents = "none";
-
-        card.style.transformOrigin = "center center";
-        card.style.willChange = "transform, opacity, filter";
-
-        if (backdrop) {
-            backdrop.style.transition = "opacity 650ms ease";
-            backdrop.style.opacity = "0";
-        }
-
-        const keyframes = [
-            {
-                transform: originalTransform || "translate3d(0,0,0) scale(1)",
-                opacity: 1,
-                filter: "blur(0px)"
-            },
-            {
-                transform:
-                    `translate3d(${moveX * 0.35}px, ${moveY * 0.20}px, 0) scale(.78)`,
-                opacity: .95,
-                filter: "blur(0px)",
-                offset: .35
-            },
-            {
-                transform:
-                    `translate3d(${moveX * 0.78}px, ${moveY * 0.85}px, 0) scale(.22)`,
-                opacity: .7,
-                filter: "blur(1px)",
-                offset: .78
-            },
-            {
-                transform:
-                    `translate3d(${moveX}px, ${moveY}px, 0) scale(.015)`,
-                opacity: 0,
-                filter: "blur(2px)"
-            }
-        ];
-
+    if (activeAnimation) {
         try {
-            activeAnimation = card.animate(keyframes, {
-                duration: ANIMATION_DURATION,
-                easing: "cubic-bezier(.65, 0, .35, 1)",
-                fill: "forwards"
-            });
+            activeAnimation.cancel();
+        } catch (error) {}
 
-            animationTimer = setTimeout(() => {
-                finishAnimation(true);
-            }, ANIMATION_DURATION + 250);
-
-            activeAnimation.onfinish = () => {
-                finishAnimation(true);
-            };
-
-            activeAnimation.oncancel = () => {
-                // Cleanup is handled by finishAnimation().
-            };
-
-        } catch (error) {
-            console.error("Bag animation error:", error);
-
-            card.style.transform = originalTransform;
-            card.style.opacity = originalOpacity;
-            card.style.filter = originalFilter;
-            card.style.transformOrigin = originalOrigin;
-            card.style.willChange = originalWillChange;
-
-            if (backdrop) {
-                backdrop.style.opacity = originalBackdropOpacity;
-                backdrop.style.transition = originalBackdropTransition;
-            }
-
-            finishAnimation(true);
-        }
+        activeAnimation = null;
     }
+
+    if (activeAnimationElement) {
+        activeAnimationElement.remove();
+        activeAnimationElement = null;
+    }
+
+    const root = document.getElementById("hipsterQuickView");
+    const backdrop = root?.querySelector(".quick-view-backdrop");
+
+    if (backdrop) {
+        backdrop.style.opacity = "";
+        backdrop.style.transition = "";
+    }
+
+    if (root) {
+        root.style.pointerEvents = "";
+    }
+
+    closeQuickView();
+
+    isAnimating = false;
+
+    if (showSuccess) {
+        showAddedToBagToast();
+    }
+
+    notifyAnimationFinished();
+}
+
+
+/* =====================================================
+   PRODUCT IMAGE TO BAG ANIMATION
+===================================================== */
+
+function animateCardToBag(showSuccess = false) {
+    isAnimating = true;
+
+    const root = document.getElementById("hipsterQuickView");
+    const image = document.getElementById("quickViewMainImage");
+    const backdrop = root?.querySelector(".quick-view-backdrop");
+    const bagButton = document.getElementById("bagButton");
+    const quickViewAddButton = root?.querySelector(".quick-view-add");
+
+    if (
+        !root ||
+        !image ||
+        !image.src ||
+        !bagButton ||
+        typeof image.animate !== "function"
+    ) {
+        finishAnimation(showSuccess);
+        return;
+    }
+
+    const imageRect = image.getBoundingClientRect();
+    const bagRect = bagButton.getBoundingClientRect();
+
+    if (!imageRect.width || !imageRect.height || !bagRect.width) {
+        finishAnimation(showSuccess);
+        return;
+    }
+
+    const clone = image.cloneNode(true);
+
+    const startX = imageRect.left + imageRect.width / 2;
+    const startY = imageRect.top + imageRect.height / 2;
+
+    const endX = bagRect.left + bagRect.width / 2;
+    const endY = bagRect.top + bagRect.height / 2;
+
+    const moveX = endX - startX;
+    const moveY = endY - startY;
+
+    const imageStyle = getComputedStyle(image);
+
+    Object.assign(clone.style, {
+        position: "fixed",
+        left: `${imageRect.left}px`,
+        top: `${imageRect.top}px`,
+        width: `${imageRect.width}px`,
+        height: `${imageRect.height}px`,
+        maxWidth: "none",
+        maxHeight: "none",
+        margin: "0",
+        objectFit: imageStyle.objectFit,
+        borderRadius: imageStyle.borderRadius,
+        zIndex: "10000000",
+        pointerEvents: "none",
+        transformOrigin: "center center",
+        willChange: "transform, opacity"
+    });
+
+    document.body.appendChild(clone);
+    activeAnimationElement = clone;
+
+    // Hide the Quick View ADD TO BAG button immediately.
+    if (quickViewAddButton) {
+        quickViewAddButton.style.visibility = "hidden";
+    }
+
+    root.style.pointerEvents = "none";
+
+    if (backdrop) {
+        backdrop.style.transition = "opacity 650ms ease";
+        backdrop.style.opacity = "0";
+    }
+
+    try {
+        activeAnimation = clone.animate(
+            [
+                {
+                    transform: "translate3d(0,0,0) scale(1)",
+                    opacity: 1
+                },
+                {
+                    transform:
+                        `translate3d(${moveX * 0.55}px, ${moveY * 0.55}px, 0) scale(.55)`,
+                    opacity: 0.9,
+                    offset: 0.55
+                },
+                {
+                    transform:
+                        `translate3d(${moveX}px, ${moveY}px, 0) scale(.08)`,
+                    opacity: 0
+                }
+            ],
+            {
+                duration: 750,
+                easing: "cubic-bezier(.22,.75,.35,1)",
+                fill: "forwards"
+            }
+        );
+
+        animationTimer = setTimeout(() => {
+            finishAnimation(showSuccess);
+        }, 1000);
+
+        activeAnimation.onfinish = () => {
+            finishAnimation(showSuccess);
+        };
+
+    } catch (error) {
+        console.error("Image to Bag animation error:", error);
+        finishAnimation(showSuccess);
+    }
+}
 
     /* =====================================================
        ADD PRODUCT TO BAG
     ===================================================== */
 
-    function addToBag(product, quantity = 1, size = "", color = "", imageElement = null) {
-        if (isAnimating) {
+    async function addToBag(product, quantity = 1, size = "", color = "", imageElement = null) {
+        if (isAnimating || isAddingToBag) {
             return false;
         }
 
@@ -418,9 +405,19 @@
             return false;
         }
 
-        const productId = String(
-            product._id || product.id || product.sku || product.name
-        );
+        const productId = String(product._id || product.id || "");
+
+        if (!/^[a-f\d]{24}$/i.test(productId)) {
+            alert("Invalid product ID. Please refresh the page and try again.");
+            return false;
+        }
+
+        const safeQuantity = Number(quantity);
+
+        if (!Number.isInteger(safeQuantity) || safeQuantity < 1 || safeQuantity > 99) {
+            alert("Please select a valid quantity (1â€“99).");
+            return false;
+        }
 
         const price = Number(product.price) || 0;
 
@@ -438,21 +435,20 @@
             image = product.image || product.imageUrl || "";
         }
 
-        const cart = getCart();
+        const previousCart = getCart();
+        const candidateCart = previousCart.map(item => ({ ...item }));
 
-        const existingItem = cart.find(item =>
+        const existingItem = candidateCart.find(item =>
             String(item.productId) === productId &&
             String(item.size || "") === String(size || "") &&
             String(item.color || "") === String(color || "")
         );
 
-        const safeQuantity = Math.max(1, Number(quantity) || 1);
-
         if (existingItem) {
             existingItem.quantity =
                 (Number(existingItem.quantity) || 0) + safeQuantity;
         } else {
-            cart.push({
+            candidateCart.push({
                 productId: productId,
                 name: product.name || "Product",
                 price: price,
@@ -463,21 +459,58 @@
             });
         }
 
-        try {
-            saveCart(cart);
-        } catch (error) {
-            console.error("Could not save cart:", error);
+        if (candidateCart.some(item =>
+            !Number.isInteger(Number(item.quantity)) ||
+            Number(item.quantity) < 1 ||
+            Number(item.quantity) > 99
+        )) {
+            alert("Maximum quantity per product is 99.");
             return false;
         }
 
-        isAnimating = true;
+        isAddingToBag = true;
+        let reservationSynced = false;
 
-        animateCardToBag();
+        try {
+            // Update the local bag immediately.
+            saveCart(candidateCart);
 
-        return true;
-    }
+            // Show success immediately.
+            showAddedToBagToast();
+            closeQuickView();
 
-    /* =====================================================
+
+            // Confirm stock reservation.
+            await syncStockReservations(candidateCart);
+            reservationSynced = true;
+
+            document.dispatchEvent(
+                new CustomEvent("hipsterStockReservationUpdated")
+            );
+
+            return true;
+
+        } catch (error) {
+            console.error("Add to Bag failed:", error);
+
+            if (reservationSynced) {
+                try {
+                    await syncStockReservations(previousCart);
+                } catch (rollbackError) {
+                    console.error("Reservation rollback failed:", rollbackError);
+                }
+            }
+
+            // Restore the previous local bag if reservation fails.
+            saveCart(previousCart);
+
+            alert(error.message || "Could not add this product. Please try again.");
+            return false;
+
+        } finally {
+            isAddingToBag = false;
+        }
+    }    /* =====================================================
        INITIALIZE
     ===================================================== */
 
@@ -504,3 +537,11 @@
     };
 
 })();
+
+
+
+
+
+
+
+

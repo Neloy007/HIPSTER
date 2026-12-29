@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    HIPSTER ADMIN - PRODUCTS PAGE
 ========================================================= */
 
@@ -733,14 +733,71 @@ if (retryProductsButton) {
 
 
     /* Image selection */
-
     if (productImageFiles) {
-
         productImageFiles.addEventListener(
             "change",
-            handleImageSelection
+            () => handleImageSelection()
         );
     }
+
+    /* Document-level image drag and drop */
+    document.addEventListener("dragover", (event) => {
+        const target = event.target;
+        const uploadTarget =
+            target && typeof target.closest === "function"
+                ? target.closest("#imageUploadBox")
+                : null;
+
+        if (!uploadTarget) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = "copy";
+        }
+
+        uploadTarget.classList.add("is-dragover");
+    }, true);
+
+    document.addEventListener("dragleave", (event) => {
+        const target = event.target;
+        const uploadTarget =
+            target && typeof target.closest === "function"
+                ? target.closest("#imageUploadBox")
+                : null;
+
+        if (!uploadTarget) return;
+
+        const related = event.relatedTarget;
+
+        if (!related || !uploadTarget.contains(related)) {
+            uploadTarget.classList.remove("is-dragover");
+        }
+    }, true);
+
+    document.addEventListener("drop", (event) => {
+        const target = event.target;
+        const uploadTarget =
+            target && typeof target.closest === "function"
+                ? target.closest("#imageUploadBox")
+                : null;
+
+        if (!uploadTarget) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        uploadTarget.classList.remove("is-dragover");
+
+        const droppedFiles = event.dataTransfer
+            ? event.dataTransfer.files
+            : null;
+
+        if (droppedFiles && droppedFiles.length) {
+            handleImageSelection(droppedFiles);
+        }
+    }, true);
 
 
     /* Delete */
@@ -1607,12 +1664,12 @@ const statusText =
         product.isFeatured
             ? `
                 <span class="product-featured-badge">
-                    â˜… Featured
+                    \u2605 Featured
                 </span>
             `
             : `
                 <span class="product-not-featured">
-                    â€”
+                    \u2014
                 </span>
             `;
 
@@ -1635,12 +1692,12 @@ const statusText =
                     class="product-table-image-placeholder"
                     hidden
                 >
-                    â–¡
+                    \u25A1
                 </div>
             `
             : `
                 <div class="product-table-image-placeholder">
-                    â–¡
+                    \u25A1
                 </div>
             `;
 
@@ -1679,7 +1736,7 @@ const statusText =
                         <span class="product-table-brand">
                             ${escapeHtml(
                                 product.brand ||
-                                "â€”"
+                                "\u2014"
                             )}
                         </span>
 
@@ -1699,7 +1756,7 @@ const statusText =
                 <span class="product-sku">
                     ${escapeHtml(
                         product.sku ||
-                        "â€”"
+                        "\u2014"
                     )}
                 </span>
 
@@ -1807,7 +1864,7 @@ const statusText =
                         aria-label="Edit product"
                         title="Edit product"
                     >
-                        âœŽ
+                        &#9998;
                     </button>
 
 
@@ -1831,12 +1888,8 @@ const statusText =
                                     : "Activate"
                             }"
                     >
-                                            ${
-                        isActive
-                            ? "â—‹"
-                            : "â—"
-                    }
-                                        </button>
+                        ${isActive ? "Deactivate" : "Activate"}
+                    </button>
 
 
                     <!-- Delete -->
@@ -1851,7 +1904,7 @@ const statusText =
                         aria-label="Delete product"
                         title="Delete product"
                     >
-                        Ã—
+                        &#10005;
                     </button>
 
 
@@ -2958,21 +3011,18 @@ async function updateProduct(productId, data) {
    IMAGE SELECTION
 ========================================================= */
 
-function handleImageSelection() {
+function handleImageSelection(files = null) {
 
-    if (
-        !productImageFiles ||
-        !productImageFiles.files.length
-    ) {
+    const sourceFiles =
+        files ||
+        (productImageFiles ? productImageFiles.files : null);
 
+    if (!sourceFiles || !sourceFiles.length) {
         return;
     }
 
-
     const selectedFiles =
-        Array.from(
-            productImageFiles.files
-        );
+        Array.from(sourceFiles);
 
 
     const remainingSlots =
@@ -3358,148 +3408,170 @@ function renderImagePreviews() {
         return;
     }
 
+    productImagePreview.innerHTML = "";
 
-    productImagePreview.innerHTML =
-        "";
+    let draggedImageIndex = null;
 
+    productImages.forEach((image, index) => {
 
-    productImages.forEach(
-        (image, index) => {
+        const item = document.createElement("div");
 
-            const item =
-                document.createElement(
-                    "div"
-                );
+        item.className = "product-image-preview-item";
+        item.draggable = true;
+        item.title = "Drag to change image order";
 
-
-            item.className =
-                "product-image-preview-item";
-
-
-            if (
-                !image.isExisting
-            ) {
-
-                item.classList.add(
-                    "pending"
-                );
-            }
-
-
-            const imageElement =
-                document.createElement(
-                    "img"
-                );
-
-
-            imageElement.className =
-                "product-image-preview-image";
-
-
-            imageElement.src =
-                image.url;
-
-
-            imageElement.alt =
-                `Product image ${index + 1}`;
-
-
-            imageElement.loading =
-                "lazy";
-
-
-            const removeButton =
-                document.createElement(
-                    "button"
-                );
-
-
-            removeButton.type =
-                "button";
-
-
-            removeButton.className =
-                "product-image-preview-remove";
-
-
-            removeButton.textContent =
-                "Ã—";
-
-
-            removeButton.setAttribute(
-                "aria-label",
-                `Remove image ${index + 1}`
-            );
-
-
-            removeButton.title =
-                "Remove image";
-
-
-            removeButton.addEventListener(
-                "click",
-                () => {
-
-                    removeProductImage(
-                        index
-                    );
-                }
-            );
-
-
-            const label =
-                document.createElement(
-                    "span"
-                );
-
-
-            label.className =
-                "product-image-preview-label";
-
-
-            if (
-                index === 0
-            ) {
-
-                label.textContent =
-                    "Main image";
-
-            } else {
-
-                label.textContent =
-                    `Image ${index + 1}`;
-            }
-
-
-            if (
-                !image.isExisting
-            ) {
-
-                label.textContent +=
-                    " Â· Pending";
-            }
-
-
-            item.appendChild(
-                imageElement
-            );
-
-
-            item.appendChild(
-                removeButton
-            );
-
-
-            item.appendChild(
-                label
-            );
-
-
-            productImagePreview.appendChild(
-                item
-            );
+        if (!image.isExisting) {
+            item.classList.add("pending");
         }
+
+        const imageElement = document.createElement("img");
+
+        imageElement.className = "product-image-preview-image";
+        imageElement.src = image.url;
+        imageElement.alt = `Product image ${index + 1}`;
+        imageElement.loading = "lazy";
+        imageElement.draggable = false;
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "product-image-preview-remove";
+        removeButton.textContent = "\u00D7";
+
+        removeButton.setAttribute(
+            "aria-label",
+            `Remove image ${index + 1}`
+        );
+
+        removeButton.title = "Remove image";
+
+        removeButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+            removeProductImage(index);
+        });
+
+        const label = document.createElement("span");
+
+        label.className = "product-image-preview-label";
+
+        label.textContent =
+            index === 0
+                ? "Main image"
+                : `Image ${index + 1}`;
+
+        if (!image.isExisting) {
+            label.textContent += " \u00B7 Pending";
+        }
+
+        /* Start dragging */
+        item.addEventListener("dragstart", (event) => {
+
+            draggedImageIndex = index;
+
+            item.classList.add("is-dragging");
+
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData(
+                    "text/plain",
+                    String(index)
+                );
+            }
+        });
+
+        /* Allow another preview to receive the image */
+        item.addEventListener("dragover", (event) => {
+
+            event.preventDefault();
+
+            if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = "move";
+            }
+
+            item.classList.add("is-drag-target");
+        });
+
+        item.addEventListener("dragleave", () => {
+            item.classList.remove("is-drag-target");
+        });
+
+        /* Drop and reorder */
+        item.addEventListener("drop", (event) => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            item.classList.remove("is-drag-target");
+
+            if (
+                draggedImageIndex !== null &&
+                draggedImageIndex !== index
+            ) {
+                reorderProductImage(
+                    draggedImageIndex,
+                    index
+                );
+            }
+
+            draggedImageIndex = null;
+        });
+
+        item.addEventListener("dragend", () => {
+
+            draggedImageIndex = null;
+
+            item.classList.remove(
+                "is-dragging",
+                "is-drag-target"
+            );
+        });
+
+        item.appendChild(imageElement);
+        item.appendChild(removeButton);
+        item.appendChild(label);
+
+        productImagePreview.appendChild(item);
+    });
+}
+
+
+/* =========================================================
+   REORDER PRODUCT IMAGES
+========================================================= */
+
+function reorderProductImage(fromIndex, toIndex) {
+
+    if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= productImages.length ||
+        toIndex >= productImages.length ||
+        fromIndex === toIndex
+    ) {
+        return;
+    }
+
+    const movedImage = productImages.splice(
+        fromIndex,
+        1
+    )[0];
+
+    productImages.splice(
+        toIndex,
+        0,
+        movedImage
     );
+
+    renderImagePreviews();
+
+    updateImageInput();
+
+    updateImageStatus(
+        "Image order updated. The first image will be the main product image.",
+        false
+    );
+
+    clearProductFormError();
 }
 
 
@@ -3640,7 +3712,7 @@ function updateImageStatus(
         imageUploadStatusIcon.textContent =
             loading
                 ? "..."
-                : "âœ“";
+                : "\u2713";
     }
 }
 
@@ -3766,7 +3838,7 @@ function addColorRow(
 
 
     removeButton.textContent =
-        "Ã—";
+        "\u00D7";
 
 
     removeButton.setAttribute(
@@ -4214,7 +4286,7 @@ function renderPagination() {
 
     const previousButton =
         createPaginationButton(
-            "â€¹",
+            "\u2039",
             currentPage - 1,
             currentPage === 1
         );
@@ -4251,7 +4323,7 @@ function renderPagination() {
 
 
                 ellipsis.textContent =
-                    "â€¦";
+                    "\u2026";
 
 
                 productsPagination.appendChild(
@@ -4291,7 +4363,7 @@ function renderPagination() {
 
     const nextButton =
         createPaginationButton(
-            "â€º",
+            "\u203A",
             currentPage + 1,
             currentPage ===
                 totalPages
@@ -4471,7 +4543,7 @@ function updateResultsCount() {
 
 
     productsResultsInfo.textContent =
-        `Showing ${start}â€“${end} of ${total} products`;
+        `Showing ${start}\u2013${end} of ${total} products`;
 }
 
 
@@ -4868,7 +4940,7 @@ function getCategoryName(
 
     if (!category) {
 
-        return "â€”";
+        return "\u2014";
     }
 
 
@@ -4882,7 +4954,7 @@ function getCategoryName(
             getCategoryNameById(
                 category._id
             ) ||
-            "â€”"
+            "\u2014"
         );
     }
 
@@ -4891,7 +4963,7 @@ function getCategoryName(
         getCategoryNameById(
             category
         ) ||
-        "â€”"
+        "\u2014"
     );
 }
 
@@ -4956,10 +5028,10 @@ function formatPrice(price) {
     const number = Number(price);
 
     if (!Number.isFinite(number)) {
-        return "à§³0.00";
+        return "\u09F30.00";
     }
 
-    return `à§³${number.toFixed(2)}`;
+    return `\u09F3${number.toFixed(2)}`;
 }
 
 

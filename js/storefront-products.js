@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    HIPSTER - COMPLETE REAL ADMIN DATA STOREFRONT
    FIXED HOMEPAGE SECTIONS
    LATEST DROP = ALL ADMIN FEATURED PRODUCTS
@@ -29,10 +29,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const stack = [];
         let entryId = 0;
         let forcedCloseKey = null;
+        let previousScrollRestoration = "auto";
 
         function pushEntry(entry) {
 
+            if (stack.length === 0 &&
+                history.scrollRestoration !== "manual") {
+                previousScrollRestoration = history.scrollRestoration;
+                history.scrollRestoration = "manual";
+            }
+
             entry.id = ++entryId;
+            entry.scrollY = window.scrollY;
+
             stack.push(entry);
 
             history.pushState(
@@ -63,7 +72,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 if (index === -1) return;
-
                 if (index !== stack.length - 1) return;
 
                 if (force) {
@@ -87,13 +95,28 @@ document.addEventListener("DOMContentLoaded", () => {
             const entry = stack.pop();
 
             const forced = forcedCloseKey === entry.key;
-
             forcedCloseKey = null;
 
             const closed = entry.closeCallback(forced);
 
             if (closed === false) {
                 pushEntry(entry);
+                return;
+            }
+
+            const html = document.documentElement;
+            const oldBehavior = html.style.scrollBehavior;
+
+            html.style.scrollBehavior = "auto";
+
+            window.scrollTo(0, entry.scrollY);
+
+            requestAnimationFrame(() => {
+                html.style.scrollBehavior = oldBehavior;
+            });
+
+            if (stack.length === 0) {
+                history.scrollRestoration = previousScrollRestoration;
             }
         });
 
@@ -979,8 +1002,8 @@ function createProductCard(product) {
     const price = Number(product.price);
 
     productPrice.textContent = Number.isFinite(price)
-        ? `Ã Â§Â³${price.toFixed(2)}`
-        : "Ã Â§Â³0.00";
+        ? `\u09F3${price.toFixed(2)}`
+        : "\u09F30.00";
 
 
     productInfo.appendChild(productName);
@@ -1302,25 +1325,124 @@ document.addEventListener("hipsterStorefrontReady", () => {
 
 function getProductStock(product) {
 
-    if (
-        !product ||
-        product.stock === undefined ||
-        product.stock === null ||
-        String(product.stock).trim() === ""
-    ) {
+    if (!product) return null;
 
+    const stockValue =
+        product.availableStock !== undefined &&
+        product.availableStock !== null &&
+        String(product.availableStock).trim() !== ""
+            ? product.availableStock
+            : product.stock;
+
+    if (
+        stockValue === undefined ||
+        stockValue === null ||
+        String(stockValue).trim() === ""
+    ) {
         return null;
     }
 
-    const stock = Number(product.stock);
+    const stock = Number(stockValue);
 
     if (!Number.isFinite(stock) || stock < 0) {
-
         return null;
     }
 
     return Math.floor(stock);
 }
+
+
+/* LIVE STOCK AVAILABILITY REFRESH */
+
+async function refreshStorefrontStockAvailability() {
+
+    if (window.HIPSTER_STOCK_REFRESHING) return;
+
+    window.HIPSTER_STOCK_REFRESHING = true;
+
+    try {
+
+        const freshProducts = await getProducts();
+
+        if (!Array.isArray(freshProducts)) return;
+
+        const existingProducts =
+            window.HIPSTER_STOREFRONT_DATA?.products;
+
+        if (!Array.isArray(existingProducts)) return;
+
+        const freshMap = new Map();
+
+        freshProducts.forEach(product => {
+
+            const id = String(product?._id || product?.id || "");
+
+            if (id) {
+                freshMap.set(id, product);
+            }
+
+        });
+
+        existingProducts.forEach(product => {
+
+            const id = String(product?._id || product?.id || "");
+
+            const fresh = freshMap.get(id);
+
+            if (fresh) {
+                Object.assign(product, fresh);
+            }
+
+        });
+
+        if (
+            typeof window.HIPSTER_REFRESH_QUICK_VIEW_STOCK ===
+            "function"
+        ) {
+            window.HIPSTER_REFRESH_QUICK_VIEW_STOCK(freshProducts);
+        }
+
+    } catch (error) {
+
+        console.warn(
+            "HIPSTER stock refresh failed:",
+            error
+        );
+
+    } finally {
+
+        window.HIPSTER_STOCK_REFRESHING = false;
+
+    }
+
+}
+
+
+/* REFRESH AFTER RESERVATION CHANGES */
+
+document.addEventListener(
+    "hipsterStockReservationUpdated",
+    refreshStorefrontStockAvailability
+);
+
+
+/* AUTOMATIC STOCK REFRESH */
+
+document.addEventListener("hipsterStorefrontReady", () => {
+
+    refreshStorefrontStockAvailability();
+
+    if (!window.HIPSTER_STOCK_REFRESH_TIMER) {
+
+        window.HIPSTER_STOCK_REFRESH_TIMER =
+            setInterval(
+                refreshStorefrontStockAvailability,
+                10000
+            );
+
+    }
+
+});
 
 
 /* =========================================================
@@ -1518,7 +1640,7 @@ function initializeProductQuickView() {
                                 id="quickViewMinus"
                                 type="button"
                             >
-                                Ã¢Ë†â€™
+                                \u2212
                             </button>
 
                             <span id="quickViewQuantity">1</span>
@@ -1560,6 +1682,7 @@ function initializeProductQuickView() {
     let currentProduct = null;
 
     let isAddingToBag = false;
+    let addRequestInProgress = false;
 
 
     const addToBagButton =
@@ -1668,12 +1791,33 @@ function initializeProductQuickView() {
 
         plusButton.disabled = quantity >= stock;
 
-        addToBagButton.disabled = isAddingToBag;
+        addToBagButton.disabled = addRequestInProgress;
 
-        addToBagButton.textContent = isAddingToBag
+        addToBagButton.textContent = addRequestInProgress
             ? "ADDING..."
             : "ADD TO BAG";
     }
+
+    window.HIPSTER_REFRESH_QUICK_VIEW_STOCK = function(freshProducts) {
+
+        if (!currentProduct || !Array.isArray(freshProducts)) {
+            return;
+        }
+
+        const currentId = String(
+            currentProduct._id || currentProduct.id || ""
+        );
+
+        const fresh = freshProducts.find(product =>
+            String(product?._id || product?.id || "") === currentId
+        );
+
+        if (fresh) {
+            Object.assign(currentProduct, fresh);
+            updateStockAvailability();
+        }
+
+    };
 
 
     /* CART ANIMATION FINISHED */
@@ -1688,36 +1832,56 @@ function initializeProductQuickView() {
 
     document.addEventListener("click", function(event) {
 
-        const card = event.target.closest(".product-card");
+    const target = event.target;
 
-        if (!card) return;
+    if (!(target instanceof Element)) return;
 
-        event.preventDefault();
+    // Do not open Quick View when clicking interactive controls.
+    if (
+        target.closest(
+            "button, input, select, textarea, label, [data-no-quick-view]"
+        )
+    ) {
+        return;
+    }
 
-        const productId = card.dataset.productId;
+    const card = target.closest(".product-card");
 
-        const products =
-            window.HIPSTER_STOREFRONT_DATA?.products || [];
+    if (!card) return;
 
-        const product = products.find(item =>
+    event.preventDefault();
 
-            String(item._id || item.id || "") ===
-            String(productId)
+    const productId = card.dataset.productId;
 
-        );
+    if (!productId) return;
 
-        if (!product) return;
+    const products =
+        window.HIPSTER_STOREFRONT_DATA?.products || [];
 
-        window.openProductQuickView(product);
+    const product = products.find(item =>
+        String(item._id || item.id || "") === String(productId)
+    );
 
-    });
+    if (!product) {
+        console.warn("HIPSTER: Product not found for card:", productId);
+        return;
+    }
+
+    if (typeof window.openProductQuickView !== "function") {
+        console.error("HIPSTER: Quick View function is unavailable.");
+        return;
+    }
+
+    window.openProductQuickView(product);
+
+});
 
 
     /* CLOSE QUICK VIEW */
 
     function requestQuickViewClose() {
 
-        if (isAddingToBag) return;
+        if (addRequestInProgress) return;
 
         if (
             window.HIPSTER_OVERLAY_HISTORY?.isTop("quick-view")
@@ -1752,7 +1916,7 @@ function initializeProductQuickView() {
 
         if (
             event.key === "Escape" &&
-            !isAddingToBag &&
+            !addRequestInProgress &&
             window.HIPSTER_OVERLAY_HISTORY?.isTop("quick-view")
         ) {
 
@@ -1766,7 +1930,7 @@ function initializeProductQuickView() {
 
     minusButton.addEventListener("click", () => {
 
-        if (isAddingToBag) return;
+        if (addRequestInProgress) return;
 
         quantity = Math.max(1, quantity - 1);
 
@@ -1779,7 +1943,7 @@ function initializeProductQuickView() {
 
     plusButton.addEventListener("click", () => {
 
-        if (isAddingToBag) return;
+        if (addRequestInProgress) return;
 
         const stock = getProductStock(currentProduct);
 
@@ -1800,7 +1964,7 @@ function initializeProductQuickView() {
         "click",
         async function() {
 
-            if (!currentProduct || isAddingToBag) return;
+            if (!currentProduct || addRequestInProgress) return;
 
             const stock = getProductStock(currentProduct);
 
@@ -1830,6 +1994,7 @@ function initializeProductQuickView() {
             }
 
             isAddingToBag = true;
+            addRequestInProgress = true;
 
             addToBagButton.disabled = true;
 
@@ -1837,34 +2002,26 @@ function initializeProductQuickView() {
 
             try {
 
-                const mainImage =
-                    document.getElementById(
-                        "quickViewMainImage"
-                    );
+                const productToAdd = currentProduct;
+                const quantityToAdd = quantity;
+                const sizeToAdd = selectedSize;
+                const colorToAdd = selectedColor;
+                const mainImage = document.getElementById("quickViewMainImage");
 
-                const success =
-                    await window.HIPSTER_CART.addToBag(
-
-                        currentProduct,
-
-                        quantity,
-
-                        selectedSize,
-
-                        selectedColor,
-
-                        mainImage
-
-                    );
+                const success = await window.HIPSTER_CART.addToBag(
+                    productToAdd,
+                    quantityToAdd,
+                    sizeToAdd,
+                    colorToAdd,
+                    mainImage
+                );
 
                 if (success) {
 
-                    addToBagButton.textContent =
-                        "ADDED TO BAG Ã¢Å“â€œ";
+                    if (currentProduct === productToAdd) addToBagButton.textContent = "ADDED TO BAG \u2713";
 
                     console.log(
-                        "Added to HIPSTER Bag:",
-                        currentProduct.name
+                        "Added to HIPSTER Bag:", productToAdd.name
                     );
 
                 } else {
@@ -1880,6 +2037,10 @@ function initializeProductQuickView() {
                 );
 
                 resetAddToBagState();
+            } finally {
+                isAddingToBag = false;
+                addRequestInProgress = false;
+                updateStockAvailability();
             }
 
         }
@@ -1890,7 +2051,7 @@ function initializeProductQuickView() {
 
     window.openProductQuickView = function(product) {
 
-        if (isAddingToBag || !product) return;
+        if (!product) return;
 
         currentProduct = product;
 
@@ -1918,7 +2079,7 @@ function initializeProductQuickView() {
         document.getElementById(
             "quickViewPrice"
         ).textContent =
-            "Ã Â§Â³" + Number(product.price || 0).toFixed(2);
+            "\u09F3" + Number(product.price || 0).toFixed(2);
 
 
         /* STOCK */
@@ -2002,7 +2163,7 @@ function initializeProductQuickView() {
 
             img.addEventListener("click", () => {
 
-                if (isAddingToBag) return;
+                if (addRequestInProgress) return;
 
                 mainImage.src = src;
             });
@@ -2048,7 +2209,7 @@ function initializeProductQuickView() {
 
                 button.addEventListener("click", () => {
 
-                    if (isAddingToBag) return;
+                    if (addRequestInProgress) return;
 
                     sizesContainer
                         .querySelectorAll("button")
@@ -2129,7 +2290,7 @@ function initializeProductQuickView() {
 
                 colorButton.addEventListener("click", () => {
 
-                    if (isAddingToBag) return;
+                    if (addRequestInProgress) return;
 
                     colorsContainer
                         .querySelectorAll("button")
@@ -2171,7 +2332,7 @@ function initializeProductQuickView() {
 
             (forced) => {
 
-                if (isAddingToBag && !forced) {
+                if (addRequestInProgress && !forced) {
 
                     return false;
                 }
@@ -2378,16 +2539,15 @@ function initializeHipsterExplore() {
                         <input
                             type="number"
                             id="hipsterMinPrice"
-                            placeholder="Min Ã Â§Â³"
+                            placeholder="Min \u09F3"
                             min="0"
                         >
 
-                        <span>Ã¢â‚¬â€</span>
-
+                        <span>\u2013</span>
                         <input
                             type="number"
                             id="hipsterMaxPrice"
-                            placeholder="Max Ã Â§Â³"
+                            placeholder="Max \u09F3"
                             min="0"
                         >
 
@@ -2403,7 +2563,6 @@ function initializeHipsterExplore() {
                 <div class="hipster-explore-toolbar">
 
                     <span>PRODUCTS</span>
-
                     <select id="hipsterProductSort">
 
                         <option value="default">
@@ -3587,3 +3746,8 @@ function addExploreStyles() {
 
     document.head.appendChild(style);
 }
+
+
+
+
+

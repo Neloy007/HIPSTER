@@ -1,4 +1,4 @@
-
+﻿
 import mongoose, {
   Document,
   Model,
@@ -64,6 +64,9 @@ export interface IOrder extends Document {
     | "shipped"
     | "delivered"
     | "cancelled";
+
+  reservationCartId: string;
+  stockDeducted: boolean;
 
   createdAt: Date;
   updatedAt: Date;
@@ -256,6 +259,17 @@ const orderSchema = new Schema<IOrder>(
       ],
       default: "pending",
     },
+
+    reservationCartId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    stockDeducted: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -271,3 +285,5 @@ const Order: Model<IOrder> =
   mongoose.model<IOrder>("Order", orderSchema);
 
 export default Order;
+
+

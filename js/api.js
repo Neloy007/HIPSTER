@@ -27,7 +27,10 @@ const HIPSTER_API = {
         `${HIPSTER_API_BASE_URL}/auth/register`,
 
     me:
-        `${HIPSTER_API_BASE_URL}/auth/me`
+        `${HIPSTER_API_BASE_URL}/auth/me`,
+
+    reservations:
+        `${HIPSTER_API_BASE_URL}/products/reservations/sync`
 
 };
 
@@ -202,10 +205,10 @@ async function getProducts() {
         await apiRequest(
             HIPSTER_API.products,
             {
-        method: "GET"
-    }
+                method: "GET",
+                cache: "no-store"
+            }
         );
-
 
     return (
         result.data?.products ||
@@ -407,3 +410,98 @@ function logoutCustomer() {
     removeCustomerToken();
 
 }
+
+/* =========================================================
+   STOCK RESERVATION HELPERS
+========================================================= */
+
+function getReservationCartId() {
+    const storageKey = "hipsterCartId";
+    let cartId = localStorage.getItem(storageKey);
+
+    if (!cartId) {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+            cartId = crypto.randomUUID();
+        } else {
+            cartId = "cart_" +
+                Date.now().toString(36) + "_" +
+                Math.random().toString(36).slice(2) +
+                Math.random().toString(36).slice(2);
+        }
+
+        localStorage.setItem(storageKey, cartId);
+    }
+
+    return cartId;
+}
+
+async function syncStockReservations(cart) {
+    if (!Array.isArray(cart)) {
+        throw new Error("Invalid cart data.");
+    }
+
+    const quantities = new Map();
+
+    for (const item of cart) {
+        const productId = String(item.productId || "");
+        const quantity = Number(item.quantity);
+
+        if (!/^[a-f\d]{24}$/i.test(productId)) {
+            throw new Error("A cart item has an invalid product ID. Please refresh the page and try again.");
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+            throw new Error("Cart quantity must be between 1 and 99.");
+        }
+
+        quantities.set(
+            productId,
+            (quantities.get(productId) || 0) + quantity
+        );
+    }
+
+    const items = Array.from(quantities, ([productId, quantity]) => ({
+        productId,
+        quantity
+    }));
+
+    if (items.some(item => item.quantity > 99)) {
+        throw new Error("Maximum quantity per product is 99.");
+    }
+
+    const cartId = getReservationCartId();
+
+    const result = await apiRequest(
+        HIPSTER_API.reservations,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                cartId,
+                items
+            })
+        }
+    );
+
+    const responseData = result.data || {};
+    const expiresAt = responseData.expiresAt;
+
+    if (
+        items.length > 0 &&
+        expiresAt &&
+        !Number.isNaN(Date.parse(expiresAt))
+    ) {
+        localStorage.setItem("hipsterReservationExpiresAt", expiresAt);
+    } else {
+        localStorage.removeItem("hipsterReservationExpiresAt");
+    }
+
+    return {
+        cartId,
+        ...responseData
+    };
+}
+
+

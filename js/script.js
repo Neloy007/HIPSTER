@@ -579,7 +579,7 @@ function getSearchProductPrice(product) {
         return "";
     }
 
-    return "à§³" + number.toLocaleString("en-BD");
+    return "\u09F3" + number.toLocaleString("en-BD");
 }
 
 
@@ -934,7 +934,7 @@ function showFullSearchResults(query) {
     const closeButton = document.createElement("button");
 
     closeButton.className = "hipster-search-close";
-    closeButton.textContent = "â† Back to shopping";
+    closeButton.textContent = "\u2190 Back to shopping";
 
     closeButton.addEventListener("click", function () {
 
@@ -1454,11 +1454,7 @@ function updateCartCount() {
 
         if (Array.isArray(cart)) {
 
-            count = cart.reduce(function (total, item) {
-
-                return total + Number(item.quantity || 1);
-
-            }, 0);
+            count = cart.length;
         }
 
     } catch (error) {
