@@ -6,7 +6,7 @@
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-    const API_URL = "https://hipster-iota.vercel.app/api/orders";
+    const API_URL = `${HIPSTER_API_BASE_URL}/orders`;
 
     const form = document.getElementById("checkoutForm");
     const itemsContainer = document.getElementById("checkoutItems");
@@ -538,6 +538,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             localStorage.removeItem("cart");
             localStorage.removeItem("hipsterReservationExpiresAt");
+            localStorage.removeItem("hipsterCartId");
 
             showMessage(
                 "Your order has been placed successfully! Order ID: " +
