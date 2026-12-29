@@ -187,16 +187,26 @@ export const createOrder = async (
         }
       }
 
+      const itemSubtotal = product.price * quantity;
+
       orderItems.push({
         product: product._id,
         name: product.name,
+        slug: product.slug,
+        sku: product.sku,
         image: product.images[0] || "",
         price: product.price,
         quantity,
         ...(item.size ? { size: item.size } : {}),
         ...(selectedColor
-          ? { color: selectedColor.name }
+          ? {
+              color: {
+                name: selectedColor.name,
+                hex: selectedColor.hex,
+              },
+            }
           : {}),
+        subtotal: itemSubtotal,
       });
     }
 
@@ -340,9 +350,7 @@ export const createOrder = async (
 
     return res.status(isConflict ? 409 : 500).json({
       success: false,
-      message: isConflict
-        ? message
-        : "Failed to place order",
+      message,
     });
   }
 };
