@@ -1,4 +1,4 @@
-﻿
+
 import mongoose, {
   Document,
   Model,
@@ -67,6 +67,8 @@ export interface IOrder extends Document {
 
   reservationCartId: string;
   stockDeducted: boolean;
+  isTrashed: boolean;
+  trashedAt: Date | null;
 
   createdAt: Date;
   updatedAt: Date;
@@ -269,6 +271,17 @@ const orderSchema = new Schema<IOrder>(
     stockDeducted: {
       type: Boolean,
       default: false,
+    },
+
+    isTrashed: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    trashedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

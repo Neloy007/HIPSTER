@@ -458,7 +458,7 @@ export const getAdminOrders = async (
   res: Response
 ) => {
   try {
-    const orders = await Order.find()
+    const orders = await Order.find({ isTrashed: { $ne: true } })
       .sort({ createdAt: -1 })
       .limit(200)
       .lean();
@@ -478,6 +478,238 @@ export const getAdminOrders = async (
   }
 };
 
+
+
+/* =========================================================
+   ADMIN - TRASH ORDERS
+========================================================= */
+
+export const getAdminTrashOrders = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const range =
+      typeof req.query.range === "string" ? req.query.range : "all";
+
+    const allowedRanges = ["all", "today", "7days", "1month", "6months"];
+
+    if (!allowedRanges.includes(range)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid trash date filter",
+      });
+    }
+
+    const filter: Record<string, unknown> = { isTrashed: true };
+
+    if (range !== "all") {
+      const now = new Date();
+
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      }).formatToParts(now);
+
+      const getPart = (type: string): number =>
+        Number(parts.find((part) => part.type === type)?.value ?? 0);
+
+      const startDate = new Date(
+        Date.UTC(
+          getPart("year"),
+          getPart("month") - 1,
+          getPart("day"),
+          getPart("hour"),
+          getPart("minute"),
+          getPart("second")
+        )
+      );
+
+      if (range === "today") {
+        startDate.setUTCHours(0, 0, 0, 0);
+      } else if (range === "7days") {
+        startDate.setUTCDate(startDate.getUTCDate() - 7);
+      } else if (range === "1month" || range === "6months") {
+        const months = range === "1month" ? 1 : 6;
+        const originalDay = startDate.getUTCDate();
+
+        startDate.setUTCDate(1);
+        startDate.setUTCMonth(startDate.getUTCMonth() - months);
+
+        const lastDay = new Date(
+          Date.UTC(
+            startDate.getUTCFullYear(),
+            startDate.getUTCMonth() + 1,
+            0
+          )
+        ).getUTCDate();
+
+        startDate.setUTCDate(Math.min(originalDay, lastDay));
+      }
+
+      // Convert Bangladesh wall-clock time (UTC+6) to a real UTC instant.
+      const bangladeshOffsetMs = 6 * 60 * 60 * 1000;
+      const filterStartDate = new Date(
+        startDate.getTime() - bangladeshOffsetMs
+      );
+
+      filter.trashedAt = { $gte: filterStartDate };
+    }
+
+    const orders = await Order.find(filter)
+      .sort({ trashedAt: -1 })
+      .limit(500)
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      orders,
+    });
+  } catch (error) {
+    console.error("Get admin trash orders error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch trash orders",
+    });
+  }
+};
+
+export const moveOrderToTrash = async (
+  req: Request,
+  res: Response
+) => {
+  const orderId = req.params.orderId;
+
+  if (
+    typeof orderId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(orderId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID",
+    });
+  }
+
+  try {
+    const order = await Order.findOneAndUpdate(
+      { _id: orderId, isTrashed: { $ne: true } },
+      { $set: { isTrashed: true, trashedAt: new Date() } },
+      { new: true }
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found or already in trash",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order moved to trash",
+      order,
+    });
+  } catch (error) {
+    console.error("Move order to trash error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to move order to trash",
+    });
+  }
+};
+
+export const restoreOrderFromTrash = async (
+  req: Request,
+  res: Response
+) => {
+  const orderId = req.params.orderId;
+
+  if (
+    typeof orderId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(orderId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID",
+    });
+  }
+
+  try {
+    const order = await Order.findOneAndUpdate(
+      { _id: orderId, isTrashed: true },
+      { $set: { isTrashed: false, trashedAt: null } },
+      { new: true }
+    );
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Trashed order not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order restored successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("Restore order error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to restore order",
+    });
+  }
+};
+
+export const permanentlyDeleteOrder = async (
+  req: Request,
+  res: Response
+) => {
+  const orderId = req.params.orderId;
+
+  if (
+    typeof orderId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(orderId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID",
+    });
+  }
+
+  try {
+    const result = await Order.deleteOne({
+      _id: orderId,
+      isTrashed: true,
+    });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Trashed order not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order permanently deleted",
+    });
+  } catch (error) {
+    console.error("Permanent order delete error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to permanently delete order",
+    });
+  }
+};
 /* =========================================================
    ADMIN - UPDATE ORDER STATUS
 
