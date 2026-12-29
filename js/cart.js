@@ -472,6 +472,13 @@ function animateCardToBag(showSuccess = false) {
         let reservationSynced = false;
 
         try {
+            // Start a fresh reservation ID when adding to an empty bag.
+            // Never reuse an ID that may already belong to a previous order.
+            if (previousCart.length === 0) {
+                localStorage.removeItem("hipsterCartId");
+                localStorage.removeItem("hipsterReservationExpiresAt");
+            }
+
             // Update the local bag immediately.
             saveCart(candidateCart);
 

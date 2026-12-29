@@ -289,6 +289,12 @@ async function handleCartActions(event) {
     try {
         await syncStockReservations(candidateCart);
 
+        // The server has released this cart's reservations.
+        // Remove its ID only after successful synchronization.
+        if (candidateCart.length === 0) {
+            localStorage.removeItem("hipsterCartId");
+        }
+
         document.dispatchEvent(
             new CustomEvent("hipsterStockReservationUpdated")
         );
