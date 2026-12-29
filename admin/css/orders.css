@@ -1,4 +1,4 @@
-﻿/* =====================================================
+/* =====================================================
    HIPSTER ADMIN - ORDERS PAGE
    All styles are scoped to .orders-page / order modal.
    Existing admin styles are not modified.
@@ -1098,4 +1098,56 @@
     to {
         transform: rotate(360deg);
     }
+}
+
+/* TRASH ACTIONS */
+
+.orders-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.orders-trash-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    background: #fff;
+    color: #222;
+    font-size: 18px;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.orders-trash-link:hover {
+    background: #f5f5f5;
+    border-color: #bbb;
+}
+
+.order-trash-button {
+    margin-left: 6px;
+    padding: 8px 10px;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    background: #fff;
+    color: #a12626;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.order-trash-button:hover {
+    background: #fff3f3;
+    border-color: #d9a0a0;
+}
+
+.order-trash-button:disabled {
+    opacity: .6;
+    cursor: wait;
 }

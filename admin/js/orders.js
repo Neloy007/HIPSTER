@@ -91,6 +91,66 @@ function setupOrdersEvents() {
     if (ordersTableBody) {
         ordersTableBody.addEventListener("click", async (event) => {
 
+            const trashButton = event.target.closest(".order-trash-button");
+
+            if (trashButton) {
+                event.preventDefault();
+
+                const orderId = trashButton.dataset.orderId;
+
+                if (!orderId) return;
+
+                const confirmed = await window.HipsterConfirm({
+                    title: "Move to Trash?",
+                    message: "This order will be moved out of the main Orders list. You can restore it later from Trash.",
+                    confirmText: "Move to Trash",
+                    danger: true
+                });
+
+                if (!confirmed) return;
+
+                trashButton.disabled = true;
+                trashButton.textContent = "Moving...";
+
+                try {
+                    const response = await fetch(
+                        `${ORDERS_STATUS_API_BASE}/${encodeURIComponent(orderId)}/trash`,
+                        {
+                            method: "PATCH",
+                            headers: getOrdersAuthHeaders()
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (response.status === 401) {
+                        handleOrdersUnauthorized();
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(result.message || "Could not move order to Trash.");
+                    }
+
+                    allOrders = allOrders.filter(
+                        order => String(order._id) !== String(orderId)
+                    );
+
+                    updateOrdersSummary();
+                    handleOrdersSearch();
+                    window.HipsterToast("Order moved to Trash.", "success");
+
+                } catch (error) {
+                    window.HipsterToast(
+                        error.message || "Failed to move order to Trash.",
+                        "error"
+                    );
+                    trashButton.disabled = false;
+                    trashButton.textContent = "Move to Trash";
+                }
+
+                return;
+            }
             const option = event.target.closest(".order-status-option");
 
             if (option) {
@@ -282,7 +342,7 @@ async function saveOrderStatus(orderId, newStatus) {
     );
 
     if (!order) {
-        alert("Order not found.");
+        window.HipsterToast("Order not found.", "error");
         return;
     }
 
@@ -342,8 +402,9 @@ async function saveOrderStatus(orderId, newStatus) {
 
         console.error("Order status update failed:", error);
 
-        alert(
-            error.message || "Unable to save order status."
+        window.HipsterToast(
+            error.message || "Unable to save order status.",
+            "error"
         );
     }
 }
@@ -874,6 +935,13 @@ function renderOrderRow(order, index) {
                     class="order-view-button"
                     data-order-index="${index}">
                     View Details
+                </button>
+
+                <button
+                    type="button"
+                    class="order-trash-button"
+                    data-order-id="${escapeOrderHTML(order._id)}">
+                    Move to Trash
                 </button>
             </td>
         </tr>

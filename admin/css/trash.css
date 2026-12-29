@@ -1,0 +1,99 @@
+/* =========================================================
+   TRASH PAGE
+========================================================= */
+
+.trash-toolbar {
+    justify-content: space-between;
+}
+
+.trash-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    color: #222;
+    background: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.trash-back-button:hover {
+    background: #f5f5f5;
+}
+
+.trash-table {
+    min-width: 1050px;
+}
+
+.trash-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.trash-restore-button,
+.trash-delete-button {
+    min-height: 32px;
+    padding: 6px 9px;
+    border: 1px solid #e5e5e5;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.trash-restore-button {
+    color: #176b3a;
+}
+
+.trash-restore-button:hover {
+    background: #effaf2;
+    border-color: #a5d4b4;
+}
+
+.trash-delete-button {
+    color: #a12626;
+}
+
+.trash-delete-button:hover {
+    background: #fff1f1;
+    border-color: #e1aaaa;
+}
+
+.trash-row-actions button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.trash-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #f2f2f2;
+    color: #444;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+@media (max-width: 700px) {
+    .trash-toolbar {
+        align-items: stretch;
+    }
+
+    .trash-toolbar .orders-search-box,
+    .trash-toolbar .orders-filter-box,
+    .trash-toolbar .orders-filter-box select {
+        width: 100%;
+    }
+
+    .trash-row-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

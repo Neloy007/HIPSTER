@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trash | HIPSTER Admin</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/orders.css">
+    <link rel="stylesheet" href="css/trash.css">
+    <link rel="stylesheet" href="css/admin-notifications.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <a href="index.html">HIPSTER</a>
+            <span>ADMIN</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <p class="nav-title">MAIN</p>
+                <a href="index.html" class="nav-link">
+                    <span>Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-link">
+                    <span>Products</span>
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <span>Categories</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span>Orders</span>
+                </a>
+                <a href="trash.html" class="nav-link active">
+                    <span>Trash</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-title">CUSTOMERS</p>
+                <a href="customers.html" class="nav-link">
+                    <span>Customers</span>
+                </a>
+                <a href="reviews.html" class="nav-link">
+                    <span>Reviews</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-title">MANAGEMENT</p>
+                <a href="inventory.html" class="nav-link">
+                    <span>Inventory</span>
+                </a>
+                <a href="discounts.html" class="nav-link">
+                    <span>Discounts</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-title">SYSTEM</p>
+                <a href="settings.html" class="nav-link">
+                    <span>Settings</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="../frontend/index.html" class="store-link">
+                View Store
+            </a>
+            <button type="button" class="logout-button" id="logoutButton">
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="menu-button" id="menuButton" type="button"
+                    aria-label="Toggle menu">☰</button>
+                <div>
+                    <h2>Trash</h2>
+                    <p>Manage removed orders</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="admin-search">
+                    <span>⌕</span>
+                    <input type="search" id="adminSearch"
+                        placeholder="Search...">
+                </div>
+                <button class="header-button" type="button"
+                    aria-label="Notifications">♧</button>
+                <button class="admin-profile" id="profileButton"
+                    type="button" aria-label="Admin profile">
+                    <span>A</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="dashboard-content orders-page">
+
+            <div class="page-header orders-page-header">
+                <div>
+                    <h1>Trash</h1>
+                    <p>Restore orders or permanently delete them.</p>
+                </div>
+
+                <a href="orders.html" class="trash-back-button">
+                    ← Back to Orders
+                </a>
+            </div>
+
+            <div class="orders-panel">
+
+                <div class="orders-panel-heading">
+                    <div>
+                        <h2>Trashed Orders</h2>
+                        <p id="trashCountText">Loading trashed orders...</p>
+                    </div>
+                </div>
+
+                <div class="orders-toolbar trash-toolbar">
+                    <div class="orders-search-box">
+                        <span>⌕</span>
+                        <input type="search" id="trashSearch"
+                            placeholder="Search order, customer or phone...">
+                    </div>
+
+                    <div class="orders-filter-box">
+                        <select id="trashDateFilter">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="7days">7 Days</option>
+                            <option value="1month">1 Month</option>
+                            <option value="6months">6 Months</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="orders-message" id="trashLoading">
+                    <div class="orders-spinner"></div>
+                    <p>Loading trash...</p>
+                </div>
+
+                <div class="orders-message orders-error" id="trashError" hidden>
+                    <div class="orders-message-icon">!</div>
+                    <h3>Unable to load Trash</h3>
+                    <p id="trashErrorText">Please try again.</p>
+                    <button type="button" id="retryTrash">Try Again</button>
+                </div>
+
+                <div class="orders-message" id="trashEmpty" hidden>
+                    <div class="orders-message-icon">▣</div>
+                    <h3>Trash is empty</h3>
+                    <p>Orders moved to Trash will appear here.</p>
+                </div>
+
+                <div class="orders-table-wrapper" id="trashTableWrapper" hidden>
+                    <table class="orders-table trash-table">
+                        <thead>
+                            <tr>
+                                <th>ORDER</th>
+                                <th>CUSTOMER</th>
+                                <th>ORDER DATE</th>
+                                <th>TRASHED AT</th>
+                                <th>TOTAL</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trashTableBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="js/admin.js"></script>
+<script src="js/admin-notifications.js"></script>
+<script src="js/trash.js"></script>
+
+</body>
+</html>

@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/orders.css">
+    <link rel="stylesheet" href="css/admin-notifications.css">
 </head>
 <body>
 
@@ -207,7 +208,8 @@
                             placeholder="Search order, customer or phone...">
                     </div>
 
-                    <div class="orders-filter-box">
+                    <div class="orders-filter-actions">
+                        <div class="orders-filter-box">
                         <select id="orderStatusFilter">
                             <option value="all">All Status</option>
                             <option value="pending">Pending</option>
@@ -217,6 +219,15 @@
                             <option value="delivered">Delivered</option>
                             <option value="cancelled">Cancelled</option>
                         </select>
+                        </div>
+
+                        <a href="trash.html"
+                           class="orders-trash-link"
+                           id="openOrdersTrash"
+                           title="View Trashed Orders"
+                           aria-label="View Trashed Orders">
+                            <span aria-hidden="true">🗑</span>
+                        </a>
                     </div>
 
                 </div>
@@ -311,6 +322,7 @@
 </div>
 
 <script src="js/admin.js"></script>
+<script src="js/admin-notifications.js"></script>
 <script src="js/orders.js"></script>
 
 </body>
